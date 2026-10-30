@@ -537,7 +537,12 @@ private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, 
                 alpha = come.value
                 translationY = (1 - come.value) * 10f * density
             } else Modifier)
-            .drawBehind { if (selected()) drawRoundRect(lit, cornerRadius = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx())) }.hoverable(source)
+            .drawBehind {
+                if (selected()) {
+                    drawRoundRect(lit, cornerRadius = androidx.compose.ui.geometry.CornerRadius(ui().md.toPx()))
+                    if (ui().marker) drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(colors.accent, colors.warning)), androidx.compose.ui.geometry.Offset(0f, size.height * 0.2f), androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height * 0.6f), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+                }
+            }.hoverable(source)
             .pointerInput(onClick) { awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) onClick() } }
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

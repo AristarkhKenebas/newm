@@ -129,29 +129,6 @@ internal fun PopupContent(model: BarModel, popup: Popup) {
     }
 }
 
-/** A row of a popup that lights up under the pointer and does [onClick]. */
-@Composable
-private fun MenuRow(colors: BarColors, enabled: Boolean = true, onClick: () -> Unit, content: @Composable () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    val hovered by source.collectIsHoveredAsState()
-    val bg by animateColorAsState(if (hovered && enabled) colors.hover else Color.Transparent, newm.NewmAnimations.spec("hover", 100))
-    Box(
-        Modifier.fillMaxWidth().height(30.dp)
-            .background(bg, ui().shapeSm)
-            .hoverable(source)
-            .pointerInput(enabled, onClick) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val e = awaitPointerEvent()
-                        if (e.type == PointerEventType.Release && enabled) onClick()
-                    }
-                }
-            }
-            .padding(horizontal = 9.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) { content() }
-}
-
 // --- the calendar ------------------------------------------------------------------------------
 
 @Composable
@@ -365,19 +342,3 @@ private fun TrayMenu(model: BarModel, popup: Popup, colors: BarColors, text: Tex
     }
 }
 
-@Composable
-private fun Check(colors: BarColors, checked: Boolean, round: Boolean) {
-    val shape = if (round) CircleShape else ui().shapeXs
-    Box(
-        Modifier.size(14.dp).background(if (checked) colors.accent else Color.Transparent, shape).border(1.5.dp, if (checked) colors.accent else colors.dim, shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (checked) Canvas(Modifier.size(8.dp)) {
-            if (round) drawCircle(Color.White, size.minDimension / 3) else {
-                val w = 1.6.dp.toPx()
-                drawLine(Color.White, Offset(0f, size.height * 0.55f), Offset(size.width * 0.38f, size.height * 0.9f), w)
-                drawLine(Color.White, Offset(size.width * 0.38f, size.height * 0.9f), Offset(size.width, size.height * 0.1f), w)
-            }
-        }
-    }
-}

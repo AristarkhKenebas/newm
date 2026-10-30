@@ -529,3 +529,77 @@ internal fun <T> DevicePicker(
         }
     }
 }
+
+/** A wide tile of quick settings: its icon in a rounded square (the switch), its name and state (more, on a click). */
+@Composable
+internal fun QuickTile(title: String, state: String, on: Boolean, colors: UiColors, text: TextStyle, modifier: Modifier, onOpen: (() -> Unit)?, onToggle: () -> Unit, icon: @Composable (Color) -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    val bg by animateColorAsState(
+        when {
+            on -> colors.accent.copy(alpha = ui().selected + if (hovered) 0.08f else 0f)
+            hovered -> colors.fillHover
+            else -> colors.fill
+        }, newm.NewmAnimations.spec("toggles", 160),
+    )
+    val square by animateColorAsState(if (on) colors.accent else colors.fill, newm.NewmAnimations.spec("toggles", 160))
+    Row(modifier.height(56.dp).clip(ui().shapeLg).background(bg).hoverable(source)
+        .onClick(onClick = onOpen ?: onToggle).padding(horizontal = ui().spaceSm.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(ui().shapeMd).background(square).onClick(onClick = onToggle), contentAlignment = Alignment.Center) {
+            icon(if (on) onAccent(colors) else colors.text)
+        }
+        Spacer(Modifier.width(ui().spaceSm.dp))
+        Column(Modifier.weight(1f)) {
+            BasicText(title, style = text.copy(fontSize = ui().body, fontWeight = FontWeight.SemiBold), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            BasicText(state, style = text.copy(color = colors.dim, fontSize = ui().caption), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** A small tile: a soft square with its icon alone, filled with the accent when on. */
+@Composable
+internal fun QuickIconTile(on: Boolean, colors: UiColors, modifier: Modifier, height: Dp, onClick: () -> Unit, icon: @Composable (Color) -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    val bg by animateColorAsState(
+        when {
+            on -> if (hovered) colors.accent.copy(alpha = 0.88f) else colors.accent
+            hovered -> colors.fillHover
+            else -> colors.fill
+        }, newm.NewmAnimations.spec("toggles", 160),
+    )
+    Box(modifier.height(height).clip(ui().shapeMd).background(bg).hoverable(source).onClick(onClick = onClick), contentAlignment = Alignment.Center) {
+        icon(if (on) onAccent(colors) else colors.text)
+    }
+}
+
+/** A row of a menu that lights up under the pointer and does [onClick]. */
+@Composable
+internal fun MenuRow(colors: UiColors, enabled: Boolean = true, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    val bg by animateColorAsState(if (hovered && enabled) colors.hover else Color.Transparent, newm.NewmAnimations.spec("hover", 100))
+    Box(
+        Modifier.fillMaxWidth().height(30.dp).background(bg, ui().shapeSm).hoverable(source).onClick(enabled, onClick).padding(horizontal = 9.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) { content() }
+}
+
+/** A tick or a dot of a menu's entry. */
+@Composable
+internal fun Check(colors: UiColors, checked: Boolean, round: Boolean) {
+    val shape = if (round) CircleShape else ui().shapeXs
+    val mark = onAccent(colors)
+    Box(
+        Modifier.size(14.dp).background(if (checked) colors.accent else Color.Transparent, shape).border(1.5.dp, if (checked) colors.accent else colors.dim, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (checked) Canvas(Modifier.size(8.dp)) {
+            if (round) drawCircle(mark, size.minDimension / 3) else {
+                val w = 1.6.dp.toPx()
+                drawLine(mark, Offset(0f, size.height * 0.55f), Offset(size.width * 0.38f, size.height * 0.9f), w)
+                drawLine(mark, Offset(size.width * 0.38f, size.height * 0.9f), Offset(size.width, size.height * 0.1f), w)
+            }
+        }
+    }
+}

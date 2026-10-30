@@ -469,54 +469,15 @@ private fun caffeineLabel(minutes: Int): String = when {
     else -> "$minutes min"
 }
 
-// A wide tile: its icon in a rounded square (the switch), its name and state (more, on a click).
+// A wide tile and a small one of quick settings, with newm's icons by name.
 @Composable
 private fun WideTile(model: BarModel, symbol: String, title: String, state: String, on: Boolean, colors: BarColors, text: TextStyle, modifier: Modifier,
-                     onOpen: (() -> Unit)? = null, onToggle: () -> Unit) {
-    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val hovered by source.collectIsHoveredAsState()
-    val bg by androidx.compose.animation.animateColorAsState(
-        when {
-            on -> colors.accent.copy(alpha = if (hovered) 0.26f else 0.18f)
-            hovered -> colors.fill
-            else -> colors.fill
-        }, newm.NewmAnimations.spec("toggles", 160),
-    )
-    val square by androidx.compose.animation.animateColorAsState(if (on) colors.accent else colors.fill, newm.NewmAnimations.spec("toggles", 160))
-    // (Square-ish with soft corners, as a phone's quick settings.)
-    Row(modifier.height(56.dp).clip(ui().shapeLg).background(bg).hoverable(source)
-        .onClick(onClick = onOpen ?: onToggle).padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.foundation.layout.Box(Modifier.size(40.dp).clip(ui().shapeMd).background(square)
-            .onClick(onClick = onToggle), contentAlignment = Alignment.Center) {
-            NamedIcon(symbol, if (on) onAccent(colors) else colors.text, 20.dp, model)
-        }
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
-            BasicText(tr(title), style = text.copy(fontSize = ui().body, fontWeight = FontWeight.SemiBold), maxLines = 1, softWrap = false,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            BasicText(state, style = text.copy(color = colors.dim, fontSize = ui().caption), maxLines = 1, softWrap = false,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        }
-    }
-}
+                     onOpen: (() -> Unit)? = null, onToggle: () -> Unit) =
+    QuickTile(tr(title), state, on, colors, text, modifier, onOpen, onToggle) { tint -> NamedIcon(symbol, tint, 20.dp, model) }
 
-// A small tile: a square with soft corners and its icon alone, filled with the accent when on.
 @Composable
-private fun SmallTile(model: BarModel, symbol: String, on: Boolean, colors: BarColors, modifier: Modifier, height: androidx.compose.ui.unit.Dp = 48.dp, onClick: () -> Unit) {
-    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val hovered by source.collectIsHoveredAsState()
-    val bg by androidx.compose.animation.animateColorAsState(
-        when {
-            on -> if (hovered) colors.accent.copy(alpha = 0.88f) else colors.accent
-            hovered -> colors.fill
-            else -> colors.fill
-        }, newm.NewmAnimations.spec("toggles", 160),
-    )
-    androidx.compose.foundation.layout.Box(modifier.height(height).clip(ui().shapeMd).background(bg)
-        .hoverable(source).onClick(onClick = onClick), contentAlignment = Alignment.Center) {
-        NamedIcon(symbol, if (on) onAccent(colors) else colors.text, 22.dp, model)
-    }
-}
+private fun SmallTile(model: BarModel, symbol: String, on: Boolean, colors: BarColors, modifier: Modifier, height: androidx.compose.ui.unit.Dp = 48.dp, onClick: () -> Unit) =
+    QuickIconTile(on, colors, modifier, height, onClick) { tint -> NamedIcon(symbol, tint, 22.dp, model) }
 
 /** What the battery does, in words (translated): charging and how long, held, how long it lasts. */
 internal fun batteryWords(b: Battery): String {

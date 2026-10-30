@@ -32,6 +32,20 @@ class LockLookTest {
     }
 
     @Test
+    fun `config json and lua reach them under the same names`() {
+        val data = linkedMapOf<String, Any?>(
+            "panels" to linkedMapOf("lock" to linkedMapOf("transparent" to true, "field_shape" to "pill")),
+            "ui" to linkedMapOf("corner_scale" to 2.0),
+        )
+        val (s, problems) = DataConfig.settings(data, dev.caulis.wm.Caulis(), "config.json")
+        assertEquals(emptyList(), problems)
+        @Suppress("UNCHECKED_CAST")
+        assertEquals(true, ((s["panels"] as Map<String, Any?>)["lock"] as Map<String, Any?>)["transparent"])
+        @Suppress("UNCHECKED_CAST")
+        assertEquals(2.0, (s["ui"] as Map<String, Any?>)["corner_scale"])
+    }
+
+    @Test
     fun `the DSL's names reach the settings newm reads`() {
         val config = NewmConfig(dev.caulis.wm.Caulis())
         with(config) {
