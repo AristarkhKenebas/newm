@@ -46,8 +46,8 @@ import newm.bar.BarColors
 import java.nio.file.Path
 import newm.ui.kit.*
 
-// launcher { previewSize = 1024; previewMaxMegabytes = 256; previewMaxPixels = 40_000_000; detailWidth = 0.56 }
-private val confPreviewSize = configuredValue("panels.launcher.preview_size", 1024)
+// launcher { previewSize = 768; previewMaxMegabytes = 256; previewMaxPixels = 40_000_000; detailWidth = 0.56 }
+private val confPreviewSize = configuredValue("panels.launcher.preview_size", 768)
 private val confPreviewMaxMegabytes = configuredValue("panels.launcher.preview_max_megabytes", 256)
 private val confPreviewMaxPixels = configuredValue("panels.launcher.preview_max_pixels", 40_000_000L)
 private val confDetailWidth = configuredValue("panels.launcher.detail_width", 0.56)
@@ -86,6 +86,7 @@ internal fun LauncherDetailLoader(extras: LauncherExtras, open: Boolean, chosen:
             }
             if (made != null) {
                 extras.previewSize = made.fullWidth to made.fullHeight
+                extras.heavy = true
                 extras.preview = made.pixels.asComposeImageBitmap()
             }
         }

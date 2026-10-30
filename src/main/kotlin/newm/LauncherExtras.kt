@@ -35,6 +35,7 @@ internal class LauncherExtras {
     fun openGraph(query: GraphQuery) {
         if (detailOpen) closeDetail()
         graph = GraphSession(query)
+        heavy = true
         graphDismissed = null
     }
 
@@ -94,11 +95,17 @@ internal class LauncherExtras {
         return false
     }
 
-    /** The launcher has gone: nothing of this is kept. */
-    fun clear() {
+    /** Something big was shown since the launcher opened (a picture, graphs). */
+    var heavy = false
+
+    /** The launcher has gone: nothing of this is kept. True if something big was shown (once). */
+    fun clear(): Boolean {
+        val wasHeavy = heavy
+        heavy = false
         if (detailOpen || detail != null || preview != null) closeDetail()
         graph = null
         grow = 0f
         graphDismissed = null
+        return wasHeavy
     }
 }

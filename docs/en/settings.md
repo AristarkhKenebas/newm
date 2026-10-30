@@ -375,7 +375,8 @@ newm's own launcher:
 | `detail("file") { result -> LauncherDetail(...) }` | | a panel of your own for a kind of result (`"app"`, `"file"`, `"action"`, `"entry"`, ...), tried before newm's; `null` falls back to it. Plain data: `title`, `subtitle`, `picture`, `facts`, `actions`. Called away from the compositor's thread, so it may read files. Only in `config.kts` |
 | `openWithMost` | `6` | how many programs "open with" lists at most |
 | `photoTypes` | `listOf("jpg", "jpeg", "png", "webp", "gif", "bmp")` | the file endings shown with a picture |
-| `previewSize` | `1024` | the quick look's long side in pixels (64..4096): about 4 bytes a pixel, only while it shows. JPEG and PNG are decoded skipping pixels, so even a huge photo costs no more |
+| `releaseSeconds` | `3` | after a picture or graphs were shown, the launcher's scene goes this many seconds after it closed and the memory is given back (the next opening is a little slower; 0: as any menu, `keepHiddenMenusSeconds`) |
+| `previewSize` | `768` | the quick look's long side in pixels (64..4096, sharp up to scale 2): about 4 bytes a pixel, only while it shows. JPEG and PNG are decoded skipping pixels, so even a huge photo costs no more |
 | `previewMaxMegabytes` | `256` | a picture file bigger than this gets no quick look |
 | `previewMaxPixels` | `40000000` | pictures that are not JPEG or PNG are decoded whole for a moment: not above this |
 | `detailWidth` | `0.56` | the panel's width, a part of the launcher's (0.3..0.75) |

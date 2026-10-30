@@ -154,6 +154,8 @@ internal class TaskManager(private val wm: Layout) {
         buttons = null
         added = null
         w.close()
+        // (A full table is a lot of garbage: not kept until Java gets round to it.)
+        wm.caulis.after(1000) { if (!shown) wm.giveMemoryBack("after the task manager") }
     }
 
     private fun sceneWidth(m: Monitor) = confMaxWidth().coerceIn(MIN_W, m.area.width).coerceAtLeast(minOf(confWidth(), m.area.width))

@@ -81,6 +81,8 @@ internal class ProcessSampler(private val proc: Path = Path.of("/proc"), private
     private var lastIdle = 0L
     // The longer names of commands, each read once (a comm is cut at 15 letters).
     private val longNames = HashMap<Pair<Long, Long>, String>()
+    // Whose it is, read once for each (asking for a file's owner makes much garbage, hundreds of times each look).
+    private val owners = HashMap<Pair<Long, Long>, Int?>()
 
     /** A look now, at most [most] processes. */
     fun sample(most: Int, perCore: Boolean): ProcessSnapshot {
@@ -106,10 +108,11 @@ internal class ProcessSampler(private val proc: Path = Path.of("/proc"), private
             val name = if (s.name.length < 15) s.name else longNames.getOrPut(id) {
                 runCatching { ProcFiles.programName(Files.readAllBytes(folder.resolve("cmdline"))) }.getOrNull()?.takeIf { it.startsWith(s.name) } ?: s.name
             }
-            val uid = runCatching { Files.getAttribute(folder, "unix:uid") as Int }.getOrNull()
+            val uid = owners.getOrPut(id) { runCatching { Files.getAttribute(folder, "unix:uid") as Int }.getOrNull() }
             rows += ProcessRow(s.pid, s.parent, name, uid, share, s.rssPages * pageSize, s.started)
         }
         longNames.keys.retainAll(keep)
+        owners.keys.retainAll(keep)
         lastTicks = ticks
         lastTotal = total
         lastIdle = idle

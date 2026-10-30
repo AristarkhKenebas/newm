@@ -1341,8 +1341,11 @@ class LauncherPanelSection internal constructor(values: MutableMap<String, Any?>
     /** The endings of files shown with a picture (jpg, jpeg, png, webp, gif, bmp). */
     var photoTypes by setting<List<String>>("photo_types")
 
-    /** The quick look's long side in pixels (1024; 64..4096): what it costs in memory, about 4 bytes a pixel, while it shows. */
+    /** The quick look's long side in pixels (768, sharp up to scale 2; 64..4096): what it costs in memory, about 4 bytes a pixel, while it shows. */
     var previewSize by setting<Int>("preview_size")
+
+    /** After a picture or graphs were shown the launcher's scene goes this many seconds after it closed, and the memory is given back (3; 0: as any menu, keepHiddenMenusSeconds). */
+    var releaseSeconds by setting<Int>("release_seconds")
 
     /** A picture file bigger than this many MB gets no quick look (256). */
     var previewMaxMegabytes by setting<Int>("preview_max_megabytes")

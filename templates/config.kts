@@ -235,7 +235,7 @@ panels {
         // view = "grid"                    // "list" (newm's), "grid" (pages of icons) or "categories"
         // compact = true                   // smaller rows
         // details = false                  // Right on a result: no panel (a photo's quick look, a file's facts, a program's actions)
-        // previewSize = 1024               // the quick look's long side, pixels
+        // previewSize = 768                // the quick look's long side, pixels
         // graphs { bare = false }          // graphs only after "plot" or with "y =" ("cos(2x)" alone stays a search)
     }
 }

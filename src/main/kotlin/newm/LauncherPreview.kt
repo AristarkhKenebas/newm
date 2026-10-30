@@ -94,17 +94,17 @@ internal object LauncherPreview {
     // [image] as Skia's pixels, turned as the photo's EXIF says.
     private fun toBitmap(image: BufferedImage, orientation: Int): Bitmap {
         val (w, h) = orientedSize(image.width, image.height, orientation)
+        // (One array, written straight: a second one as big was a humongous block for Java's heap, which grew and stayed.)
+        val bytes = ByteBuffer.allocate(w * h * 4).order(ByteOrder.nativeOrder())
+        val out = bytes.asIntBuffer()
         val row = IntArray(image.width)
-        val out = IntArray(w * h)
         for (y in 0 until image.height) {
             image.getRGB(0, y, image.width, 1, row, 0, image.width)
             for (x in 0 until image.width) {
                 val (tx, ty) = orientedPoint(x, y, image.width, image.height, orientation)
-                out[ty * w + tx] = premultiplied(row[x])
+                out.put(ty * w + tx, premultiplied(row[x]))
             }
         }
-        val bytes = ByteBuffer.allocate(w * h * 4).order(ByteOrder.nativeOrder())
-        bytes.asIntBuffer().put(out)
         val bitmap = Bitmap()
         val info = ImageInfo.makeN32(w, h, ColorAlphaType.PREMUL)
         bitmap.allocPixels(info)

@@ -71,6 +71,7 @@ private val confLockCornerRadius = configuredValue("panels.lock.corner_radius", 
 // launcher { width = 720; height = 560; top = 0.16 } — pixels at most, and its top as a part of the screen.
 private val confLauncherWidth = configuredValue("panels.launcher.width", 720)
 private val confLauncherHeight = configuredValue("panels.launcher.height", 560)
+private val confLauncherReleaseSeconds = configuredValue("panels.launcher.release_seconds", 3)
 private val confLauncherTop = configuredValue("panels.launcher.top", 0.16)
 
 // lock { background; text; accent } ("#RRGGBB[AA]"; unset: the bar's colours) and its clock { clock; date }.
@@ -136,7 +137,7 @@ class Panels(private val wm: Layout) {
     // The launcher: in the upper middle of the screen, while it is open (or opening).
     private fun launcherArea(m: Monitor): Rect? {
         // (Gone: what it showed besides its list is let go.)
-        if (wm.layoutDown.launcherPerc <= 0.0 && launcherClosing) launcherExtras.clear()
+        if (wm.layoutDown.launcherPerc <= 0.0 && launcherClosing && launcherExtras.clear()) letLauncherGoSoon()
         // (Never over the lock screen: neither drawn nor clickable there.)
         if (wm.layoutDown.launcherPerc <= 0.0 || m !== monitorShown() || wm.lockShown()) return null
         val a = m.area
@@ -321,7 +322,19 @@ class Panels(private val wm: Layout) {
     // The launcher is going (it fades while newm's animation runs).
     private var launcherClosing by mutableStateOf(false)
 
+    // A picture or graphs were shown: its scene, and all that came with them, not kept for
+    // keepHiddenMenusSeconds (the next opening makes it anew, a little slower).
+    private fun letLauncherGoSoon() {
+        val seconds = confLauncherReleaseSeconds().coerceIn(0, 3600)
+        if (seconds <= 0) return
+        launcherWidget?.keepHiddenSeconds = seconds
+        wm.caulis.after(seconds * 1000L + 1500L) {
+            if (wm.layoutDown.launcherPerc <= 0.0) wm.giveMemoryBack("after the launcher's pictures or graphs")
+        }
+    }
+
     fun launcherOpened() {
+        launcherWidget?.keepHiddenSeconds = null
         launcherClosing = false
         // (Locked meanwhile: the keyboard stays the lock screen's.)
         if (!wm.lockShown()) launcherWidget?.let { wm.caulis.desktop.focusWidget(it) }

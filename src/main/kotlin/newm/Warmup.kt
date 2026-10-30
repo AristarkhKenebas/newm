@@ -147,25 +147,27 @@ internal class Warmup(private val wm: Layout) {
         wm.caulis.after(120) { if (again) step(index + 1, again = false) else step(index, again = true) }
     }
 
-    // The start's garbage given back, on a thread of its own: Java's heap (warmup.collect: one
-    // full collection, a pause of some 10-50 ms while the pointer rests — Java grew its heap to
-    // 100-230 MB for the start and gave it back only minutes later, if at all) and the C
-    // library's (Caulis's trimMemory).
-    private fun freeAfterwards() {
-        val collect = confCollect()
-        val trim = wm.caulis.trimMemory
-        if (!collect && !trim) return
-        val skia = org.jetbrains.skia.Graphics
-        log.info { "Skia's caches: pictures ${skia.resourceCacheTotalUsed / 1024} of ${skia.resourceCacheTotalLimit / 1024} kB, fonts ${skia.fontCacheUsed / 1024} of ${skia.fontCacheLimit / 1024} kB" }
-        Thread.ofPlatform().daemon().name("newm-free").start {
-            if (collect) {
-                val heap = Runtime.getRuntime()
-                val before = heap.totalMemory()
-                val started = System.nanoTime()
-                System.gc()
-                log.info { "Java's heap after the start: ${before / 1_048_576} MB -> ${heap.totalMemory() / 1_048_576} MB (${(heap.totalMemory() - heap.freeMemory()) / 1_048_576} MB used), collected in ${(System.nanoTime() - started) / 1_000_000} ms" }
-            }
-            if (trim) dev.caulis.ffi.NativeMemory.trim()
-        }
+    // The start's garbage given back (Java grew its heap to 100-230 MB for the start and gave it
+    // back only minutes later, if at all).
+    private fun freeAfterwards() = wm.giveMemoryBack("after the start")
+}
+
+/**
+ * What something big left behind given back, on a thread of its own: Java's heap (warmup.collect:
+ * one full collection, a pause of some 10-50 ms) and the C library's (Caulis's trimMemory). [why]: for the log.
+ */
+internal fun Layout.giveMemoryBack(why: String) {
+    val collect = confCollect()
+    val trim = caulis.trimMemory
+    if (!collect && !trim) return
+    val skia = org.jetbrains.skia.Graphics
+    log.info { "Skia's caches: pictures ${skia.resourceCacheTotalUsed / 1024} of ${skia.resourceCacheTotalLimit / 1024} kB, fonts ${skia.fontCacheUsed / 1024} of ${skia.fontCacheLimit / 1024} kB" }
+    Thread.ofPlatform().daemon().name("newm-free").start {
+        val heap = Runtime.getRuntime()
+        val before = heap.totalMemory()
+        val started = System.nanoTime()
+        if (collect) System.gc()
+        if (trim) dev.caulis.ffi.NativeMemory.trim()
+        log.info { "Memory given back $why: Java's heap ${before / 1_048_576} MB -> ${heap.totalMemory() / 1_048_576} MB in ${(System.nanoTime() - started) / 1_000_000} ms" }
     }
 }

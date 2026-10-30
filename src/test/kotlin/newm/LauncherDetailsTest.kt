@@ -95,4 +95,13 @@ class LauncherDetailsTest {
         assertEquals("1.5 KB", LauncherDetails.sizeWords(1536))
         assertEquals("20 MB", LauncherDetails.sizeWords(20L * 1024 * 1024))
     }
+
+    @Test
+    fun `the launcher knows once that something big was shown, so that its memory goes back`() {
+        val extras = LauncherExtras()
+        assertEquals(false, extras.clear())
+        extras.openGraph(GraphQuery(emptyList(), explicit = true))
+        assertEquals(true, extras.clear())
+        assertEquals(false, extras.clear())
+    }
 }
