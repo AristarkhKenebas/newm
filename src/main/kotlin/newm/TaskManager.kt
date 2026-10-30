@@ -63,7 +63,7 @@ import kotlinx.coroutines.withContext
 import newm.bar.BarColors
 import newm.bar.Glyph
 import newm.bar.GlyphIcon
-import newm.bar.softShadow
+import newm.ui.kit.softShadow
 import newm.bar.tr
 import newm.bar.verbatim
 
