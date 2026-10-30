@@ -5,6 +5,7 @@ import androidx.compose.runtime.setValue
 import dev.caulis.compose.compose
 import newm.bar.connectionChanged
 import newm.bar.hintPill
+import newm.bar.showLevel
 import newm.bar.showOsd
 import newm.bar.showPopups
 import newm.bar.showNotificationCards
@@ -2158,6 +2159,11 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
                 val w = arg.orEmpty().trim().split(Regex("\\s+"), limit = 3)
                 val kind = newm.bar.ConnectionEvent.Kind.valueOf(w.getOrElse(0) { "wifi" }.uppercase())
                 barModel.connectionChanged(newm.bar.ConnectionEvent(kind, w.getOrNull(1) != "off", w.getOrNull(2), "audio-headphones"))
+                null
+            } else "NEWM_TEST_INPUT=1 only"
+            // test-osd <0..1>: the volume's level shown (tests and pictures only: nothing is changed).
+            "test-osd" -> if (System.getenv("NEWM_TEST_INPUT") == "1") {
+                barModel.showLevel(newm.bar.Glyph.SPEAKER, "Volume", arg?.trim()?.toDoubleOrNull() ?: 0.5)
                 null
             } else "NEWM_TEST_INPUT=1 only"
             "test-ask-password" -> if (System.getenv("NEWM_TEST_INPUT") == "1") {
