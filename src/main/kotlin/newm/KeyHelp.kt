@@ -262,6 +262,7 @@ internal fun keyHelpEntries(sources: KeyHelpSources): List<KeyHelpEntry> {
         }
         if (view == "categories") add(KeyHelpGroup.LAUNCHER, "Category before, next (nothing typed)", *keys("Left", "Right"))
         add(KeyHelpGroup.LAUNCHER, "Start the chosen one", *keys("Return"))
+        add(KeyHelpGroup.LAUNCHER, "The chosen one's details, and back", *keys(if (view == "list") "Right" else "C-Right", "Left"))
         add(KeyHelpGroup.LAUNCHER, "Close", *keys("Escape"))
     }
 

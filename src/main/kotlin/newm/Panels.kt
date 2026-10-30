@@ -134,6 +134,8 @@ class Panels(private val wm: Layout) {
 
     // The launcher: in the upper middle of the screen, while it is open (or opening).
     private fun launcherArea(m: Monitor): Rect? {
+        // (Gone: what it showed besides its list is let go.)
+        if (wm.layoutDown.launcherPerc <= 0.0 && launcherClosing) launcherExtras.clear()
         // (Never over the lock screen: neither drawn nor clickable there.)
         if (wm.layoutDown.launcherPerc <= 0.0 || m !== monitorShown() || wm.lockShown()) return null
         val a = m.area
@@ -291,6 +293,8 @@ class Panels(private val wm: Layout) {
     // --- the launcher
 
     private var launcherWidget: ComposeWidget? = null
+    /** What the launcher shows besides its list (a detail panel); let go when it has closed. */
+    internal val launcherExtras = LauncherExtras()
     private var apps by mutableStateOf<List<DesktopApp>>(emptyList())
     private var opened by mutableIntStateOf(0)
 
@@ -602,6 +606,8 @@ data class DesktopApp(
      * locks), "file" (used lately), "calc" (a sum worked out), "command" (typed after ">").
      */
     val kind: String = "app",
+    /** The .desktop file it came from ("" when none): its actions are read from there when its panel opens. */
+    val file: String = "",
 ) {
     companion object {
         /** The programs installed (applications folders of XDG_DATA_HOME and XDG_DATA_DIRS; the user's first). */
@@ -618,7 +624,7 @@ data class DesktopApp(
                     for (file in files.filter { it.toString().endsWith(".desktop") }.toList()) {
                         val id = folder.relativize(file).toString().replace('/', '-')
                         if (!seen.add(id)) continue
-                        parse(file)?.copy(id = id.removeSuffix(".desktop"))?.let(apps::add)
+                        parse(file)?.copy(id = id.removeSuffix(".desktop"), file = file.toString())?.let(apps::add)
                     }
                 }
             }

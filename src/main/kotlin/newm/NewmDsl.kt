@@ -1266,6 +1266,42 @@ class LauncherPanelSection internal constructor(values: MutableMap<String, Any?>
      */
     var categories by setting<Map<String, List<String>>>("categories")
 
+    /**
+     * Right on a result opens its detail panel beside the list instead of starting it (Left or
+     * Escape go back, Enter still starts it, Tab goes through the panel's actions): a photo's
+     * quick look and the file's facts, "open with", a program's own actions (true; false: Right
+     * does nothing new). In the grid and the categories Ctrl+Right opens it.
+     */
+    var details by setting<Boolean>("details")
+
+    /** Which kinds of result have newm's panel ("app", "file"; both by default). */
+    var detailKinds by setting<List<String>>("detail_kinds")
+
+    /** A panel of your own for a kind of result ("file", "app", "action", "entry", ...), tried before newm's; returning null falls back to it. Called away from the compositor's thread. */
+    fun detail(kind: String, provider: LauncherDetailProvider) {
+        @Suppress("UNCHECKED_CAST")
+        val own = (values["detail_providers"] as? MutableMap<String, Any?>) ?: LinkedHashMap<String, Any?>().also { values["detail_providers"] = it }
+        own[kind] = provider
+    }
+
+    /** How many programs "open with" lists at most (6). */
+    var openWithMost by setting<Int>("open_with_most")
+
+    /** The endings of files shown with a picture (jpg, jpeg, png, webp, gif, bmp). */
+    var photoTypes by setting<List<String>>("photo_types")
+
+    /** The quick look's long side in pixels (1024; 64..4096): what it costs in memory, about 4 bytes a pixel, while it shows. */
+    var previewSize by setting<Int>("preview_size")
+
+    /** A picture file bigger than this many MB gets no quick look (256). */
+    var previewMaxMegabytes by setting<Int>("preview_max_megabytes")
+
+    /** Pictures that are not JPEG or PNG are decoded whole for a moment: not above this many pixels (40 million). */
+    var previewMaxPixels by setting<Long>("preview_max_pixels")
+
+    /** The panel's width, a part of the launcher's (0.56; 0.3..0.75). */
+    var detailWidth by setting<Double>("detail_width")
+
     /** Entries of your own, with what they do: `entries { "Lock"("Lock the screen") { ensureLocked() } }`. */
     fun entries(configure: LauncherEntries.() -> Unit) {
         @Suppress("UNCHECKED_CAST")

@@ -361,7 +361,8 @@ class LauncherOverlay(layout: Layout) : Overlay(layout) {
 
     override fun onKey(timeMillis: Int, keycode: Int, pressed: Boolean, keysyms: String): Boolean {
         if (keysyms == "Escape") {
-            if (!pressed) layout.exitOverlay()
+            // (What is open inside the launcher closes first: its detail panel.)
+            if (!pressed && !layout.panelsUi.launcherExtras.back()) layout.exitOverlay()
             return true
         }
         return false

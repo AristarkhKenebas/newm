@@ -973,3 +973,9 @@ ru: dots, stars, none
 
 en: ~/.face or avatar = "..."
 ru: ~/.face или avatar = "..."
+
+en: Right on a result: no panel (a photo's quick look, a file's facts, a program's actions)
+ru: → на результате: без панели (быстрый просмотр фото, сведения о файле, действия программы)
+
+en: the quick look's long side, pixels
+ru: длинная сторона быстрого просмотра, в пикселях

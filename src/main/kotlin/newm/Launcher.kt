@@ -112,6 +112,8 @@ class LauncherControl internal constructor(
     private val startChosen: () -> Unit,
     private val runText: () -> Unit,
     private val closeIt: () -> Unit,
+    private val showDetails: () -> Unit = {},
+    private val closeDetails: () -> Unit = {},
 ) {
     fun next() = step(1)
     fun previous() = step(-1)
@@ -120,6 +122,9 @@ class LauncherControl internal constructor(
     fun start() = startChosen()
     fun runTyped() = runText()
     fun close() = closeIt()
+    /** The chosen result's detail panel opens (or closes): see launcher { details }. */
+    fun details() = showDetails()
+    fun back() = closeDetails()
 
     companion object {
         /** A launcher action by its name in config.json / config.lua ("next", "previous", "run_typed", ...), or null. */
@@ -131,6 +136,8 @@ class LauncherControl internal constructor(
             "start", "choose" -> { c -> c.start() }
             "run_typed", "runtyped", "run" -> { c -> c.runTyped() }
             "close", "exit" -> { c -> c.close() }
+            "details" -> { c -> c.details() }
+            "back" -> { c -> c.back() }
             else -> null
         }
     }
@@ -245,7 +252,11 @@ private fun searchEverything(all: List<DesktopApp>, query: String, sources: Set<
 @Composable
 internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, closing: Boolean = false) {
     val colors = wm.barModel.colorsNow()
-    var query by remember(opened) { mutableStateOf("") }
+    // (What was typed and where the caret is: Right at its end opens a panel, elsewhere it moves the caret.)
+    var field by remember(opened) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue("")) }
+    val query = field.text
+    fun clearQuery() { field = androidx.compose.ui.text.input.TextFieldValue("") }
+    val extras = wm.panelsUi.launcherExtras
     var selected by remember(opened) { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
     val list = rememberLazyListState()
@@ -351,7 +362,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
 
     fun start(app: DesktopApp) {
         if (app.kind == "app" || app.kind == "entry") LaunchCounts.started(app)
-        query = ""
+        clearQuery()
         val run = app.run
         if (run != null) {
             // (A file's name or a command typed is nobody's business in the log: only what kind it was.)
@@ -369,7 +380,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
         val command = query.trim()
         if (command.isEmpty()) return
         log.info { "Running what was typed: $command" }
-        query = ""
+        clearQuery()
         wm.launchApp(command)
     }
 
@@ -379,7 +390,15 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
         startChosen = { listed.getOrNull(selected)?.let(::start) },
         runText = ::runTyped,
         closeIt = { wm.exitOverlay() },
+        showDetails = { listed.getOrNull(selected)?.takeIf { LauncherDetails.available(it.kind) }?.let { extras.openDetail() } },
+        closeDetails = { extras.closeDetail() },
     )
+
+    // The panel follows the choice (see LauncherDetailLoader).
+    val chosenNow = remember(opened) { androidx.compose.runtime.mutableStateOf<DesktopApp?>(null) }
+    val listedNow = androidx.compose.runtime.rememberUpdatedState(listed)
+    LaunchedEffect(opened) { androidx.compose.runtime.snapshotFlow { listedNow.value.getOrNull(selected) }.collect { chosenNow.value = it } }
+    LauncherDetailLoader(extras, extras.detailOpen, chosenNow, { apps }, { l, path -> l.caulis.clipboard.setClipboard(dev.caulis.core.TextOnClipboard(path)) })
 
     val text = TextStyle(color = colors.text, fontSize = ui().body)
     val shape = ui().shapeLg
@@ -396,7 +415,15 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) BasicText(newm.bar.tr(if (sources.size > 1) "Search programs, files, actions" else "Search programs"), style = text.copy(color = colors.dim, fontSize = ui().headline))
                     BasicTextField(
-                        query, { query = it; selected = 0; byKeys++ },
+                        field, {
+                            // (Only what was typed moves the choice, not the caret; typing goes back to the list.)
+                            if (it.text != field.text) {
+                                selected = 0
+                                byKeys++
+                                if (extras.detailOpen) extras.closeDetail()
+                            }
+                            field = it
+                        },
                         Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { e ->
                             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                             // The configuration's keys first (launcher { keys { "C-n" { next() } } }).
@@ -407,6 +434,29 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                                 return@onPreviewKeyEvent true
                             }
                             val ctrl = e.isCtrlPressed && !e.isAltPressed && !e.isMetaPressed
+                            // The detail panel: Right on a result (the caret at the end of what is
+                            // typed; Ctrl+Right in the views that use Right themselves), Left back.
+                            val plain = !e.isCtrlPressed && !e.isAltPressed && !e.isMetaPressed && !e.isShiftPressed
+                            val atEnd = field.selection.collapsed && field.selection.end == field.text.length
+                            if (extras.detailOpen) {
+                                if (e.key == Key.DirectionLeft && plain) { extras.closeDetail(); return@onPreviewKeyEvent true }
+                                val actions = extras.detail?.actions.orEmpty()
+                                if (e.key == Key.Tab && actions.isNotEmpty()) {
+                                    val at = extras.actionAt + if (e.isShiftPressed) -1 else 1
+                                    extras.actionAt = if (at < -1) actions.size - 1 else if (at >= actions.size) -1 else at
+                                    return@onPreviewKeyEvent true
+                                }
+                                if (e.key == Key.Enter || e.key == Key.NumPadEnter) actions.getOrNull(extras.actionAt)?.let { action ->
+                                    wm.exitOverlay()
+                                    action.run(wm)
+                                    return@onPreviewKeyEvent true
+                                }
+                            } else if (e.key == Key.DirectionRight && atEnd && (ctrl || plain && !grid && !(byCategory && query.isEmpty()))) {
+                                if (listed.getOrNull(selected)?.let { LauncherDetails.available(it.kind) } == true) {
+                                    control.details()
+                                    return@onPreviewKeyEvent true
+                                }
+                            }
                             fun gridTo(by: Int) {
                                 selected = gridStep(selected, by, listed.size)
                                 byKeys++
@@ -498,9 +548,11 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                     }
                     // Something typed: the kind of what follows, where it changes (when more than programs were found).
                     if (query.isNotBlank() && kindsShown > 1 && (i == 0 || listed[i - 1].group != app.group)) Label(newm.bar.tr(app.group), colors)
-                    AppRow(app, { selected == i }, colors, text, icons, wm, intro = -1, compact = confCompact(), onHover = { selected = i }, onClick = { start(app) })
+                    AppRow(app, { selected == i }, colors, text, icons, wm, intro = -1, compact = confCompact(), onHover = { selected = i }, onClick = { start(app) },
+                        onDetails = if (LauncherDetails.available(app.kind)) ({ selected = i; extras.openDetail() }) else null)
                 }
             }
+            LauncherDetailSide(extras, colors, text, wm)
             }
         }
     }
@@ -513,7 +565,7 @@ private fun Label(title: String, colors: BarColors) {
 }
 
 @Composable
-private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout, intro: Int, compact: Boolean = false, onHover: () -> Unit, onClick: () -> Unit) {
+private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout, intro: Int, compact: Boolean = false, onHover: () -> Unit, onClick: () -> Unit, onDetails: (() -> Unit)? = null) {
     // The first rows come in one after another ([intro]: its place; -1: shown at once).
     // (Without the animation "launcherList": all there at once.)
     val coming = intro >= 0 && NewmAnimations["launcherList"].on
@@ -554,5 +606,17 @@ private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, 
             if (!compact && app.comment.isNotBlank()) BasicText(if (app.kind == "calc" || app.kind == "command") newm.bar.tr(app.comment) else app.comment, style = text.copy(color = colors.dim, fontSize = ui().label), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         BasicText("↵", style = text.copy(color = colors.dim, fontSize = ui().body), modifier = Modifier.graphicsLayer { alpha = if (selected()) 1f else 0f })
+        // Its panel, for the pointer (Right for the keys).
+        if (onDetails != null) Box(
+            Modifier.padding(start = 4.dp).size(24.dp).graphicsLayer { alpha = if (selected()) 1f else 0f }.pointerInput(onDetails) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        if (e.type == PointerEventType.Release) { e.changes.forEach { it.consume() }; onDetails() }
+                    }
+                }
+            },
+            contentAlignment = Alignment.Center,
+        ) { newm.bar.GlyphIcon(newm.bar.Glyph.CHEVRON_RIGHT, colors.dim, 16.dp) }
     }
 }

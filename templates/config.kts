@@ -232,6 +232,8 @@ panels {
         // recent = 4                       // the programs started last, next
         // view = "grid"                    // "list" (newm's), "grid" (pages of icons) or "categories"
         // compact = true                   // smaller rows
+        // details = false                  // Right on a result: no panel (a photo's quick look, a file's facts, a program's actions)
+        // previewSize = 1024               // the quick look's long side, pixels
     }
 }
 

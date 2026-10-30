@@ -370,11 +370,20 @@ newm's own launcher:
 | `gridColumns`, `gridRows` | `6`, `4` | the grid's programs across and down on a page |
 | `categories` | newm's nine | the categories' headings and the XDG categories under each, in order: `mapOf("Internet" to listOf("Network", "WebBrowser"), "Games" to listOf("Game"))`; a program in none is under "Other" |
 | `recent` | `0` | how many of the programs you started last come next (after the pinned ones); `0`: none. Kept in `~/.local/state/newm/launcher-recent.json` only with `remember` |
+| `details` | `true` | → on a result opens its detail panel beside the list instead of starting it (← or Escape go back, Enter still starts it, Tab goes through the panel's actions; the panel follows ↑ and ↓). A photo: a quick look and its facts; other files: size, date, type, "open with", the folder, copy the path; a program: its own actions (New Window, ...), categories, command. With a caret inside what you typed → moves the caret as always. In the grid and the categories Ctrl+→ opens it |
+| `detailKinds` | `listOf("app", "file")` | which kinds of result have newm's panel |
+| `detail("file") { result -> LauncherDetail(...) }` | | a panel of your own for a kind of result (`"app"`, `"file"`, `"action"`, `"entry"`, ...), tried before newm's; `null` falls back to it. Plain data: `title`, `subtitle`, `picture`, `facts`, `actions`. Called away from the compositor's thread, so it may read files. Only in `config.kts` |
+| `openWithMost` | `6` | how many programs "open with" lists at most |
+| `photoTypes` | `listOf("jpg", "jpeg", "png", "webp", "gif", "bmp")` | the file endings shown with a picture |
+| `previewSize` | `1024` | the quick look's long side in pixels (64..4096): about 4 bytes a pixel, only while it shows. JPEG and PNG are decoded skipping pixels, so even a huge photo costs no more |
+| `previewMaxMegabytes` | `256` | a picture file bigger than this gets no quick look |
+| `previewMaxPixels` | `40000000` | pictures that are not JPEG or PNG are decoded whole for a moment: not above this |
+| `detailWidth` | `0.56` | the panel's width, a part of the launcher's (0.3..0.75) |
 | `entries { "Lock"("Lock the screen") { ensureLocked() } }` | | entries of your own, with what they do |
-| `keys { "C-Return" { runTyped() } }` | | keys of your own in it: `next()`, `previous()`, `first()`, `last()`, `start()`, `runTyped()`, `close()` |
+| `keys { "C-Return" { runTyped() } }` | | keys of your own in it: `next()`, `previous()`, `first()`, `last()`, `start()`, `runTyped()`, `close()`, `details()`, `back()` |
 
 The launcher's keys without `keys { }`: ↓, Tab, Ctrl+N and Ctrl+J choose the next program;
-↑, Shift+Tab, Ctrl+P and Ctrl+K the one before; Enter starts it; Escape closes.
+↑, Shift+Tab, Ctrl+P and Ctrl+K the one before; → its details, ← back; Enter starts it; Escape closes.
 
 ## keyboard { }
 

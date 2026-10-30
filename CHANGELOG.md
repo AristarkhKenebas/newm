@@ -69,6 +69,12 @@ From now on every change people would notice gets a line under [Unreleased] in t
   over from an old place, and jumped, when the layout moved along).
 - Tests: the headless compositor tests are skipped, with the reason in the report, on machines with
   a /dev/dri but no GPU a renderer can be made on (GitHub's runners), instead of each timing out.
+- Detail panels in the launcher: Right on a result opens a panel beside the list instead of
+  starting it (Left or Escape go back, Enter still starts it, Tab goes through the panel's
+  actions). A photo shows a quick look (decoded small, away from the compositor's thread,
+  let go when the panel closes), any file its facts and "open with", a program its own actions.
+  `launcher { details; detailKinds; detail("kind") { ... }; previewSize; ... }`; a kind of
+  result can bring a panel of its own from `config.kts`.
 
 ## [2026-10-30, on Caulis 0.1.8]
 
