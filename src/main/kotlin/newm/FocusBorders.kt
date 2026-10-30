@@ -27,6 +27,11 @@ private val confGlowSize = configuredValue("focus.glow_size", 0.0)
 private val confGlowIntensity = configuredValue("focus.glow_intensity", 0.8)
 private val confGlowColor = configuredValue("focus.glow_color", "auto")
 
+// Zoomed out (the overview): the border's distance and width and the glow's reach shrink with the
+// windows, down to this share of them at most (false: always as set).
+private val confScaleWithZoom = configuredValue("focus.scale_with_zoom", true)
+private val confMinZoomScale = configuredValue("focus.min_zoom_scale", 0.4)
+
 private val log = dev.caulis.log.Logger("focus")
 
 /**
@@ -63,8 +68,20 @@ class FocusBorders(private val wm: Layout) : Animatable {
     /** The configuration changed (pywm: the widgets are made anew). */
     fun update() = damage()
 
+    // How far the border is from the window as last drawn (it shrinks with the windows).
+    private var shownDistance = confFocusD()
+
+    // How much smaller [place] is than the size the window was asked for (a window drawn at
+    // another size than asked is no zoom), for what goes with the window.
+    private fun zoomOf(place: dev.caulis.core.WindowPlace): Double {
+        if (!confScaleWithZoom()) return 1.0
+        val (w, h) = currentView?.window?.let(wm::askedSize) ?: return 1.0
+        if (w <= 0 || h <= 0) return 1.0
+        return minOf(1.0, place.width / w, place.height / h).coerceAtLeast(confMinZoomScale().coerceIn(0.0, 1.0))
+    }
+
     private fun boxOf(c: Current): Box {
-        val d = confFocusD()
+        val d = shownDistance
         return Box(c.box.x - d, c.box.y - d, c.box.w + 2 * d, c.box.h + 2 * d)
     }
 
@@ -138,7 +155,9 @@ class FocusBorders(private val wm: Layout) : Animatable {
             glide = null
             return
         }
-        val d = confFocusD()
+        val zoom = zoomOf(place)
+        val d = confFocusD() * zoom
+        shownDistance = d
         val target = Box(place.x - d, place.y - d, place.width + 2 * d, place.height + 2 * d)
         val now = System.nanoTime()
         val moving = glide
@@ -157,14 +176,14 @@ class FocusBorders(private val wm: Layout) : Animatable {
         val urgent = currentView?.window?.urgent == true
         val radius = (place.cornerRadius?.toDouble() ?: confViewCornerRadius()) + d
         val rect = Rect(x, y, w, h)
-        drawGlow(rect, radius.toFloat(), place.alpha, canvas)
-        canvas.border(rect, confFocusW().toFloat(), borderPaint(urgent), radius.toFloat(), place.alpha, dev.caulis.render.PaintState(focused = true, urgent = urgent), confAnimate())
+        drawGlow(rect, radius.toFloat(), zoom, place.alpha, canvas)
+        canvas.border(rect, (confFocusW() * zoom).coerceAtLeast(1.0).toFloat(), borderPaint(urgent), radius.toFloat(), place.alpha, dev.caulis.render.PaintState(focused = true, urgent = urgent), confAnimate())
     }
 
     // The glow: a ring outside the border only (so only the ring is drawn anew each time it moves),
     // and it moves only as often as the border does (focus { fps }).
-    private fun drawGlow(rect: Rect, radius: Float, opacity: Float, canvas: OverlayCanvas) {
-        val size = confGlowSize()
+    private fun drawGlow(rect: Rect, radius: Float, zoom: Double, opacity: Float, canvas: OverlayCanvas) {
+        val size = confGlowSize() * zoom
         if (size <= 0.0) return
         canvas.shadow(rect, size.toFloat(), glowPaint(), radius, confGlowIntensity().coerceIn(0.0, 2.0).toFloat() * opacity)
     }

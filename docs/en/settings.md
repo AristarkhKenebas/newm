@@ -157,6 +157,8 @@ overview nothing is resized. A screen keeps its sizes until its windows or layou
 | `glowSize` | `0.0` | a living glow outward from the border: how far it reaches, pixels; `0`: none (Jadefire: `16`). It barely reaches the neighbours when it is about `view { padding }` twice, less `distance`. Only the ring round the window is drawn anew, as often as the border (`fps`); with `animate = false` it stands still |
 | `glowIntensity` | `0.8` | how strong the glow is, `0`..`2` |
 | `glowColor` | `"auto"` | its colour: `"auto"` (the colours' accent; a look's waves turn to its highlight, amber in Jadefire) or `"#RRGGBB"` |
+| `scaleWithZoom` | `true` | the border's distance and width and the glow's reach shrink with the windows when zoomed out (the overview); the border stays at least 1 pixel wide |
+| `minZoomScale` | `0.4` | the smallest share of them that is left, `0`..`1` |
 
 `color` and `urgentColor` take Hyprland's way of writing border colours too: a gradient
 `"rgba(33ccffee) rgba(00ff99ee) 45deg"`, `"rgb(ff5555)"`, `"0xffaabbcc"`.

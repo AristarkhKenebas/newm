@@ -991,3 +991,9 @@ ru: панель результата открывается рядом со с�
 
 en: processes, end task; also "task manager" in the launcher
 ru: процессы, снять задачу; также "task manager" в лаунчере
+
+en: zoomed out, border and glow shrink with the windows
+ru: при отдалении рамка и свечение уменьшаются вместе с окнами
+
+en: to at most this share of them
+ru: не меньше этой доли от них

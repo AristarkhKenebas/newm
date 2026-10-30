@@ -1012,6 +1012,12 @@ class FocusSection internal constructor(values: MutableMap<String, Any?>) : Sect
 
     /** The glow's colour: "auto" (the colours' accent; a look's waves turn to its highlight) or "#RRGGBB". */
     var glowColor by setting<String>("glow_color")
+
+    /** Zoomed out (the overview), the border's distance and width and the glow's reach shrink with the windows (true). */
+    var scaleWithZoom by setting<Boolean>("scale_with_zoom")
+
+    /** The smallest share of them that leaves, 0..1 (0.4); the border stays at least 1 pixel wide. */
+    var minZoomScale by setting<Double>("min_zoom_scale")
 }
 
 class SpecialWorkspaceSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {

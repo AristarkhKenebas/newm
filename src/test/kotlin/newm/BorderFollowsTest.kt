@@ -18,9 +18,12 @@ class BorderFollowsTest {
 
     private class Frame(val place: dev.caulis.core.WindowPlace, val box: Box, val window: String?, val at: Long)
 
-    private fun off(f: Frame, d: Double = 4.0) = listOf(
-        abs(f.box.x - (f.place.x - d)), abs(f.box.y - (f.place.y - d)), abs(f.box.w - (f.place.width + 2 * d)), abs(f.box.h - (f.place.height + 2 * d)),
-    ).max()
+    // How far the border is from around its window: its middle off, and any difference between its sides.
+    private fun off(f: Frame): Double {
+        val dx = (f.box.w - f.place.width) / 2
+        val dy = (f.box.h - f.place.height) / 2
+        return listOf(abs(f.box.x - (f.place.x - dx)), abs(f.box.y - (f.place.y - dy)), abs(dx - dy), (abs(dx) - 4.0).coerceAtLeast(0.0)).max()
+    }
 
     private fun record(t: T, seconds: Double, action: () -> Unit): List<Frame> {
         val frames = java.util.Collections.synchronizedList(ArrayList<Frame>())
@@ -70,5 +73,28 @@ class BorderFollowsTest {
         // The offset only shrinks: the size of the border stays near the window's, as it has been since the focus changed.
         val first = off(onOther.first())
         assertTrue(onOther.all { off(it) <= first + 8 }, "the border never gets further from its window ($first at first, ${onOther.maxOf { off(it) }} at most)")
+    }
+
+    @Test
+    fun `zoomed out, the border's distance shrinks with the windows, down to its floor`() {
+        withNewm(slow(false)) { t ->
+            t.open("w1")
+            t.open("w2")
+            Thread.sleep(1200)
+            val frames = record(t, 1.3) { t.layout.toggleOverview() }
+            val zoomedIn = frames.first()
+            val zoomedOut = frames.last()
+            assertTrue((zoomedIn.box.w - zoomedIn.place.width) / 2 > 3.5, "as set at first")
+            assertTrue(zoomedOut.place.width < zoomedIn.place.width, "zoomed out")
+            val d = (zoomedOut.box.w - zoomedOut.place.width) / 2
+            assertTrue(d < 3.5 && d >= 4.0 * 0.4 - 0.01, "smaller, but not less than its floor: $d")
+        }
+        withNewm(mapOf("focus" to mapOf("scale_with_zoom" to false)) + slow(false).filterKeys { it != "focus" }) { t ->
+            t.open("w1")
+            t.open("w2")
+            Thread.sleep(1200)
+            val last = record(t, 1.3) { t.layout.toggleOverview() }.last()
+            assertTrue(abs((last.box.w - last.place.width) / 2 - 4.0) < 0.01, "off: as set")
+        }
     }
 }

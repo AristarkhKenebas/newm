@@ -758,6 +758,9 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         )
     }
 
+    /** The size [window] was asked to draw at last (null: none asked yet). */
+    internal fun askedSize(window: Window): Pair<Int, Int>? = requestedSize[window]
+
     /** Where [view]'s window shows in the layout's state now: its place cut by its clip (null: not shown). */
     internal fun shownArea(view: View): Rect? {
         val up = view.upState ?: return null

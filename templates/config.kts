@@ -125,6 +125,8 @@ focus {
     // glowSize = 16.0                       // a living glow outward from the border, pixels (0: none)
     // glowIntensity = 0.8                   // how strong, 0..2
     // glowColor = "auto"                    // "auto": the colours' accent; or "#RRGGBB"
+    // scaleWithZoom = true                  // zoomed out, border and glow shrink with the windows
+    // minZoomScale = 0.4                    // to at most this share of them
 }
 
 // --- Animations -----------------------------------------------------------------------------
