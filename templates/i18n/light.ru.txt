@@ -1,0 +1,43 @@
+# The notes of light/config.kts in Russian (see config.ru.txt).
+
+en: newm — the light one: small and fast, with everything still working.
+ru: newm — лёгкая: маленькая и быстрая, и всё по-прежнему работает.
+
+en: A still picture for a wallpaper, no shaders, no blur, few animations, menus giving their
+ru: Неподвижная картинка вместо обоев, без шейдеров и размытия, мало анимаций, меню отдают свою
+
+en: memory back quickly. To use it: move this file to ~/.config/newm/config.kts (keep your own
+ru: память быстро. Как включить: переместите этот файл в ~/.config/newm/config.kts (свой сохраните
+
+en: as config.kts.bak) and save. The other ready ones: docs/en/templates.md.
+ru: как config.kts.bak) и сохраните. Другие готовые: docs/ru/templates.md.
+
+en: A still picture: drawn once, no work per frame.
+ru: Неподвижная картинка: нарисована один раз, без работы на каждый кадр.
+
+en: not moving with the view
+ru: не движется вместе с видом
+
+en: colours from the picture
+ru: цвета из картинки
+
+en: Plain windows: no see-through, no blur, a thin border that does not move by itself.
+ru: Простые окна: без прозрачности и размытия, тонкая рамка, которая сама не движется.
+
+en: the border is there at once
+ru: рамка появляется сразу
+
+en: Only what is quick: the view gliding and menus coming; nothing else moves.
+ru: Только быстрое: движение вида и появление меню; больше ничего не движется.
+
+en: A strip with the little that is needed. No blur behind it.
+ru: Полоса с самым нужным. Без размытия под ней.
+
+en: no picture on the lock
+ru: без картинки на блокировке
+
+en: Less kept in memory: menus not shown give theirs back after 10 seconds, and often.
+ru: Меньше в памяти: скрытые меню отдают свою через 10 секунд, и часто.
+
+en: a short history
+ru: короткая история

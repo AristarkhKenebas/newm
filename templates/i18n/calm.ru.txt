@@ -1,0 +1,31 @@
+# The notes of calm/config.kts in Russian (see config.ru.txt).
+
+en: newm — calm: quiet colours and nothing that asks for your eyes.
+ru: newm — спокойная: тихие цвета и ничего, что требует внимания.
+
+en: A still picture in soft tones, words alone in the bar, slow gentle movement, and a lock screen
+ru: Неподвижная картинка в мягких тонах, только слова на панели, медленное плавное движение и экран блокировки
+
+en: with its parts over the picture. To use it: move this file to ~/.config/newm/config.kts (keep
+ru: с частями поверх картинки. Как включить: переместите этот файл в ~/.config/newm/config.kts (свой
+
+en: your own as config.kts.bak) and save. The other ready ones: docs/en/templates.md.
+ru: сохраните как config.kts.bak) и сохраните. Другие готовые: docs/ru/templates.md.
+
+en: a muted sage, from which all colours are made
+ru: приглушённый шалфей, из него сделаны все цвета
+
+en: Windows far apart, softly rounded; the ones without the focus a little quieter.
+ru: Окна далеко друг от друга, мягко скруглены; без фокуса чуть тише.
+
+en: the border glides, slowly
+ru: рамка плывёт, медленно
+
+en: Slow and even.
+ru: Медленно и ровно.
+
+en: Softer shadows, rounder corners.
+ru: Мягче тени, круглее углы.
+
+en: Words alone on the picture: no islands.
+ru: Только слова на картинке: без островков.

@@ -8,11 +8,13 @@ import kotlin.test.assertTrue
 
 /** install.sh --deps names exactly the packages the install pages name: the two stay together. */
 class InstallDepsTest {
+    private val COMMANDS = setOf("sudo", "doas", "pacman", "apt", "install", "dnf", "zypper", "xbps-install", "apk", "add", "emerge")
+
     private fun deps(system: String): List<String> {
         val process = ProcessBuilder("sh", "install.sh", "--deps", system).redirectErrorStream(true).start()
         val out = process.inputStream.readAllBytes().decodeToString()
         assertEquals(0, process.waitFor(), out)
-        return out.lines().filter { it.startsWith("sudo ") || it.startsWith("doas ") }.flatMap { it.split(' ').filter { w -> !w.startsWith("-") }.drop(3) }
+        return out.lines().filter { it.startsWith("sudo ") || it.startsWith("doas ") }.flatMap { it.split(' ').filter { w -> !w.startsWith("-") && w !in COMMANDS } }
     }
 
     @Test

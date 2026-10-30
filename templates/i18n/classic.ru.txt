@@ -1,0 +1,22 @@
+# The notes of classic/config.kts in Russian (see config.ru.txt).
+
+en: newm — classic: a strip along the top, a clock in the middle, as a desktop has always looked.
+ru: newm — классическая: полоса сверху, часы посередине, как рабочий стол выглядел всегда.
+
+en: One solid bar like a Mac's or a classic desktop's, soft shadows, light or dark as you choose,
+ru: Одна сплошная панель, как на Mac или классическом столе, мягкие тени, светлая или тёмная на выбор,
+
+en: and every window where you expect it. To use it: move this file to ~/.config/newm/config.kts
+ru: и каждое окно там, где ожидаете. Как включить: переместите этот файл в ~/.config/newm/config.kts
+
+en: (keep your own as config.kts.bak) and save. The other ready ones: docs/en/templates.md.
+ru: (свой сохраните как config.kts.bak) и сохраните. Другие готовые: docs/ru/templates.md.
+
+en: follows the quick settings' choice
+ru: как выбрано в быстрых настройках
+
+en: the classic calm blue-grey
+ru: классический спокойный серо-голубой
+
+en: The bar: one strip, menus at its ends.
+ru: Панель: одна полоса, меню по краям.

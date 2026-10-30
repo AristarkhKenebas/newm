@@ -92,3 +92,11 @@ newm's moving wallpapers are drawn in these colours (each takes `shaderColors` o
 | `molten` | slow lava-lamp blobs of amber and ember with a jade glow; the pointer is a warm blob of its own |
 
 See [every setting](settings.md#background--) for their settings.
+
+## The design tokens
+
+Corners, room, type sizes, shadows and states come from one set of tokens (`ui { }` in
+[every setting](settings.md)). Jadefire's: corners 5, 8, 12, 16, 20; deep dark shadows; edges lit
+from above; a thin line going from jade into amber on what is chosen, levels filling the same way.
+Every menu, card, the launcher, the lock screen and the screenshot tool are built from one kit, so a
+token changed reaches them all.

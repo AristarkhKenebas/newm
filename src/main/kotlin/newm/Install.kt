@@ -151,7 +151,29 @@ object Templates {
     val FILES = listOf(
         "config.kts", "README.md", "examples/config.lua", "examples/config.json",
         "bars/classic.kts", "bars/waybar/config.jsonc", "bars/waybar/style.css", "showcase/config.kts",
+        "light/config.kts", "calm/config.kts", "classic/config.kts",
     )
+
+    private val READY = listOf("showcase/config.kts", "light/config.kts", "calm/config.kts", "classic/config.kts")
+
+    // The ready configurations with notes of their own: their file to their table's name.
+    private val WITH_NOTES = mapOf("config.kts" to "config", "showcase/config.kts" to "showcase", "light/config.kts" to "light", "calm/config.kts" to "calm", "classic/config.kts" to "classic")
+
+    /** The ready configurations to choose from, those not in [dir] yet (a newer newm brought them; what is there stays). */
+    fun addReadyOnes(dir: Path, language: String = TemplateText.systemLanguage()) {
+        for (name in READY) {
+            val target = dir.resolve(name)
+            if (Files.exists(target)) continue
+            try {
+                Files.createDirectories(target.parent)
+                val english = Templates::class.java.getResourceAsStream("/newm/templates/$name")!!.use { String(it.readAllBytes()) }
+                Files.writeString(target, TemplateText.translate(english, language, WITH_NOTES.getValue(name)))
+                log.info { "$name written: a ready configuration to choose from" }
+            } catch (e: Exception) {
+                log.warn("$name cannot be written: $e")
+            }
+        }
+    }
 
     /**
      * Writes the templates into [dir] (what is there already stays), config.kts with its notes
@@ -162,9 +184,9 @@ object Templates {
             val target = dir.resolve(name)
             if (Files.exists(target)) continue
             Files.createDirectories(target.parent)
-            if (name == "config.kts" || name == "showcase/config.kts") {
+            if (name in WITH_NOTES) {
                 val english = Templates::class.java.getResourceAsStream("/newm/templates/$name")!!.use { String(it.readAllBytes()) }
-                Files.writeString(target, TemplateText.translate(english, language, if (name == "config.kts") "config" else "showcase"))
+                Files.writeString(target, TemplateText.translate(english, language, WITH_NOTES.getValue(name)))
                 log.info { "$name written with its notes in \"$language\"" }
             } else {
                 Templates::class.java.getResourceAsStream("/newm/templates/$name")!!.use { Files.copy(it, target) }
@@ -183,8 +205,8 @@ object Templates {
                 if (Files.exists(target)) continue
                 Files.createDirectories(target.parent)
                 val relative = from.relativize(file).toString()
-                if (relative == "config.kts" || relative == "showcase/config.kts") {
-                    Files.writeString(target, TemplateText.translate(Files.readString(file), language, if (relative == "config.kts") "config" else "showcase"))
+                if (relative in WITH_NOTES) {
+                    Files.writeString(target, TemplateText.translate(Files.readString(file), language, WITH_NOTES.getValue(relative)))
                 } else {
                     Files.copy(file, target)
                 }

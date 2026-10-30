@@ -40,7 +40,10 @@ class ConfigLoader(private val caulis: Caulis, private val handler: PyConfig.Han
         val system = SYSTEM_NAMES.map { Path.of("/etc/newm", it) }.firstOrNull(Files::isRegularFile)
         // The user's own (config.kts first, then config.lua, config.json — Nix writes that —
         // and a config.py of before), else the system's.
-        NAMES.map(folder::resolve).firstOrNull(Files::isRegularFile)?.let { return it }
+        NAMES.map(folder::resolve).firstOrNull(Files::isRegularFile)?.let {
+            Templates.addReadyOnes(folder)
+            return it
+        }
         // None of the user's own: theirs from the system's (/etc/newm), or newm's own templates,
         // written for them to change (config.kts, examples/, a README).
         try {

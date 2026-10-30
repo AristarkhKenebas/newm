@@ -25,6 +25,8 @@ From now on every change people would notice gets a line under [Unreleased] in t
 - Jadefire for terminals in `~/.cache/newm/themes/jadefire/` while the look is on: `foot.ini` (dark and light),
   `alacritty.toml` and `terminal.env` (bat, fzf, grep and named colours for your shell). One line in
   your own configuration turns each on (docs/en/brand.md); newm never changes your own files.
+- Ready configurations to choose from, written next to your own: `light` (small and fast), `calm`,
+  `classic`, besides the `showcase`. See docs/en/templates.md.
 - `lock { transparent = true }`: only the lock screen's parts over the wallpaper, no card; from the
   moment it locks nothing of the windows, panels or programs is drawn.
 - Much more of the lock screen as settings: presets (`card`, `plain`, `left`, `bottom`, `minimal`),
