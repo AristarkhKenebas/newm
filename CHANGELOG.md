@@ -10,6 +10,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Changed
+- The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows
+  (focus) and Super+Shift+arrows (move the window) besides Super+H/J/K/L.
+
 ### Fixed
 - Tests: the headless compositor tests are skipped, with the reason in the report, on machines with
   a /dev/dri but no GPU a renderer can be made on (GitHub's runners), instead of each timing out.

@@ -18,8 +18,8 @@ ru: Что она включает: живые обои, следящие за �
 en: bar, the menus, the cards and the lock screen, a glowing focus border, rich animations with
 ru: панели, в меню, на карточках и экране блокировки, светящуюся рамку фокуса, богатые анимации с
 
-en: curves and springs, blur and round corners, a special workspace for music, screens of two
-ru: кривыми и пружинами, размытие и скруглённые углы, особое рабочее место для музыки, экраны по два
+en: curves and springs, blur and round corners, a special workspace for music, screens of four
+ru: кривыми и пружинами, размытие и скруглённые углы, особое рабочее место для музыки, экраны по четыре
 
 en: windows, a fuller bar, a sound and a fade at the start, and programs started with the session.
 ru: окна, панель полнее, звук и плавное появление на старте и программы, запускаемые с сессией.
@@ -195,11 +195,17 @@ ru: Wi-Fi, кабель или Bluetooth появились или пропал�
 en: A cursor theme that suits Jadefire (if installed): Bibata Modern Classic or Ice.
 ru: Тема курсора, подходящая к Jadefire (если установлена): Bibata Modern Classic или Ice.
 
-en: --- Layout: screens of two windows ---------------------------------------------------------------
-ru: --- Раскладка: экраны по два окна ---------------------------------------------------------
+en: --- Layout: screens of four windows --------------------------------------------------------------
+ru: --- Раскладка: экраны по четыре окна ------------------------------------------------------
 
-en: "rows", "grid", "master", "dwindle", "monocle"
-ru: "rows", "grid", "master", "dwindle", "monocle"
+en: "columns", "rows", "master", "dwindle", "monocle"
+ru: "columns", "rows", "master", "dwindle", "monocle"
+
+en: the arrows too: windows, and on across the screens
+ru: и стрелками: по окнам и дальше по экранам
+
+en: the window with them, onto the screen that way too
+ru: окно вместе с ними, в том числе на экран в ту сторону
 
 en: what Super+Space goes through
 ru: что перебирает Super+Space

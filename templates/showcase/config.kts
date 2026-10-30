@@ -6,7 +6,7 @@
 //
 // What it turns on: a moving wallpaper that watches the pointer, newm's Jadefire colours on the
 // bar, the menus, the cards and the lock screen, a glowing focus border, rich animations with
-// curves and springs, blur and round corners, a special workspace for music, screens of two
+// curves and springs, blur and round corners, a special workspace for music, screens of four
 // windows, a fuller bar, a sound and a fade at the start, and programs started with the session.
 
 // --- Your programs --------------------------------------------------------------------------
@@ -161,15 +161,15 @@ clipboard { enabled = true; size = 80 }
 // A cursor theme that suits Jadefire (if installed): Bibata Modern Classic or Ice.
 // cursor { theme = "Bibata-Modern-Classic"; size = 24; hideAfter = 5 }
 
-// --- Layout: screens of two windows ---------------------------------------------------------------
+// --- Layout: screens of four windows --------------------------------------------------------------
 windows {
     newPlacement = "compact"
     childPlacement = "below"
 }
 screens {
-    windowsPerScreen = 2
-    layout = "columns"                       // "rows", "grid", "master", "dwindle", "monocle"
-    cycle = listOf("columns", "master", "grid", "monocle")   // what Super+Space goes through
+    windowsPerScreen = 4
+    layout = "grid"                          // "columns", "rows", "master", "dwindle", "monocle"
+    cycle = listOf("grid", "columns", "master", "monocle")   // what Super+Space goes through
     masterRatio = 0.6
 }
 
@@ -225,6 +225,14 @@ keys {
     bind("Super+Shift+J",         "move-window-down")
     bind("Super+Shift+K",         "move-window-up")
     bind("Super+Shift+L",         "move-window-right")
+    bind("Super+Left",            "focus-left")                // the arrows too: windows, and on across the screens
+    bind("Super+Down",            "focus-down")
+    bind("Super+Up",              "focus-up")
+    bind("Super+Right",           "focus-right")
+    bind("Super+Shift+Left",      "move-window-left")          // the window with them, onto the screen that way too
+    bind("Super+Shift+Down",      "move-window-down")
+    bind("Super+Shift+Up",        "move-window-up")
+    bind("Super+Shift+Right",     "move-window-right")
     bind("Super+Tab",             "next-window")
 
     bind("Super",                 "overview")                  // Super tapped alone: all windows

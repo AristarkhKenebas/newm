@@ -36,6 +36,18 @@ class ShowcaseTest {
     }
 
     @Test
+    fun `the showcase has four windows a screen in a grid, and the arrows to go and move`() {
+        @Suppress("UNCHECKED_CAST")
+        val screens = run(showcase)["screens"] as Map<String, Any?>
+        assertEquals(4, screens["windows_per_screen"])
+        assertEquals("grid", screens["layout"])
+        for ((arrow, way) in listOf("Left" to "left", "Down" to "down", "Up" to "up", "Right" to "right")) {
+            assertTrue(Regex("""bind\("Super\+$arrow",\s+"focus-$way"\)""").containsMatchIn(showcase), "Super+$arrow")
+            assertTrue(Regex("""bind\("Super\+Shift\+$arrow",\s+"move-window-$way"\)""").containsMatchIn(showcase), "Super+Shift+$arrow")
+        }
+    }
+
+    @Test
     fun `every note has its words in every language, and no words are left over`() {
         val notes = TemplateText.notes(showcase)
         assertTrue(notes.size > 40, "${notes.size} notes")
