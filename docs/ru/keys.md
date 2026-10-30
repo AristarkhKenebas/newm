@@ -107,6 +107,7 @@ bind("Super+A Super+B", "launch", "firefox")   // последовательно
 | `screenshot-window` |  | снимок окна |
 | `key-help` |  | подсказка по клавишам |
 | `lock` |  | заблокировать экран |
+| `task-manager` |  | диспетчер задач |
 | `reload` |  | перечитать конфигурацию |
 | `logout` |  | выйти |
 | `caulis` | `action` | действие Caulis (volume +5, brightness -5, mic-mute) |

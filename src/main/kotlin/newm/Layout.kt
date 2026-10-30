@@ -2319,6 +2319,7 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         // What is newm's own on top goes first: the clipboard's history, the launcher (any
         // overlay), the keys' help, the bar's popup.
         clipboardHistory.close()
+        taskManager.close()
         if (overlay != null) exitOverlay()
         keyHelpShown = false
         barModel.close()
@@ -2606,6 +2607,9 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     val clipboardHistory by lazy { ClipboardHistory(this) }
 
     fun toggleClipboard() = clipboardHistory.toggle()
+
+    /** The task manager (nothing of it exists while it is closed). */
+    internal val taskManager by lazy { TaskManager(this) }
 
     /** The keys' help: every key of the configuration and what it does (Logo+/). */
     private var keyHelpOpen by androidx.compose.runtime.mutableStateOf(false)

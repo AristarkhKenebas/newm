@@ -107,6 +107,7 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 | `screenshot-window` |  | Screenshot of the window |
 | `key-help` |  | These keys |
 | `lock` |  | Lock the screen |
+| `task-manager` |  | Task manager |
 | `reload` |  | Reload this configuration |
 | `logout` |  | Log out |
 | `caulis` | `action` | An action of Caulis (volume +5, brightness -5, mic-mute) |

@@ -299,6 +299,9 @@ class NewmConfig(
     /** The clipboard's history (its key: toggleClipboard() in keys { }). */
     fun clipboard(configure: ClipboardSection.() -> Unit) = section("clipboard", ::ClipboardSection, configure)
 
+    /** The task manager (`task manager` in the launcher, the action "task-manager"): processes, end task, graphs. */
+    fun taskManager(configure: TaskManagerSection.() -> Unit) = section("task_manager", ::TaskManagerSection, configure)
+
     /** Idle times, what happens then, suspending. */
     fun energy(configure: EnergySection.() -> Unit) = section("energy", ::EnergySection, configure)
 
@@ -1914,6 +1917,39 @@ class OsdSection internal constructor(values: MutableMap<String, Any?>) : Sectio
 }
 
 /** clipboard { }: the clipboard's history (kept in memory only, never on disk). */
+/** taskManager { }: newm's task manager, a panel that floats above the windows. */
+class TaskManagerSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /** It can be opened at all (true). */
+    var enabled by setting<Boolean>("enabled")
+
+    /** Its size at first, pixels (860 x 600), and as far as its corner can drag it (1280 x 900: what its picture holds in memory while open). */
+    var width by setting<Int>("width")
+    var height by setting<Int>("height")
+    var maxWidth by setting<Int>("max_width")
+    var maxHeight by setting<Int>("max_height")
+
+    /** Seconds between looks at the processes (2.0; 0.25..60). Only while it is open. */
+    var refresh by setting<Double>("refresh")
+
+    /** How many looks the graphs show (60; 2..600). */
+    var history by setting<Int>("history")
+
+    /** A process's processor share counts one core as 100 % (false: all cores together are 100 %, as Windows). */
+    var perCore by setting<Boolean>("per_core")
+
+    /** Processes read at most (4000). */
+    var maxProcesses by setting<Int>("max_processes")
+
+    /** The column sorted by at first: "cpu", "memory", "name" or "pid". */
+    var sort by setting<String>("sort")
+
+    /** Pinned when it opens: a click elsewhere leaves it open (false: a click elsewhere closes it; its pin button changes this). */
+    var pinned by setting<Boolean>("pinned")
+
+    /** Ask before ending a process (true). */
+    var confirm by setting<Boolean>("confirm")
+}
+
 class ClipboardSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
     /** The history at all (false: nothing is kept, the key does nothing). */
     var enabled by setting<Boolean>("enabled")

@@ -484,6 +484,7 @@ keys {
     // Programs
     bind("Super+Return",          "launch", terminal, description = "Open a terminal")
     bind("Super+D",               "launcher")                  // find and start a program
+    bind("Ctrl+Shift+Escape",     "task-manager")              // processes, end task; also "task manager" in the launcher
     // bind("Super+D",            "launch", menu)              // your own launcher instead
     bind("Super+E",               "launch", fileManager, description = "Files")
     bind("Super+B",               "launch", browser, description = "Web browser")

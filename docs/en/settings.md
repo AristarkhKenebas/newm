@@ -540,6 +540,25 @@ screens: that screen; else the window clicked, or the view centred there). Off b
 | `format`, `quality` | `"png"`, `92` | or `"jpg"` and its quality |
 | `then` | | a command run with each file, `{file}` being it |
 
+## taskManager { }
+
+newm's task manager: `task manager` in the launcher, Ctrl+Shift+Escape in the template (the action `task-manager`). Processes with their processor share, memory and number; click a heading to sort, type to search, ↑ ↓ choose, Delete or the button ends the task after asking (not newm itself, what it runs inside, or another user's). Graphs of the processor and the memory on top.
+
+It is a panel of newm's, not a client window: it floats above the windows, moved by its top and resized by its corner, and stays where it is on the screen as the view moves; it does not tile. The pin keeps it open while you work elsewhere (a click on a window then takes the keys from it; a click on it gives them back); unpinned, a click beside it closes it. A real window would be a program of its own, a second JVM of ~150 MB, for a table. Nothing of it exists while closed: /proc is read only while it is open, away from the compositor's thread.
+
+| Setting | Default | What |
+|---|---|---|
+| `enabled` | `true` | it can be opened at all |
+| `width`, `height` | `860`, `600` | its size at first, pixels |
+| `maxWidth`, `maxHeight` | `1280`, `900` | as far as its corner drags it (what its picture holds in memory while open) |
+| `refresh` | `2.0` | seconds between looks (0.25..60) |
+| `history` | `60` | how many looks the graphs show (2..600) |
+| `perCore` | `false` | one core counts as 100 % (`false`: all together are 100 %, as Windows) |
+| `maxProcesses` | `4000` | processes read at most |
+| `sort` | `"cpu"` | the column sorted by at first: `"cpu"`, `"memory"`, `"name"`, `"pid"` |
+| `pinned` | `false` | pinned when it opens |
+| `confirm` | `true` | ask before ending a process |
+
 ## clipboard { }
 
 | Setting | Default | What |

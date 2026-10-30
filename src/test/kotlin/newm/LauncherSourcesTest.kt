@@ -96,4 +96,14 @@ class LauncherSourcesTest {
         assertEquals(listOf("Files"), pinnedApps(all, listOf("files")).map { it.name })
         assertEquals(emptyList(), pinnedApps(all, emptyList()))
     }
+
+    @Test
+    fun `an action called exactly what was typed comes before programs that mention it`() {
+        val program = DesktopApp("System Monitor", "", "m", "task manager processes", id = "m")
+        val action = DesktopApp("Task manager", "newm", "", "Task manager task manager", id = "action:task-manager", kind = "action")
+        val found = universalResults(listOf(program), listOf(action), emptyList(), "task manager", setOf("programs", "actions"), 1, 6, ">", "xdg-open") { _, _ -> }
+        assertEquals(listOf("Task manager", "System Monitor"), found.map { it.name })
+        val other = universalResults(listOf(program), listOf(action), emptyList(), "task", setOf("programs", "actions"), 1, 6, ">", "xdg-open") { _, _ -> }
+        assertEquals(listOf("System Monitor", "Task manager").toSet(), other.map { it.name }.toSet())
+    }
 }

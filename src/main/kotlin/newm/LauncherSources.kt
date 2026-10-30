@@ -195,8 +195,12 @@ internal fun universalResults(
         out += DesktopApp("= $result", "Enter copies it", "", "", icon = "accessories-calculator", id = "calc:", kind = "calc", run = { l -> copy(l, result) })
     }
     val limit = perKind.coerceAtLeast(0)
+    // An action called exactly what was typed ("task manager") comes before programs that only mention it.
+    val found = if ("actions" in sources && limit > 0) DesktopApp.matching(actions, q, typos).take(limit) else emptyList()
+    val exact = found.filter { it.name.equals(q, ignoreCase = true) || it.keywords.startsWith("$q ", ignoreCase = true) }
+    out += exact
     if ("programs" in sources) out += DesktopApp.matching(programs, q, typos)
-    if ("actions" in sources && limit > 0) out += DesktopApp.matching(actions, q, typos).take(limit)
+    out += found - exact.toSet()
     if ("files" in sources && limit > 0 && files.isNotEmpty()) {
         val home = (System.getenv("HOME") ?: System.getProperty("user.home")).orEmpty().trimEnd('/')
         val asApps = files.map { f ->
