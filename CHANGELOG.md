@@ -29,6 +29,8 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ### Changed
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows
   (focus) and Super+Shift+arrows (move the window) besides Super+H/J/K/L.
+- A new emblem and banner: a dragon's eye in its head, with lids, a horn and scales, clear down to
+  24 pixels on light and dark pages. `docs/assets/brand/logo.svg` is simple to redraw.
 - The "dragon-eye" wallpaper is now a dragon's face, not an eye floating in the dark. The iris
   and the pupil stay as they were (they still follow the pointer); around them there are heavy
   scaled lids with a wet rim, a brow ridge throwing its shadow, iridescent overlapping scales

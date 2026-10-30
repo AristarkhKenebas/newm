@@ -1,43 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <title>newm — the Jadefire emblem</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256">
+  <title>newm — a dragon's eye, the Jadefire emblem</title>
+  <!-- Made to be redrawn: seven plain parts, in the order they are painted. Every number is a
+       place in a 256 x 256 square. The colours are Jadefire's (docs/en/brand.md). -->
   <defs>
-    <radialGradient id="iris" cx="128" cy="128" r="61" gradientUnits="userSpaceOnUse">
+    <!-- The iris: gold at the slit, jade, deep emerald at its rim. -->
+    <radialGradient id="iris" cx="136" cy="126" r="54" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#ffd772"/>
-      <stop offset="0.3" stop-color="#f2b33d"/>
-      <stop offset="0.58" stop-color="#3ddc97"/>
-      <stop offset="0.86" stop-color="#13995f"/>
-      <stop offset="1" stop-color="#0b5d3b"/>
+      <stop offset="0.34" stop-color="#f2b33d"/>
+      <stop offset="0.6" stop-color="#3ddc97"/>
+      <stop offset="1" stop-color="#13995f"/>
     </radialGradient>
-    <linearGradient id="lid" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#0b5d3b"/>
-      <stop offset="0.5" stop-color="#3ddc97"/>
-      <stop offset="1" stop-color="#0b5d3b"/>
-    </linearGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f2b33d"/>
-      <stop offset="1" stop-color="#e8552d"/>
-    </linearGradient>
-    <clipPath id="round"><circle cx="128" cy="128" r="57"/></clipPath>
+    <!-- The head's outline (used to paint it and to keep the scales inside it). -->
+    <path id="head" d="M6 150 C30 120 56 100 84 82 C120 58 180 40 250 6 C232 44 224 78 232 112 C242 156 228 210 190 250 C150 254 112 248 86 224 C52 206 26 182 6 150 Z"/>
+    <!-- The eye's opening: its front corner low, its back corner high. -->
+    <path id="opening" d="M40 150 C62 96 150 66 226 108 C208 164 110 206 40 150 Z"/>
+    <clipPath id="inHead"><use xlink:href="#head"/></clipPath>
+    <clipPath id="inOpening"><use xlink:href="#opening"/></clipPath>
+    <!-- One scale: a round tip downwards. -->
+    <path id="scale" d="M-22 -10 C-22 16 -10 28 0 30 C10 28 22 16 22 -10 Z" fill="#13995f" stroke="#0b110e" stroke-width="5" stroke-linejoin="round"/>
   </defs>
-  <!-- The eye's opening -->
-  <path d="M12 128 Q128 -10 244 128 Q128 266 12 128 Z" fill="#0b110e" stroke="url(#lid)" stroke-width="7" stroke-linejoin="round"/>
-  <!-- The iris: a wall of tiles, gold at its heart -->
-  <g clip-path="url(#round)">
-    <rect x="60" y="60" width="136" height="136" fill="#060908"/>
-    <g fill="url(#iris)">
-      <rect x="73.0" y="73.0" width="34" height="34" rx="7"/>
-      <rect x="111.0" y="73.0" width="34" height="34" rx="7"/>
-      <rect x="149.0" y="73.0" width="34" height="34" rx="7"/>
-      <rect x="73.0" y="111.0" width="34" height="34" rx="7"/>
-      <rect x="111.0" y="111.0" width="34" height="34" rx="7"/>
-      <rect x="149.0" y="111.0" width="34" height="34" rx="7"/>
-      <rect x="73.0" y="149.0" width="34" height="34" rx="7"/>
-      <rect x="111.0" y="149.0" width="34" height="34" rx="7"/>
-      <rect x="149.0" y="149.0" width="34" height="34" rx="7"/>
-    </g>
+
+  <!-- 1. The head, dark, with a jade edge so it shows on light and dark pages alike. -->
+  <use xlink:href="#head" fill="#0b110e" stroke="#0b5d3b" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- 2. Scales under the eye: rows lying over each other, the lowest painted first, on deep emerald. -->
+  <g clip-path="url(#inHead)">
+    <rect x="60" y="120" width="196" height="136" fill="#0b5d3b"/>
+    <use xlink:href="#scale" x="104" y="236"/><use xlink:href="#scale" x="148" y="236"/><use xlink:href="#scale" x="192" y="236"/>
+    <use xlink:href="#scale" x="82" y="208"/><use xlink:href="#scale" x="126" y="208"/><use xlink:href="#scale" x="170" y="208"/><use xlink:href="#scale" x="214" y="208"/>
+    <use xlink:href="#scale" x="192" y="180"/><use xlink:href="#scale" x="236" y="180"/>
+    <use xlink:href="#scale" x="236" y="146"/>
   </g>
-  <!-- A ring of fire round it -->
-  <circle cx="128" cy="128" r="58.5" fill="none" stroke="url(#rim)" stroke-width="3.5"/>
-  <!-- The slit pupil -->
-  <path d="M128 74 Q145 128 128 182 Q111 128 128 74 Z" fill="#060908" stroke="#ffd772" stroke-opacity="0.6" stroke-width="1.6"/>
+
+  <!-- 3. The lower lid: a thick lip under the opening. -->
+  <path d="M30 152 C106 216 212 170 232 106 C240 160 176 226 88 204 C62 194 44 174 30 152 Z" fill="#0f7a4d" stroke="#0b110e" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- 4. The eye: its dark, the iris, a ring of fire, the slit. The opening cuts them off. -->
+  <use xlink:href="#opening" fill="#060908"/>
+  <g clip-path="url(#inOpening)">
+    <circle cx="136" cy="126" r="50" fill="url(#iris)" stroke="#e8552d" stroke-width="6"/>
+    <path d="M136 66 C153 100 153 152 136 186 C119 152 119 100 136 66 Z" fill="#060908"/>
+  </g>
+
+  <!-- 5. The upper lid and brow: one heavy wedge over the eye, running back into the horn. -->
+  <path d="M30 154 C50 90 136 52 250 6 C234 42 226 76 232 112 C160 64 66 92 30 154 Z" fill="#3ddc97" stroke="#0b110e" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- 6. The horn's point is amber. -->
+  <path d="M250 6 C232 14 218 21 204 28 C212 38 222 46 231 52 C235 36 242 20 250 6 Z" fill="#f2b33d"/>
+
+  <!-- 7. A glint on the iris. -->
+  <circle cx="114" cy="106" r="6" fill="#fffbe8"/>
 </svg>

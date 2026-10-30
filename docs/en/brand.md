@@ -26,10 +26,12 @@ with a thinner border. The [showcase configuration](showcase.md) shows all of it
 
 ![The Jadefire emblem](../assets/brand/logo-256.png)
 
-A slit-pupil eye whose iris is a wall of tiles — newm's wall seen through the dragon's eye: the
-tiles glow gold at the heart, jade further out, deep emerald at the rim, ringed with fire.
-`docs/assets/brand/logo.svg` is the emblem (any size), `logo-256.png` a picture of it, and
-`banner.png` (1280×640) the repository's banner and social preview.
+A dragon's eye in the side of its head: a slit pupil in an iris gold at the heart, jade further
+out, ringed with fire; a heavy jade lid running back into an amber-tipped horn, a thick lower lid,
+scales below. Dark inside and edged with deep emerald, it shows on light and dark pages alike and
+stays clear down to 24 pixels. `docs/assets/brand/logo.svg` is the emblem (seven plain parts with
+notes, simple to redraw), `logo-256.png` a picture of it. `banner.svg` is the repository's banner
+and social preview (text over `banner-art.jpg`), `banner.png` its picture at 1280×640.
 
 ## The colours
 

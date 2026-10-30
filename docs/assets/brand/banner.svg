@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 640" width="1280" height="640">
+  <title>newm: an endless wall of windows, made for touchpads</title>
+  <!-- The repository's banner and social preview. The picture is the dragon-eye wallpaper
+       (banner-art.jpg); the text is plain text in Inter. To make the PNG:
+       rsvg-convert banner.svg -o banner.png -->
+  <defs>
+    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0.42" stop-color="#060908" stop-opacity="0"/>
+      <stop offset="0.66" stop-color="#060908" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#060908"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#3ddc97"/>
+      <stop offset="0.6" stop-color="#a6f4cf"/>
+      <stop offset="1" stop-color="#f2b33d"/>
+    </linearGradient>
+  </defs>
+  <image xlink:href="banner-art.jpg" width="1280" height="640"/>
+  <rect width="1280" height="640" fill="url(#fade)"/>
+  <image xlink:href="logo.svg" x="760" y="120" width="104" height="104"/>
+  <text x="888" y="212" font-family="Inter, sans-serif" font-weight="800" font-size="96" letter-spacing="-3" fill="url(#word)">newm</text>
+  <text font-family="Inter, sans-serif" font-size="32" font-weight="500" fill="#e8f0ea">
+    <tspan x="768" y="296">An endless wall of windows,</tspan>
+    <tspan x="768" y="338">made for touchpads.</tspan>
+  </text>
+  <text x="768" y="392" font-family="Inter, sans-serif" font-size="21" fill="#a3b5aa">Wayland compositor on Caulis · Kotlin/JVM</text>
+  <text x="768" y="456" font-family="Inter, sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#f2b33d">JADEFIRE</text>
+  <g stroke="#ffffff" stroke-opacity="0.1">
+    <rect x="768" y="478" width="50" height="50" rx="10" fill="#060908"/>
+    <rect x="830" y="478" width="50" height="50" rx="10" fill="#111a15"/>
+    <rect x="892" y="478" width="50" height="50" rx="10" fill="#0b5d3b"/>
+    <rect x="954" y="478" width="50" height="50" rx="10" fill="#3ddc97"/>
+    <rect x="1016" y="478" width="50" height="50" rx="10" fill="#f2b33d"/>
+    <rect x="1078" y="478" width="50" height="50" rx="10" fill="#e8552d"/>
+    <rect x="1140" y="478" width="50" height="50" rx="10" fill="#e8f0ea"/>
+  </g>
+</svg>
