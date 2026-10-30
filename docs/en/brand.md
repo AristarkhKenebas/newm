@@ -87,7 +87,7 @@ newm's moving wallpapers are drawn in these colours (each takes `shaderColors` o
 |---|---|
 | `dragon-eye` | close up on a dragon's head: heavy scaled lids with a wet rim, a brow ridge throwing its shadow, iridescent overlapping scales flowing round the eye, horns, the snout and a mouth with fire inside; the iris breathes, the slit pupil follows the pointer and narrows when it moves fast; the lids breathe too and blink now and then, the third eyelid sliding across first |
 | `ember-sky` | jade and amber curtains of light over a night sky; embers rise and gather round the pointer |
-| `scales` | iridescent dragon scales in the dark; ripples run out from each click |
+| `scales` | a dragon's flank close up: overlapping keeled scales of many shapes, iridescent, a sheen gliding over the slow swell of the body; ripples run out from each click |
 | `deep-forest` | a calm, misty dark green; glowing spores drift along slow currents and step aside for the pointer |
 | `molten` | slow lava-lamp blobs of amber and ember with a jade glow; the pointer is a warm blob of its own |
 
