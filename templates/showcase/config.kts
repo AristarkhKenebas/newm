@@ -58,6 +58,9 @@ focus {
     urgentColor = "rgb(e8552d)"              // a window wanting attention
     fps = 30                                 // its flow drawn 30 times a second: half the work on a 60 Hz screen
     // shader = "jadefire"                   // set by the theme; or "border.glsl" of your own
+    glowSize = 16.0                          // a living glow outward from the border, pixels (0: none)
+    glowIntensity = 1.1                      // how strong, 0..2
+    // glowColor = "auto"                    // "auto": jade turning to amber; or "#RRGGBB"
 }
 
 // --- Animations: curves and springs -----------------------------------------------------------

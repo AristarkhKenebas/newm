@@ -154,6 +154,9 @@ overview nothing is resized. A screen keeps its sizes until its windows or layou
 | `fps` | `0` | a moving border (a turning gradient, a shader using `time`) drawn anew at most this often a second; `0`: every frame of the screen (`30`: half the work at 60 Hz) |
 | `shader` | `""` | a GLSL file of your own, `vec4 paint(vec2 at)`, read again when saved (see below); or newm's own `"jadefire"`: jade flowing into amber, a spark going round, an urgent window pulsing ember |
 | `animate` | `true` | `false`: a shader's own time (and a turning gradient) stands still |
+| `glowSize` | `0.0` | a living glow outward from the border: how far it reaches, pixels; `0`: none (Jadefire: `16`). It barely reaches the neighbours when it is about `view { padding }` twice, less `distance`. Only the ring round the window is drawn anew, as often as the border (`fps`); with `animate = false` it stands still |
+| `glowIntensity` | `0.8` | how strong the glow is, `0`..`2` |
+| `glowColor` | `"auto"` | its colour: `"auto"` (the colours' accent; a look's waves turn to its highlight, amber in Jadefire) or `"#RRGGBB"` |
 
 `color` and `urgentColor` take Hyprland's way of writing border colours too: a gradient
 `"rgba(33ccffee) rgba(00ff99ee) 45deg"`, `"rgb(ff5555)"`, `"0xffaabbcc"`.

@@ -122,6 +122,9 @@ focus {
     // shader = "border.glsl"               // your own GLSL (next to this file), read again when saved;
     //                                      // with vec4 paint(vec2 at): progress, time, size and colors are at hand
     // animate = true                       // false: the shader's own time stands still
+    // glowSize = 16.0                       // a living glow outward from the border, pixels (0: none)
+    // glowIntensity = 0.8                   // how strong, 0..2
+    // glowColor = "auto"                    // "auto": the colours' accent; or "#RRGGBB"
 }
 
 // --- Animations -----------------------------------------------------------------------------

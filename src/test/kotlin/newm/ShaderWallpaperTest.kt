@@ -51,6 +51,24 @@ class ShaderWallpaperTest {
     }
 
     @Test
+    fun `the focus glow's settings reach newm, and its shader moves`() {
+        val config = NewmConfig(Caulis()).apply {
+            focus {
+                glowSize = 20.0
+                glowIntensity = 1.5
+                glowColor = "#ff8800"
+            }
+        }
+        @Suppress("UNCHECKED_CAST")
+        val f = config.values["focus"] as Map<String, Any?>
+        assertEquals(20.0, f["glow_size"])
+        assertEquals(1.5, f["glow_intensity"])
+        assertEquals("#ff8800", f["glow_color"])
+        val code = assertNotNull(FocusBorders::class.java.getResourceAsStream("/newm/borders/glow.glsl")?.use { String(it.readAllBytes()) })
+        assertTrue("vec4 paint(vec2 at)" in code && dev.caulis.render.Paint.Shader(code).moving, "it is a paint that moves")
+    }
+
+    @Test
     fun `newm's own shaders compile on the GPU`() {
         assumeGpu()
         val dir = Files.createTempDirectory("newm-wallpaper-test")

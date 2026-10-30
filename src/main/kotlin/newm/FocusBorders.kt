@@ -21,6 +21,11 @@ private val confShader = configuredValue("focus.shader", "")
 private val confAnimate = configuredValue("focus.animate", true)
 // A moving border drawn anew at most this often a second (0: every frame of the screen).
 internal val confFocusFps = configuredValue("focus.fps", 0)
+// A living glow outward from the border: how far it reaches, pixels (0: none), how strong (0..2),
+// its colour ("auto": the colours' accent, its waves turning to a look's highlight).
+private val confGlowSize = configuredValue("focus.glow_size", 0.0)
+private val confGlowIntensity = configuredValue("focus.glow_intensity", 0.8)
+private val confGlowColor = configuredValue("focus.glow_color", "auto")
 
 private val log = dev.caulis.log.Logger("focus")
 
@@ -155,7 +160,37 @@ class FocusBorders(private val wm: Layout) : Animatable {
         val b = down.box
         val rect = Rect(Math.round(b.x).toInt(), Math.round(b.y).toInt(), Math.round(b.w).toInt(), Math.round(b.h).toInt())
         val urgent = currentView?.window?.urgent == true
+        drawGlow(rect, down.opacity.toFloat(), canvas)
         canvas.border(rect, confFocusW().toFloat(), borderPaint(urgent), cornerRadius.toFloat(), down.opacity.toFloat(), dev.caulis.render.PaintState(focused = true, urgent = urgent), confAnimate())
+    }
+
+    // The glow: a ring outside the border only (so only the ring is drawn anew each time it moves),
+    // and it moves only as often as the border does (focus { fps }).
+    private fun drawGlow(rect: Rect, opacity: Float, canvas: OverlayCanvas) {
+        val size = confGlowSize()
+        if (size <= 0.0) return
+        canvas.shadow(rect, size.toFloat(), glowPaint(), cornerRadius.toFloat(), confGlowIntensity().coerceIn(0.0, 2.0).toFloat() * opacity)
+    }
+
+    // The glow's shader (made once) and what it was last handed: asked for at every frame.
+    private val glowShader: Paint.Shader? by lazy { builtInShader("glow") }
+    private var glowPaintNow: Triple<dev.caulis.render.Color, dev.caulis.render.Color, Paint>? = null
+
+    private fun glowPaint(): Paint {
+        val configured = confGlowColor().trim()
+        val first = (if (configured == "auto") null else runCatching { color(configured) }.getOrElse {
+            if (badColor != configured) {
+                badColor = configured
+                log.warn("focus: glowColor \"$configured\" is no colour")
+            }
+            null
+        }) ?: borderColor().withAlpha(1f)
+        val second = if (configured == "auto") newm.bar.NewmColors.theme()?.let { look -> (if (wm.caulis.colorSchemeNow == dev.caulis.core.appearance.ColorScheme.DARK) look.dark else look.light).warning.let { w -> dev.caulis.render.Color(w.red, w.green, w.blue, 1f) } } ?: first else first
+        glowPaintNow?.let { (a, b, paint) -> if (a == first && b == second && (paint is Paint.Shader) == confAnimate()) return paint }
+        val shader = glowShader
+        val paint: Paint = if (shader != null && confAnimate()) shader.withColors(first, second) else Paint.solid(first.withAlpha(0.7f))
+        glowPaintNow = Triple(first, second, paint)
+        return paint
     }
 
     /**
@@ -187,6 +222,18 @@ class FocusBorders(private val wm: Layout) : Animatable {
             urgent = confUrgentColor().takeIf { it.isNotBlank() }?.let(::paintOf),
             animate = confAnimate(),
         )
+    }
+
+    /**
+     * The glow as Caulis draws it around the focused window of a special workspace (as with
+     * [caulisBorder]: they have no view of newm's); null without one.
+     */
+    internal fun caulisGlow(): dev.caulis.core.Shadow? {
+        val size = confGlowSize()
+        if (!confEnabled() || size <= 0.0) return null
+        val paint = glowPaint()
+        val strength = confGlowIntensity().coerceIn(0.0, 2.0).toFloat()
+        return dev.caulis.core.Shadow(softness = Math.round(size).toInt().coerceAtLeast(1), offsetX = 0, offsetY = 0, color = (paint as? Paint.Shader)?.faded(strength) ?: paint)
     }
 
     // The shader of focus.shader, made once per file (it reads the file again when it is saved).

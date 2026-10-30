@@ -993,6 +993,19 @@ class FocusSection internal constructor(values: MutableMap<String, Any?>) : Sect
 
     /** A moving border is drawn anew at most this many times a second (0, the default: every frame; 30 is half the work at 60 Hz). */
     var fps by setting<Int>("fps")
+
+    /**
+     * A living glow outward from the focused window's border: how far it reaches, pixels (0, the
+     * default: none; Jadefire: 16). Keep it near `view { padding }` twice less the border's
+     * distance, so that it barely reaches the neighbours. It moves as often as the border ([fps]).
+     */
+    var glowSize by setting<Double>("glow_size")
+
+    /** How strong the glow is, 0..2 (0.8). */
+    var glowIntensity by setting<Double>("glow_intensity")
+
+    /** The glow's colour: "auto" (the colours' accent; a look's waves turn to its highlight) or "#RRGGBB". */
+    var glowColor by setting<String>("glow_color")
 }
 
 class SpecialWorkspaceSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {

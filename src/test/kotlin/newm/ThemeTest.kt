@@ -20,6 +20,7 @@ class ThemeTest {
         assertEquals("jadefire", s.at("focus.shader"))
         assertEquals(5.0, s.at("focus.width"), "the configuration's own wins")
         assertEquals("dragon-eye", s.at("background.shader"))
+        assertEquals(16.0, s.at("focus.glow_size"), "the glow is on in the look")
         assertEquals("#3ddc97", s.at("panels.lock.accent"))
     }
 

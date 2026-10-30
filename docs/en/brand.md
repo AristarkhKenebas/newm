@@ -13,7 +13,8 @@ It sets, wherever your configuration says nothing itself:
   lock screen — dark and light (`colors { source = "jadefire" }` alone sets only these; the
   colours menu offers it too);
 - **the focus border**: the shader `"jadefire"` — jade flowing into amber along the border, a
-  spark going round, an urgent window pulsing ember (`focus { shader = "jadefire"; fps = 30 }`: its flow drawn 30 times a second);
+  spark going round, an urgent window pulsing ember (`focus { shader = "jadefire"; fps = 30 }`: its flow drawn 30 times a second),
+  and a living glow outward from it, barely reaching the neighbours (`focus { glowSize = 16.0 }`; `0.0`: none);
 - **the wallpaper**: `"dragon-eye"`, a dragon's face close up, whose slit pupil follows the pointer
   (`background { shader = "dragon-eye" }`). A picture of your own (`background { path }`) keeps
   its place.

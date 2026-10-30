@@ -114,6 +114,15 @@ ru: окно, которое просит внимания
 en: its flow drawn 30 times a second: half the work on a 60 Hz screen
 ru: её течение рисуется 30 раз в секунду: вдвое меньше работы на экране 60 Гц
 
+en: a living glow outward from the border, pixels (0: none)
+ru: живое свечение наружу от рамки, в пикселях (0: нет)
+
+en: how strong, 0..2
+ru: насколько сильное, 0..2
+
+en: "auto": jade turning to amber; or "#RRGGBB"
+ru: "auto": нефрит, переходящий в янтарь; или "#RRGGBB"
+
 en: set by the theme; or "border.glsl" of your own
 ru: задан обликом; или свой "border.glsl"
 

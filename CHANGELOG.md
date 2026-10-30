@@ -18,6 +18,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
   saved before keep working. `overflow = "right"` or `"down"` keeps one line of screens as before.
 - A window let go in the lower part of a "grid" screen goes below the others (`screens { dropBelowFrom }`,
   0.6; more than 1: never), and the layout "grid-rows", that grid filling its rows first.
+- A living glow outward from the focused window's border: `focus { glowSize, glowIntensity,
+  glowColor }`. Jade waves turning to amber in Jadefire, where it is on by default and barely
+  reaches the neighbours; off elsewhere. Only the ring round the window is drawn anew, as often
+  as the border (`focus { fps }`).
 
 ### Changed
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows

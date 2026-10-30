@@ -355,6 +355,15 @@ ru: свой GLSL (рядом с этим файлом), перечитывае�
 en: with vec4 paint(vec2 at): progress, time, size and colors are at hand
 ru: в vec4 paint(vec2 at) доступны progress, time, size и colors
 
+en: a living glow outward from the border, pixels (0: none)
+ru: живое свечение наружу от рамки, в пикселях (0: нет)
+
+en: how strong, 0..2
+ru: насколько сильное, 0..2
+
+en: "auto": the colours' accent; or "#RRGGBB"
+ru: "auto": акцент цветов; или "#RRGGBB"
+
 en: false: the shader's own time stands still
 ru: false: собственное время шейдера стоит на месте
 

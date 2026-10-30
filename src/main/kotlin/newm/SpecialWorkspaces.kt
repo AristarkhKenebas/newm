@@ -107,6 +107,8 @@ internal class NewmSpecialWorkspaces(private val wm: Layout) {
             fx.copy(
                 cornerRadius = Math.round(cornerRadius()).toInt().coerceIn(0, 500),
                 border = border,
+                shadow = wm.focusBorders.caulisGlow()?.takeIf { border != null } ?: fx.shadow,
+                inactiveShadow = if (border != null && wm.focusBorders.caulisGlow() != null) fx.inactiveShadow ?: dev.caulis.core.Shadow.NONE else fx.inactiveShadow,
                 blur = blur ?: fx.blur,
                 opacity = opacity.toFloat(),
                 inactiveOpacity = (opacity * confUnfocusedOpacity().coerceIn(0.0, 1.0)).toFloat(),
