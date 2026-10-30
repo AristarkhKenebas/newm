@@ -52,6 +52,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
   `focus { scaleWithZoom = true; minZoomScale = 0.4 }`. Set `scaleWithZoom = false` for the old look.
 - The focus border now goes along with a window being moved or resized instead of disappearing. Set
   `focus { hideWhileMoving = true }` to hide it as before.
+- Java's young part of the heap is at most 16 MB (was 24): ~25 MB less at the highest when many menus open in a row.
 - The package holds Skia's native code only for the processor it was built on, 12 MB less on disk (`-Pnewm.allProcessors=true`: both).
 - Only the launcher and a notification card are drawn ahead after the start, not all twelve menus (`warmup { menus }` chooses; all of them as before: list them): ~50 MB less at idle for good, the other menus open some 60-80 ms slower the first time.
 - With nothing drawn ahead (`warmup { enabled = false }`) the start's garbage is still given back.

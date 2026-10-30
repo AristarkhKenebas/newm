@@ -91,7 +91,7 @@ tasks.test {
 val NEWM_GC_OPTIONS = listOf(
     "-XX:+UseG1GC", "-Xms16m", "-Xmx384m", "-XX:SoftMaxHeapSize=96m", "-XX:MinHeapFreeRatio=10", "-XX:MaxHeapFreeRatio=20",
     "-XX:G1PeriodicGCInterval=30000", "-XX:MaxMetaspaceSize=384m",
-    "-XX:MaxNewSize=24m", "-XX:ParallelGCThreads=2", "-XX:ConcGCThreads=1", "-XX:MarkStackSize=256k",
+    "-XX:MaxNewSize=16m", "-XX:ParallelGCThreads=2", "-XX:ConcGCThreads=1", "-XX:MarkStackSize=256k",
     "-XX:GCTimeRatio=2",
 )
 
@@ -104,7 +104,7 @@ application {
     // time it spends collecting, aiming very low while the heap is small next to its maximum,
     // and does not keep to SoftMaxHeapSize: during the start it grew the heap to 120-290 MB
     // and kept it for minutes (the start used ~580 MB). So: a lower maximum (the heap grows in
-    // smaller steps), the young part at most 24 MB, two collector threads and one marking
+    // smaller steps), the young part at most 16 MB (24: ~25 MB more at the highest, opening every menu in a row), two collector threads and one marking
     // thread (each takes a few MB of its own), a marking stack that starts small (grows when
     // needed), and newm collects once itself after its start's work (warmup.collect, while
     // the pointer rests). The rest given back when unused: 20% above what is used, looked at
