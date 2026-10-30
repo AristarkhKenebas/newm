@@ -52,6 +52,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
   `focus { scaleWithZoom = true; minZoomScale = 0.4 }`. Set `scaleWithZoom = false` for the old look.
 - The focus border now goes along with a window being moved or resized instead of disappearing. Set
   `focus { hideWhileMoving = true }` to hide it as before.
+- The package holds Skia's native code only for the processor it was built on, 12 MB less on disk (`-Pnewm.allProcessors=true`: both).
 - Only the launcher and a notification card are drawn ahead after the start, not all twelve menus (`warmup { menus }` chooses; all of them as before: list them): ~50 MB less at idle for good, the other menus open some 60-80 ms slower the first time.
 - With nothing drawn ahead (`warmup { enabled = false }`) the start's garbage is still given back.
 - A big wallpaper picture keeps only the pixels your monitors need (half again the biggest one's long side; `background { maxSide }`: another number, `-1` all of them), and is decoded without a second copy: less memory at the start and in the GPU. Read again when a bigger monitor comes.

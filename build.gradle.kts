@@ -50,6 +50,12 @@ val scriptCompiler = configurations.create("scriptCompiler") {
 }
 configurations.runtimeClasspath {
     for (module in compilerModules) exclude(group = "org.jetbrains.kotlin", module = module)
+    // Skia's native code for the other processor (12 MB) is only taken along when asked for:
+    // -Pnewm.allProcessors=true, for a build meant to run on both.
+    if (providers.gradleProperty("newm.allProcessors").orNull != "true") {
+        val arm = System.getProperty("os.arch").let { it == "aarch64" || it == "arm64" }
+        exclude(group = "org.jetbrains.skiko", module = if (arm) "skiko-awt-runtime-linux-x64" else "skiko-awt-runtime-linux-arm64")
+    }
 }
 
 dependencies {
