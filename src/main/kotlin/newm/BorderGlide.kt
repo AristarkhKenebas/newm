@@ -5,12 +5,19 @@ import dev.caulis.core.Curve
 /**
  * The focus border on its way from where it was drawn last ([from]) to a window, whose place may
  * change meanwhile (the target is asked for at each frame, so the border ends exactly on the
- * window). A new target makes a new glide starting at what was shown: the border never jumps
- * nor starts over from an old place. What it was moving with ([velocity], units a second) fades
- * out during the glide, at most [MAX_DRIFT] units of it, so a turn is soft.
+ * window). It glides relative to the window: what is left of the way is an offset from the
+ * window's place now, growing and shrinking as the window does, so a zoom or a camera move at the
+ * same time carries the border along instead of leaving it behind. A new target makes a new glide
+ * starting at what was shown: the border never jumps nor starts over from an old place. What it
+ * was moving with, compared to its window ([velocity], units a second), fades out during the
+ * glide, at most [MAX_DRIFT] units of it, so a turn is soft.
  */
 internal class BorderGlide(val from: Box, val seconds: Double, val curve: Curve, val velocity: Box = Box.ZERO) {
     private var start = -1L
+
+    // The window's place at the glide's first frame, and the way from there to [from].
+    private var base: Box? = null
+    private var offset = Box.ZERO
 
     // (Its time starts with its first frame: else a slow first frame would skip its beginning.)
     private fun elapsed(now: Long): Double {
@@ -30,10 +37,17 @@ internal class BorderGlide(val from: Box, val seconds: Double, val curve: Curve,
         } catch (_: Exception) {
             t
         }
+        val first = base ?: target.also {
+            base = it
+            offset = Box(from.x - it.x, from.y - it.y, from.w - it.w, from.h - it.h)
+        }
+        // How much the window grew since: the rest of the way grows along.
+        val sx = if (first.w > 0.0) target.w / first.w else 1.0
+        val sy = if (first.h > 0.0) target.h / first.h else 1.0
         // (Zero at both ends, its slope at the start being 1: the velocity it came with.)
         val h = t * (1 - t) * (1 - t) * seconds
-        fun of(a: Double, b: Double, v: Double) = a + (b - a) * c + (v * h).coerceIn(-MAX_DRIFT, MAX_DRIFT)
-        return Box(of(from.x, target.x, velocity.x), of(from.y, target.y, velocity.y), of(from.w, target.w, velocity.w), of(from.h, target.h, velocity.h))
+        fun of(at: Double, way: Double, scale: Double, v: Double) = at + way * scale * (1 - c) + (v * h).coerceIn(-MAX_DRIFT, MAX_DRIFT)
+        return Box(of(target.x, offset.x, sx, velocity.x), of(target.y, offset.y, sy, velocity.y), of(target.w, offset.w, sx, velocity.w), of(target.h, offset.h, sy, velocity.h))
     }
 
     companion object {

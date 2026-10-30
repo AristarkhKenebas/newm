@@ -51,9 +51,14 @@ class FocusBorders(private val wm: Layout) : Animatable {
     // The glide under way, what was drawn last and before (for where a new glide starts, and at what speed).
     private var glide: BorderGlide? = null
     private var shown: Box? = null
-    private var shownBefore: Box? = null
+    // (Compared to the window then: the window's own moving is no speed of the border's.)
+    private var offWindow = Box.ZERO
+    private var offWindowBefore = Box.ZERO
     private var shownAt = 0L
     private var shownBeforeAt = 0L
+
+    /** For tests: told at each frame where the window is and where its border is drawn (around it, as a box). */
+    internal var onDrawn: ((dev.caulis.core.WindowPlace, Box) -> Unit)? = null
 
     /** The configuration changed (pywm: the widgets are made anew). */
     fun update() = damage()
@@ -95,7 +100,7 @@ class FocusBorders(private val wm: Layout) : Animatable {
         }
         val (seconds, curve) = if (presentStates != null) wm.runningAnimation
         else NewmAnimations.resolveSeconds("border", confAnimTime()).let { it.seconds to it.curve }
-        val speed = if (atRest) Box.ZERO else shownBefore?.let { before -> shown?.let { BorderGlide.speed(before, it, (shownAt - shownBeforeAt) / 1e9) } } ?: Box.ZERO
+        val speed = if (atRest) Box.ZERO else BorderGlide.speed(offWindowBefore, offWindow, (shownAt - shownBeforeAt) / 1e9)
         log.trace { "Border: to $view from $from${if (atRest) "" else " (on its way: it goes on from there)"}" }
         glide = if (seconds > 0.0) BorderGlide(from, seconds, curve, speed) else null
         wm.damage()
@@ -139,10 +144,12 @@ class FocusBorders(private val wm: Layout) : Animatable {
         val moving = glide
         val b = moving?.at(target, now) ?: target
         if (moving != null && moving.over(now)) glide = null
-        shownBefore = shown
+        offWindowBefore = offWindow
+        offWindow = Box(b.x - target.x, b.y - target.y, b.w - target.w, b.h - target.h)
         shownBeforeAt = shownAt
         shown = b
         shownAt = now
+        onDrawn?.invoke(place, b)
         val (x, y, w) = BorderGlide.pixels(b)
         val h = BorderGlide.pixels(b)[3]
         if (w <= 0 || h <= 0) return

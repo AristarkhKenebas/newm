@@ -64,6 +64,9 @@ From now on every change people would notice gets a line under [Unreleased] in t
   chosen, levels filling from jade into amber; the focus border glides by default with the theme.
 
 ### Fixed
+- The focus border stays with its window during a zoom: when the focus changes while the overview or a
+  camera move is under way, the border's glide is carried along with the moving window instead of
+  lagging behind it, and ends on the window. Border and glow follow the window at every frame otherwise.
 - The focus border between windows: it glides on from where it is shown, also when the pointer
   moves on before it arrived, and ends exactly on the window even while the window moves (it started
   over from an old place, and jumped, when the layout moved along).

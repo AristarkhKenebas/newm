@@ -70,4 +70,18 @@ class BorderGlideTest {
         assertEquals(10, p[0])
         assertEquals(101, p[2]) // (10.4 + 100.2 = 110.6, so 111; less 10)
     }
+
+    @Test
+    fun `a window moving and zooming meanwhile carries the glide along`() {
+        val g = BorderGlide(a, 1.0, Curve.LINEAR)
+        val t0 = 1_000_000_000L
+        val start = b
+        g.at(start, t0)
+        // Half way, the camera has made the window half as big: half of the way is left, at half the size.
+        val half = Box(100.0, 50.0, 400.0, 500.0)
+        val at = g.at(half, t0 + 500_000_000L)
+        val left = 0.5 * 0.5
+        near(at, Box(100.0 + (a.x - b.x) * left, 50.0, 400.0 + (a.w - b.w) * left, 500.0), 8.0)
+        assertEquals(half, g.at(half, t0 + 1_100_000_000L), "it ends on the window")
+    }
 }
