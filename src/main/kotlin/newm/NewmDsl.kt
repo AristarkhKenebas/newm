@@ -381,6 +381,13 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
     var path by setting<String>("path")
 
     /**
+     * How many pixels of the picture are kept along its long side: 0 (the default) half again the
+     * biggest monitor's, enough to be sharp as it moves and zooms, the rest of a big picture
+     * not kept (read again when a bigger monitor comes); a number: at most that; -1: all of it.
+     */
+    var maxSide by setting<Int>("max_side")
+
+    /**
      * "follow" (the default: it moves and zooms with the view, the overview shows more of it)
      * or "static" (it stands still and fills the screen, whatever the view does).
      */

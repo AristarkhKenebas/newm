@@ -43,6 +43,7 @@ private val confFitDrawnSize = configuredValue("view.fit_drawn_size", false)
 private val confGestureHints = configuredValue("gestures.hints", true)
 private val confLockProgram = configuredValue<String?>("panels.lock.program", null)
 private val confBackgroundPath = configuredValue<String?>("background.path", "resource:wallpaper.jpg")
+private val confBackgroundMaxSide = configuredValue("background.max_side", 0)
 private val confSendFullscreenToViews = configuredValue("view.send_fullscreen", true)
 private val confKeyBindings = configuredValue<(Layout) -> List<Pair<String, () -> Unit>>>("key_bindings") { emptyList() }
 // newm fading in at the start and out at the end: the usual time of "startup" and "quit".
@@ -880,19 +881,26 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         // The wallpaper (newm's background.path; an output may name its own: one picture for all
         // here), read on a thread of its own: shown when it is ready.
         val path = confBackgroundPath()?.takeIf { it.isNotBlank() }
-        if (wallpaper?.first != path) {
-            wallpaper?.second?.texture?.close()
-            wallpaper = path to null
+        val longSide = wallpaperLongSide(confBackgroundMaxSide(), monitors.maxOfOrNull { maxOf(it.pixelWidth, it.pixelHeight) } ?: 0)
+        // (Kept smaller than a monitor now wants: read again, the one there stays until then.)
+        val sharper = wallpaper?.first == path && wallpaper?.second?.reducedTo?.let { longSide > it } == true
+        if (wallpaper?.first != path || sharper) {
+            if (!sharper) {
+                wallpaper?.second?.texture?.close()
+                wallpaper = path to null
+            }
             if (path != null) {
                 Thread({
-                    val image = Wallpaper.read(path)
+                    val image = Wallpaper.read(path, longSide)
                     // Its colour, for the colours made from it.
                     val seed = image?.let { runCatching { dev.caulis.core.appearance.Palette.seedOf(it) }.getOrNull() }
                     caulis.post {
                         if (image != null && wallpaper?.first == path) {
-                            wallpaper = path to Wallpaper.of(caulis.desktop.renderer, image)
+                            val before = wallpaper?.second
+                            wallpaper = path to Wallpaper.of(caulis.desktop.renderer, image).also { if (before != null) it.shownAlready() }
                             wallpaperSeed = seed
                             wallpaperArrived()
+                            before?.texture?.close()
                         }
                     }
                 }, "newm-wallpaper").apply { isDaemon = true }.start()

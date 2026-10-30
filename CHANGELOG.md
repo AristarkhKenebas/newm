@@ -51,6 +51,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
   `focus { scaleWithZoom = true; minZoomScale = 0.4 }`. Set `scaleWithZoom = false` for the old look.
 - The focus border now goes along with a window being moved or resized instead of disappearing. Set
   `focus { hideWhileMoving = true }` to hide it as before.
+- A big wallpaper picture keeps only the pixels your monitors need (half again the biggest one's long side; `background { maxSide }`: another number, `-1` all of them), and is decoded without a second copy: less memory at the start and in the GPU. Read again when a bigger monitor comes.
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows
   (focus) and Super+Shift+arrows (move the window) besides Super+H/J/K/L.
 - The "scales" wallpaper is drawn as the dragon-eye's scales now: overlapping, of many shapes,

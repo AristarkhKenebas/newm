@@ -36,6 +36,7 @@ setting in use.
 | `mode` | `"follow"` | `"follow"`: moves and zooms with the view; `"static"`: stands still |
 | `anim` | `true` | `false` is the same as `mode = "static"` |
 | `timeScale` | `0.15` | how quickly it follows, seconds (the animation `backgroundMove`) |
+| `maxSide` | `0` | how many pixels of the picture are kept along its long side: `0` half again the biggest monitor's (sharp as it moves and zooms; read again when a bigger monitor comes), a number at most that, `-1` all of it |
 | `shader` | `""` | a moving wallpaper drawn by the GPU instead of the picture: newm's own `"dragon-eye"`, `"ember-sky"`, `"scales"`, `"deep-forest"`, `"molten"`, or a GLSL file of yours (`vec4 wallpaper(vec2 at)`, read again when saved); it moves with the view and answers the pointer and clicks |
 | `fps`, `fpsOnBattery` | `30`, `15` | how often it is drawn anew a second, and on battery (`0`: as `fps`); only while it is seen |
 | `pauseAfter` | `120` | it stands still after so many seconds without input (`0`: never), and while the screen is dimmed |

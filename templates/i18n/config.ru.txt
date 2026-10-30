@@ -44,6 +44,9 @@ ru: сколько раз в секунду они рисуются (fpsOnBatter
 en: "follow": moves and zooms with the view; "static": stands still
 ru: "follow": двигаются и масштабируются вместе с видом; "static": стоят на месте
 
+en: pixels of the picture kept along its long side (0: enough for your monitors; -1: all)
+ru: сколько пикселей картинки хранить по длинной стороне (0: сколько нужно мониторам; -1: все)
+
 en: how quickly it follows (seconds)
 ru: как быстро они следуют (секунды)
 
