@@ -108,7 +108,17 @@ float headTop(float x) {
     return max(front, back) - 0.016 * abs(sin(x * 13.0 + 1.3)) - 0.008 * abs(sin(x * 31.0));
 }
 
-float bump(float u) { return exp(-u * u); }
+// A soft bump, nearly exp(-u * u) without the exp (asked for many times a pixel).
+float bump(float u) {
+    float v = u * u;
+    return 1.0 / (1.0 + v + 0.5 * v * v);
+}
+
+// A wave of period 4, nearly a sine without the sine: for bending the colour's slow bands.
+float wave(float x) {
+    float f = abs(fract(x * 0.25) * 4.0 - 2.0) - 1.0;
+    return f * (1.5 - 0.5 * f * f);
+}
 
 // How high the head is at p: its big forms, without the scales.
 float relief(vec2 p, float d, float rest, float side) {
@@ -311,7 +321,7 @@ vec4 wallpaper(vec2 at) {
         float keel = (1.0 - roundness) * (0.3 + 0.7 * id + keelBoost) * smoothstep(-0.2, 0.7, l.y);
         slope.x += sign(l.x) * keel * 0.6 * exp(-abs(l.x) * 13.0);
         // Fine lines in the horn of the scale, running to its tip.
-        float lines = 0.5 * fineLines * sin(l.x * 44.0 + id * 40.0 + 2.5 * sin(l.x * 13.0 + l.y * 2.0 + id * 9.0));
+        float lines = 0.5 * fineLines * wave(l.x * 28.0 + id * 25.0 + 1.6 * wave(l.x * 8.3 + l.y * 1.3 + id * 5.7));
         slope.x += lines * 0.18;
         vec3 n = normalize(macro * vec3(1.5, 1.5, 1.0) + vec3(tu * slope.x + tv * slope.y, 0.0) * 0.85);
 
@@ -326,7 +336,7 @@ vec4 wallpaper(vec2 at) {
         float ao = gap * mix(0.3, 1.0, crease) * mix(0.45, 1.0, browCut);
 
         // Colour: dark jade hide, mottled; the tips of the scales lighter, bronze; old scutes grey.
-        float mottle = 0.5 + 0.22 * (sin(skin.x * 3.1 + 1.7 * sin(skin.y * 2.3 + 1.0)) + sin(skin.y * 4.3 + 1.3 * sin(skin.x * 1.9 + 4.0))) + 0.2 * (id - 0.5);
+        float mottle = 0.5 + 0.22 * (wave(skin.x * 2.0 + 1.1 * wave(skin.y * 1.5 + 0.6)) + wave(skin.y * 2.7 + 0.8 * wave(skin.x * 1.2 + 2.5))) + 0.2 * (id - 0.5);
         vec3 hide = mix(jade * vec3(0.05, 0.13, 0.15), mix(jade, amber, 0.24) * vec3(0.26, 0.30, 0.25), smoothstep(0.30, 0.76, mottle));
         hide = mix(hide, mix(amber, jade, 0.45) * 0.30, smoothstep(0.35, 1.0, l.y) * (0.2 + 0.45 * id));
         hide = mix(hide, vec3(0.16, 0.16, 0.13), keelBoost * 0.55);
