@@ -880,3 +880,35 @@ One set of tokens draws the bar, menus, quick settings, sound, Wi-Fi and Bluetoo
 | `fill`, `fillHover`, `selected` | `0.07, 0.13, 0.16` | faint fills and the tint of what is chosen |
 | `surfaceOpacity` | `0.97` | how opaque menus and cards are |
 | `marker`, `gradientLevels`, `litEdges` | `false` (Jadefire `true`) | a thin line on what is chosen, levels filling into the highlight, edges lit from above |
+
+## The lock screen, all of it: lock { }
+
+Everything below sits in `panels { lock { ... } }` (JSON and Lua: the same names in snake_case).
+
+| Setting | Usual | What |
+|---|---|---|
+| `transparent` | `false` | only its parts over the wallpaper, no card. From the moment it locks **nothing of the windows, panels or programs is drawn**, a wallpaper program's picture neither (then the colour) |
+| `preset` | `"card"` | `"card"`, `"plain"` (no card, in the middle), `"left"`, `"bottom"`, `"minimal"` (clock and field alone) |
+| `backdrop` | `"auto"` | `"auto"`, `"wallpaper"`, `"color"`: the latter two hide the desktop as `transparent` does |
+| `backdropColor`, `blur`, `dim` | bar's, `0`, `0` | the colour, how far the wallpaper is blurred, how much darker (0..1) |
+| `align`, `position` | by the preset | `left center right`; `top center bottom` |
+| `font`, `clockFont`, `dateFont`, `messageFont` | system's | fonts |
+| `clockSize`, `dateSize`, `messageSize` | `72`, `18`, `14` | sizes |
+| `clockWeight`, `dateWeight`, `messageWeight` | `light`, `normal`, `normal` | `thin light normal medium semibold bold` |
+| `clock`, `date` | `timeFormat`, `"EEEE, d MMMM"` | patterns (java.time); `""` hides |
+| `fieldShape` | `"rounded"` | `rounded pill square underline` |
+| `fieldWidth`, `fieldFill`, `fieldBorder`, `fieldBorderWidth` | `320`, -, accent, `0` | the password field |
+| `placeholder` | `""` | words in it while empty |
+| `mask` | `"dots"` | `dots stars none` (nothing shows as you type) |
+| `showUser`, `displayName` | `true`, login name | the name above the field |
+| `showAvatar`, `avatar` | `false`, `~/.face` | a round picture |
+| `background`, `text`, `accent` | the bar's | colours |
+
+```kotlin
+// Glass: the eye behind, big thin clock, a pill.
+panels { lock { transparent = true; dim = 0.25; clockSize = 96.0; clockWeight = "thin"; fieldShape = "pill"; placeholder = "Password" } }
+// A quiet corner: at the left over a blurred wallpaper.
+panels { lock { preset = "left"; backdrop = "wallpaper"; blur = 12; dim = 0.4; fieldShape = "underline"; mask = "stars" } }
+// Plain and dark, nothing of the picture.
+panels { lock { preset = "minimal"; backdrop = "color"; backdropColor = "#0b110e" } }
+```

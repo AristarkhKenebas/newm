@@ -3,6 +3,11 @@ package newm
 import newm.ui.kit.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -331,8 +336,19 @@ class Panels(private val wm: Layout) {
         val post: (Runnable) -> Unit = { task -> wm.caulis.post { task.run() } }
         val lock = ComposeWidget(
             desktop, post,
-            place = { m -> if (ownLock) area(m, wm.layoutDown.lockPerc, confLockW(), confLockH()) else null },
+            place = { m ->
+                val card = lockArrangement().card
+                val perc = wm.layoutDown.lockPerc
+                if (!ownLock) null
+                else if (card) area(m, perc, confLockW(), confLockH())
+                else area(m, if (perc > 0.0) 1.0 else 0.0, 1.0, 1.0)
+            },
             level = DrawingLevel.ON_TOP, takesKeyboard = true,
+            // (Without a card it fades in, rising a little.)
+            appearance = { _ ->
+                val e = wm.layoutDown.lockPerc.toFloat().coerceIn(0f, 1f)
+                if (lockArrangement().card || e >= 1f) dev.caulis.compose.WidgetLook.SHOWN else dev.caulis.compose.WidgetLook(alpha = e, dy = (1f - e) * 16f)
+            },
         ) { LockScreen() }
         val launcher = ComposeWidget(
             desktop, post,
@@ -358,12 +374,50 @@ class Panels(private val wm: Layout) {
         wm.caulis.addWidget(launcher)
     }
 
+    private fun lockArrangement() = LockArrangement.of(confLockPreset(), confLockTransparent(), confLockAlign(), confLockPosition())
+
+    // The lock screen's parts: on the card, or where the arrangement says.
     @Composable
-    private fun Panel(radius: Double, background: Color, content: @Composable () -> Unit) {
+    private fun Panel(radius: Double, background: Color, way: LockArrangement, content: @Composable () -> Unit) {
+        val place = when (way.position) {
+            "top" -> if (way.align == "left") Alignment.TopStart else if (way.align == "right") Alignment.TopEnd else Alignment.TopCenter
+            "bottom" -> if (way.align == "left") Alignment.BottomStart else if (way.align == "right") Alignment.BottomEnd else Alignment.BottomCenter
+            else -> if (way.align == "left") Alignment.CenterStart else if (way.align == "right") Alignment.CenterEnd else Alignment.Center
+        }
         Box(
-            Modifier.fillMaxSize().background(background, RoundedCornerShape(radius.dp)).padding(32.dp),
-            contentAlignment = Alignment.Center,
+            Modifier.fillMaxSize().then(if (way.card) Modifier.background(background, RoundedCornerShape(radius.dp)) else Modifier).padding(if (way.card) 32.dp else 72.dp),
+            contentAlignment = place,
         ) { content() }
+    }
+
+    // A text style of the lock screen: its own font if set, else lock { font }, else the system's.
+    private fun lockText(color: Color, size: Double, weight: String, font: String) = TextStyle(
+        color = color, fontSize = size.sp, fontWeight = lockWeightOf(weight),
+        // (No card under the words: a soft shadow keeps them readable on any picture.)
+        shadow = if (lockArrangement().card) null else androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.75f), androidx.compose.ui.geometry.Offset(0f, 1f), 8f),
+        fontFamily = (font.ifBlank { confLockFont() }).takeIf { it.isNotBlank() }?.let { newm.bar.fontFamilyOf(it) },
+    )
+
+    // The picture of the user: lock { avatar }, else ~/.face; nothing when there is none.
+    @Composable
+    private fun LockAvatar(size: androidx.compose.ui.unit.Dp) {
+        var picture by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+        LaunchedEffect(Unit) {
+            picture = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val path = confLockAvatar().ifBlank { (System.getenv("HOME") ?: "") + "/.face" }
+                try {
+                    val file = Path.of(path)
+                    if (Files.isRegularFile(file) && Files.size(file) < 16_000_000) org.jetbrains.skia.Image.makeFromEncoded(Files.readAllBytes(file)).toComposeImageBitmap() else null
+                } catch (e: Exception) {
+                    log.warn("lock { avatar }: $path cannot be shown: $e")
+                    null
+                }
+            }
+        }
+        picture?.let {
+            androidx.compose.foundation.Image(it, null, Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            Spacer(Modifier.height(ui().spaceLg.dp))
+        }
     }
 
     // lock { background, text, accent } over the bar's colours.
@@ -423,23 +477,30 @@ class Panels(private val wm: Layout) {
         val panelDim = c.dim
         val panelAccent = c.accent
         val fieldBackground = c.field
-        Panel(confLockCornerRadius(), c.background) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        val way = lockArrangement()
+        val clockSize = confLockClockSize().takeIf { it > 0.0 } ?: if (way.small) 40.0 else 72.0
+        val message = lockText(panelDim, confLockMessageSize(), confLockMessageWeight(), confLockMessageFont())
+        Panel(confLockCornerRadius(), c.background, way) {
+            Column(
+                horizontalAlignment = when (way.align) { "left" -> Alignment.Start; "right" -> Alignment.End; else -> Alignment.CenterHorizontally },
+                verticalArrangement = Arrangement.Center,
+            ) {
+                if (confLockShowAvatar()) LockAvatar(if (way.small) 56.dp else 88.dp)
                 val shows = confShowOnLock().map { it.lowercase() }
                 val clock = if ("clock" in shows) formatted(now, confLockClock() ?: confTimeFormat()) else ""
                 val date = if ("clock" in shows) formatted(now, confLockDate()) else ""
-                if (clock.isNotEmpty()) BasicText(clock, style = TextStyle(color = panelText, fontSize = 72.sp, fontWeight = FontWeight.Light))
-                if (date.isNotEmpty()) BasicText(date, style = TextStyle(color = panelDim, fontSize = ui().headline))
+                if (clock.isNotEmpty()) BasicText(clock, style = lockText(panelText, clockSize, confLockClockWeight(), confLockClockFont()))
+                if (date.isNotEmpty() && !way.small) BasicText(date, style = lockText(panelDim, confLockDateSize(), confLockDateWeight(), confLockDateFont()))
                 // The battery, if there is one (text only: nothing here but the password field takes input).
                 if ("battery" in shows) wm.barModel.status.battery?.let { b ->
                     Spacer(Modifier.height(6.dp))
-                    BasicText("${b.percent} %${if (b.charging) " ⚡" else ""}", style = TextStyle(color = panelDim, fontSize = ui().body))
+                    BasicText("${b.percent} %${if (b.charging) " ⚡" else ""}", style = message)
                 }
-                Spacer(Modifier.height(40.dp))
+                Spacer(Modifier.height(if (way.small) ui().spaceXl.dp else 40.dp))
                 if (req?.data?.get("kind") == "auth_request_user") {
                     @Suppress("UNCHECKED_CAST")
                     val users = req.data["users"] as? List<String> ?: emptyList()
-                    BasicText(tr(message), style = TextStyle(color = panelDim, fontSize = ui().body))
+                    BasicText(tr(this@Panels.message), style = message)
                     Spacer(Modifier.height(12.dp))
                     for (user in users) {
                         BasicText(
@@ -449,23 +510,38 @@ class Panels(private val wm: Layout) {
                         )
                     }
                 } else {
-                    BasicText((req?.data?.get("user") as String?) ?: SystemInfo.user(), style = TextStyle(color = panelText, fontSize = ui().headline))
-                    Spacer(Modifier.height(16.dp))
+                    if (confLockShowUser() && !way.small) {
+                        BasicText(confLockDisplayName().ifBlank { (req?.data?.get("user") as String?) ?: SystemInfo.user() }, style = lockText(panelText, confLockMessageSize() + 4.0, confLockMessageWeight(), confLockMessageFont()))
+                        Spacer(Modifier.height(ui().spaceLg.dp))
+                    }
+                    val fieldShape = when (confLockFieldShape().trim().lowercase()) {
+                        "pill" -> ui().pill
+                        "square" -> androidx.compose.ui.graphics.RectangleShape
+                        "underline" -> androidx.compose.ui.graphics.RectangleShape
+                        else -> ui().shapeMd
+                    }
+                    val underline = confLockFieldShape().trim().lowercase() == "underline"
+                    val fieldFill = colourOf(confLockFieldFill()) ?: if (underline) Color.Transparent else if (way.card) fieldBackground else wm.barModel.colorsNow().island.copy(alpha = 0.72f)
+                    val fieldBorder = colourOf(confLockFieldBorder()) ?: panelAccent
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // The keyboard layout ("EN", "RU"): a click switches it (the layout keys work here too).
                         if (notes.layout.isNotEmpty()) {
                             BasicText(
                                 notes.layout,
-                                Modifier.background(fieldBackground, ui().shapeSm).clickable { wm.caulis.switchKeyboardLayout(wm.caulis.keyboardLayoutNow + 1) }
+                                Modifier.background(fieldBackground, fieldShape).clickable { wm.caulis.switchKeyboardLayout(wm.caulis.keyboardLayoutNow + 1) }
                                     .padding(horizontal = 10.dp, vertical = 12.dp),
                                 style = TextStyle(color = panelText, fontSize = ui().title, fontWeight = FontWeight.SemiBold),
                             )
                             Spacer(Modifier.width(8.dp))
                         }
+                        Box(contentAlignment = Alignment.Center) {
+                        if (password.isEmpty() && confLockPlaceholder().isNotEmpty()) BasicText(confLockPlaceholder(), style = message)
                         BasicTextField(
                             password, { password = it },
-                            Modifier.width(320.dp).focusRequester(focus)
-                                .background(fieldBackground, ui().shapeMd).padding(horizontal = 16.dp, vertical = 12.dp)
+                            Modifier.width(confLockFieldWidth().coerceIn(80.0, 1200.0).dp).focusRequester(focus)
+                                .then(if (underline) Modifier.drawBehind { val w = confLockFieldBorderWidth().coerceAtLeast(1.0).toFloat() * density; drawLine(fieldBorder, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), w) }
+                                else if (confLockFieldBorderWidth() > 0.0) Modifier.border(confLockFieldBorderWidth().dp, fieldBorder, fieldShape) else Modifier)
+                                .background(fieldFill, fieldShape).padding(horizontal = 16.dp, vertical = 12.dp)
                                 .onPreviewKeyEvent { e ->
                                     if (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter)) {
                                         // (While a password is checked or the account is locked, what was typed stays.)
@@ -476,10 +552,11 @@ class Panels(private val wm: Layout) {
                                     }
                                 },
                             singleLine = true,
-                            visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
-                            textStyle = TextStyle(color = panelText, fontSize = ui().headline, textAlign = TextAlign.Center),
+                            visualTransformation = if (reveal) VisualTransformation.None else lockMaskOf(confLockMask()),
+                            textStyle = lockText(panelText, confLockMessageSize() + 4.0, "normal", confLockMessageFont()).copy(textAlign = TextAlign.Center),
                             cursorBrush = SolidColor(panelAccent),
                         )
+                        }
                         if (confRevealButton()) {
                             Spacer(Modifier.width(8.dp))
                             RevealEye(panelDim) { reveal = it }

@@ -357,6 +357,27 @@ resize {
     // mouseButton = "right"                // with Super held
 }
 
+// The design tokens of every menu and card: all corners, text, shadows at once.
+// ui {
+//     cornerScale = 1.0                    // 0: square
+//     fontScale = 1.0
+//     shadowScale = 1.0
+// }
+
+// The lock screen as you like it: panels { lock { } } above has all of it, see "Every setting".
+// panels { lock {
+//     transparent = true                   // only its parts over the wallpaper, nothing of the windows
+//     preset = "left"                      // card, plain, left, bottom, minimal
+//     blur = 12                            // the wallpaper blurred
+//     dim = 0.3                            // and darker
+//     clockSize = 96.0
+//     clockWeight = "thin"
+//     fieldShape = "pill"                  // rounded, pill, square, underline
+//     placeholder = "Password"
+//     mask = "stars"                       // dots, stars, none
+//     showAvatar = true                    // ~/.face or avatar = "..."
+// } }
+
 // A small map of the wall in a corner; a click on it goes there.
 // minimap {
 //     enabled = true

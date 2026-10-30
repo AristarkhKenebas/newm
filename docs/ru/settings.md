@@ -885,3 +885,35 @@ newm cmd unlock                 # снять блокировку без пар�
 | `fill`, `fillHover`, `selected` | `0.07, 0.13, 0.16` | слабые заливки и оттенок выбранного |
 | `surfaceOpacity` | `0.97` | непрозрачность меню и карточек |
 | `marker`, `gradientLevels`, `litEdges` | `false` (Jadefire `true`) | тонкая линия у выбранного, уровни с переходом в акцент, края со светом сверху |
+
+## Экран блокировки целиком: lock { }
+
+Всё ниже лежит в `panels { lock { ... } }` (в JSON и Lua те же имена в snake_case).
+
+| Настройка | Обычно | Что |
+|---|---|---|
+| `transparent` | `false` | только его части поверх обоев, без карточки. С момента блокировки **не рисуется ничего из окон, панелей и программ**, картинка программы обоев тоже (тогда цвет) |
+| `preset` | `"card"` | `"card"`, `"plain"` (без карточки, в центре), `"left"`, `"bottom"`, `"minimal"` (только часы и поле) |
+| `backdrop` | `"auto"` | `"auto"`, `"wallpaper"`, `"color"`: два последних скрывают рабочий стол, как `transparent` |
+| `backdropColor`, `blur`, `dim` | панели, `0`, `0` | цвет, размытие обоев, затемнение (0..1) |
+| `align`, `position` | по пресету | `left center right`; `top center bottom` |
+| `font`, `clockFont`, `dateFont`, `messageFont` | системный | шрифты |
+| `clockSize`, `dateSize`, `messageSize` | `72`, `18`, `14` | размеры |
+| `clockWeight`, `dateWeight`, `messageWeight` | `light`, `normal`, `normal` | `thin light normal medium semibold bold` |
+| `clock`, `date` | `timeFormat`, `"EEEE, d MMMM"` | шаблоны (java.time); `""` скрывает |
+| `fieldShape` | `"rounded"` | `rounded pill square underline` |
+| `fieldWidth`, `fieldFill`, `fieldBorder`, `fieldBorderWidth` | `320`, -, акцент, `0` | поле пароля |
+| `placeholder` | `""` | слова в пустом поле |
+| `mask` | `"dots"` | `dots stars none` (при вводе не видно ничего) |
+| `showUser`, `displayName` | `true`, имя входа | имя над полем |
+| `showAvatar`, `avatar` | `false`, `~/.face` | круглая картинка |
+| `background`, `text`, `accent` | панели | цвета |
+
+```kotlin
+// Стекло: глаз позади, большие тонкие часы, поле-капсула.
+panels { lock { transparent = true; dim = 0.25; clockSize = 96.0; clockWeight = "thin"; fieldShape = "pill"; placeholder = "Пароль" } }
+// Тихий угол: слева поверх размытых обоев.
+panels { lock { preset = "left"; backdrop = "wallpaper"; blur = 12; dim = 0.4; fieldShape = "underline"; mask = "stars" } }
+// Просто и темно, никакой картинки.
+panels { lock { preset = "minimal"; backdrop = "color"; backdropColor = "#0b110e" } }
+```

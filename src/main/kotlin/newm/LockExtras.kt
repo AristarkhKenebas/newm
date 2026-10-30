@@ -200,3 +200,84 @@ internal fun LockNote(text: String, color: Color, bold: Boolean = false) {
     if (text.isEmpty()) return
     BasicText(text, Modifier.padding(top = 4.dp), style = TextStyle(color = color, fontSize = 14.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal))
 }
+
+// --- how the lock screen looks: all settings of lock { } (docs: "The lock screen")
+
+// Only its parts over the wallpaper, no card; nothing of the windows, from the first moment.
+internal val confLockTransparent = configuredValue("panels.lock.transparent", false)
+// "card" (the usual), "plain", "left", "bottom", "minimal".
+internal val confLockPreset = configuredValue("panels.lock.preset", "")
+// What is behind it: "auto" (transparent: the wallpaper; else as ever), "wallpaper", "color".
+internal val confLockBackdrop = configuredValue("panels.lock.backdrop", "auto")
+internal val confLockBackdropColor = configuredValue("panels.lock.backdrop_color", "")
+internal val confLockBlur = configuredValue("panels.lock.blur", 0)
+internal val confLockDim = configuredValue("panels.lock.dim", 0.0)
+// "" : as the preset says.
+internal val confLockAlign = configuredValue("panels.lock.align", "")
+internal val confLockPosition = configuredValue("panels.lock.position", "")
+internal val confLockFont = configuredValue("panels.lock.font", "")
+internal val confLockClockFont = configuredValue("panels.lock.clock_font", "")
+internal val confLockClockSize = configuredValue("panels.lock.clock_size", 0.0)
+internal val confLockClockWeight = configuredValue("panels.lock.clock_weight", "light")
+internal val confLockDateFont = configuredValue("panels.lock.date_font", "")
+internal val confLockDateSize = configuredValue("panels.lock.date_size", 18.0)
+internal val confLockDateWeight = configuredValue("panels.lock.date_weight", "normal")
+internal val confLockMessageFont = configuredValue("panels.lock.message_font", "")
+internal val confLockMessageSize = configuredValue("panels.lock.message_size", 14.0)
+internal val confLockMessageWeight = configuredValue("panels.lock.message_weight", "normal")
+// "rounded", "pill", "square", "underline".
+internal val confLockFieldShape = configuredValue("panels.lock.field_shape", "rounded")
+internal val confLockFieldWidth = configuredValue("panels.lock.field_width", 320.0)
+internal val confLockFieldFill = configuredValue("panels.lock.field_fill", "")
+internal val confLockFieldBorder = configuredValue("panels.lock.field_border", "")
+internal val confLockFieldBorderWidth = configuredValue("panels.lock.field_border_width", 0.0)
+internal val confLockPlaceholder = configuredValue("panels.lock.placeholder", "")
+// "dots", "stars", "none" (nothing shows as one types).
+internal val confLockMask = configuredValue("panels.lock.mask", "dots")
+internal val confLockShowUser = configuredValue("panels.lock.show_user", true)
+internal val confLockDisplayName = configuredValue("panels.lock.display_name", "")
+internal val confLockShowAvatar = configuredValue("panels.lock.show_avatar", false)
+internal val confLockAvatar = configuredValue("panels.lock.avatar", "")
+
+/** Where the lock screen's parts are: on a card or not, along which side, how high. */
+internal data class LockArrangement(val card: Boolean, val align: String, val position: String, val small: Boolean) {
+    companion object {
+        /** What [preset] (with lock { transparent }, and align and position if set) comes to. */
+        fun of(preset: String, transparent: Boolean, align: String = "", position: String = ""): LockArrangement {
+            val base = when (preset.trim().lowercase()) {
+                "plain" -> LockArrangement(false, "center", "center", false)
+                "left" -> LockArrangement(false, "left", "center", false)
+                "bottom" -> LockArrangement(false, "center", "bottom", false)
+                "minimal" -> LockArrangement(false, "center", "center", true)
+                else -> LockArrangement(!transparent, "center", "center", false)
+            }
+            val card = base.card && !transparent
+            return base.copy(card = card, align = align.trim().lowercase().ifEmpty { base.align }, position = position.trim().lowercase().ifEmpty { base.position })
+        }
+    }
+}
+
+/** True when nothing of the desktop but the wallpaper or a colour shows behind newm's lock screen. */
+internal fun lockHidesDesktop(transparent: Boolean = confLockTransparent(), backdrop: String = confLockBackdrop()): Boolean =
+    transparent || backdrop.trim().lowercase() in setOf("wallpaper", "color", "colour")
+
+/** The password as it shows: "dots", "stars", or "none" (nothing at all). */
+internal fun lockMaskOf(mask: String): androidx.compose.ui.text.input.VisualTransformation = when (mask.trim().lowercase()) {
+    "stars" -> androidx.compose.ui.text.input.PasswordVisualTransformation('*')
+    "none" -> androidx.compose.ui.text.input.VisualTransformation { _ ->
+        androidx.compose.ui.text.input.TransformedText(androidx.compose.ui.text.AnnotatedString(""), object : androidx.compose.ui.text.input.OffsetMapping {
+            override fun originalToTransformed(offset: Int) = 0
+            override fun transformedToOriginal(offset: Int) = 0
+        })
+    }
+    else -> androidx.compose.ui.text.input.PasswordVisualTransformation()
+}
+
+internal fun lockWeightOf(name: String): androidx.compose.ui.text.font.FontWeight = when (name.trim().lowercase()) {
+    "thin" -> androidx.compose.ui.text.font.FontWeight.Thin
+    "light" -> androidx.compose.ui.text.font.FontWeight.Light
+    "medium" -> androidx.compose.ui.text.font.FontWeight.Medium
+    "semibold" -> androidx.compose.ui.text.font.FontWeight.SemiBold
+    "bold" -> androidx.compose.ui.text.font.FontWeight.Bold
+    else -> androidx.compose.ui.text.font.FontWeight.Normal
+}

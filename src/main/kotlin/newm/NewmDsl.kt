@@ -1093,6 +1093,56 @@ class LockPanelSection internal constructor(values: MutableMap<String, Any?>) : 
     var text by setting<String>("text")
     var accent by setting<String>("accent")
 
+    /**
+     * Only the lock screen's own parts (clock, password, ...) over the wallpaper, no card (false).
+     * Security first: from the moment it locks, nothing of the windows, panels or programs is
+     * drawn, only the wallpaper (a wallpaper program's picture neither: then the colour).
+     */
+    var transparent by setting<Boolean>("transparent")
+
+    /** A ready arrangement: "card" (the usual), "plain" (no card, in the middle), "left", "bottom", "minimal" (small, clock and field alone). */
+    var preset by setting<String>("preset")
+
+    /** What is behind it: "auto" (the usual), "wallpaper" or "color" (both: nothing of the windows, as transparent). */
+    var backdrop by setting<String>("backdrop")
+    /** The colour of backdrop = "color" ("#RRGGBB"); unset: the bar's. */
+    var backdropColor by setting<String>("backdrop_color")
+    /** The wallpaper behind it blurred this far (0: not) and darkened (0..1), with a backdrop or transparent. */
+    var blur by setting<Int>("blur")
+    var dim by setting<Double>("dim")
+
+    /** Where its parts are: align "left", "center", "right"; position "top", "center", "bottom". Unset: as the preset says. */
+    var align by setting<String>("align")
+    var position by setting<String>("position")
+
+    /** The font of all its text; the clock's, the date's and the messages' own font, size and weight ("thin", "light", "normal", "medium", "semibold", "bold"). */
+    var font by setting<String>("font")
+    var clockFont by setting<String>("clock_font")
+    var clockSize by setting<Double>("clock_size")
+    var clockWeight by setting<String>("clock_weight")
+    var dateFont by setting<String>("date_font")
+    var dateSize by setting<Double>("date_size")
+    var dateWeight by setting<String>("date_weight")
+    var messageFont by setting<String>("message_font")
+    var messageSize by setting<Double>("message_size")
+    var messageWeight by setting<String>("message_weight")
+
+    /** The password's field: its shape ("rounded", "pill", "square", "underline"), width, fill and border colours, border width, the words in it while empty. */
+    var fieldShape by setting<String>("field_shape")
+    var fieldWidth by setting<Double>("field_width")
+    var fieldFill by setting<String>("field_fill")
+    var fieldBorder by setting<String>("field_border")
+    var fieldBorderWidth by setting<Double>("field_border_width")
+    var placeholder by setting<String>("placeholder")
+    /** How the password shows as you type: "dots", "stars", or "none" (nothing at all). */
+    var mask by setting<String>("mask")
+
+    /** The user's name shown (true), the words instead of it, the picture shown (false; lock { avatar }, else ~/.face). */
+    var showUser by setting<Boolean>("show_user")
+    var displayName by setting<String>("display_name")
+    var showAvatar by setting<Boolean>("show_avatar")
+    var avatar by setting<String>("avatar")
+
     /** The clock's and the date's patterns (java.time); unset: the top-level timeFormat ("HH:mm"), and "EEEE, d MMMM". "" for none. */
     var clock by setting<String>("clock")
     var date by setting<String>("date")

@@ -943,3 +943,33 @@ ru: или "flat": без ускорения
 
 en: one device by its name (libinput list-devices)
 ru: одно устройство по его имени (libinput list-devices)
+
+en: The design tokens of every menu and card: all corners, text, shadows at once.
+ru: Токены дизайна всех меню и карточек: все углы, текст и тени сразу.
+
+en: 0: square
+ru: 0: квадратные
+
+en: The lock screen as you like it: panels { lock { } } above has all of it, see "Every setting".
+ru: Экран блокировки по вкусу: всё это в panels { lock { } } выше, см. «Все настройки».
+
+en: only its parts over the wallpaper, nothing of the windows
+ru: только его части поверх обоев, ничего из окон
+
+en: card, plain, left, bottom, minimal
+ru: card, plain, left, bottom, minimal
+
+en: the wallpaper blurred
+ru: обои размыты
+
+en: and darker
+ru: и темнее
+
+en: rounded, pill, square, underline
+ru: rounded, pill, square, underline
+
+en: dots, stars, none
+ru: dots, stars, none
+
+en: ~/.face or avatar = "..."
+ru: ~/.face или avatar = "..."

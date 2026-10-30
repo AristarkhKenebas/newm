@@ -2351,7 +2351,9 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
             authBackend.lock()
         }
         lockAnimating = true
-        animateTo({ s -> (if (anim) null else s.copy(lockPerc = 1.0, backgroundOpacity = 0.5)) to s.copy(lockPerc = 1.0, backgroundOpacity = 0.5) }, "lock", ::focusLock)
+        // (A desktop-less lock shows the wallpaper as lock { dim } says; the usual one dims it by half.)
+        val lockedOpacity = if (lockHidesDesktop()) 1.0 else 0.5
+        animateTo({ s -> (if (anim) null else s.copy(lockPerc = 1.0, backgroundOpacity = lockedOpacity)) to s.copy(lockPerc = 1.0, backgroundOpacity = lockedOpacity) }, "lock", ::focusLock)
         if (dim) confIdleCallback()("lock")
     }
 
@@ -2362,7 +2364,20 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         log.info { "Locked${if (panelPid != null) " (the lock panel program's window takes the password)" else ""}" }
         // (Programs' panels, menus and X11's unmanaged windows: hidden too unless lock { showPanels }.)
         caulis.desktop.panelsShowWhileLocked = confShowPanels()
-        caulis.desktop.lockInternally(screen, allowSurface = { surface ->
+        // lock { transparent }, { backdrop }: nothing of the desktop but the wallpaper or a colour, from this moment on.
+        // (Not with a lock panel program: its window has to show.)
+        val hide = lockHidesDesktop() && panelPid == null
+        if (hide) {
+            val blur = confLockBlur().coerceIn(0, 64)
+            caulis.desktop.lockBackdrop = dev.caulis.core.LockBackdrop(
+                wallpaper = confLockBackdrop().trim().lowercase() !in setOf("color", "colour"),
+                blur = if (blur > 0) dev.caulis.core.Blur(blur, 3) else null,
+                dim = confLockDim().toFloat().coerceIn(0f, 1f),
+            )
+            caulis.desktop.lockColor = runCatching { color(confLockBackdropColor()) }.getOrElse { barModel.colorsNow().island.let { c -> dev.caulis.render.Color(c.red, c.green, c.blue) } }
+            log.info { "Lock: only its own parts over ${if (caulis.desktop.lockBackdrop?.wallpaper == true) "the wallpaper" else "a colour"}, nothing of the windows" }
+        }
+        caulis.desktop.lockInternally(screen, hideDesktop = hide, allowSurface = { surface ->
             // (Only the lock panel program's own windows: any other program stays behind the lock.
             // Its process is asked for each time: started again while locked, the new one's window
             // takes the password; its old number, used again by another program, does not.)
