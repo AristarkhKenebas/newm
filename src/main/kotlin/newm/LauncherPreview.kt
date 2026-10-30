@@ -53,7 +53,8 @@ internal object LauncherPreview {
         ImageIO.createImageInputStream(path.toFile()).use { input ->
             val reader: ImageReader = ImageIO.getImageReaders(input ?: return null).asSequence().firstOrNull { it.formatName.lowercase() in setOf("jpeg", "png") } ?: return null
             try {
-                reader.input = input
+                // (Its metadata unread: a colour profile in it would load all of Java's colour management, tens of MB for good.)
+                reader.setInput(input, true, true)
                 val w = reader.getWidth(0)
                 val h = reader.getHeight(0)
                 val skip = subsampling(w, h, longest)

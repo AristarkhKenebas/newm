@@ -74,7 +74,7 @@ animations { on("overview") }               // только обзор, оста
 | `lock` | | экран блокировки выезжает и уезжает после разблокировки — экран заблокирован раньше, чем он двинется | общее, linear |
 | `launcher` | | меню запуска newm появляется и исчезает | общее, ease-out |
 | `launcherList` | launcher | его первые строки появляются одна за другой | 220 мс, ease (Compose) |
-| `launcherGrow` | launcher | запускатель растёт для графика и обратно | 280 мс, ease (Compose) |
+| `launcherGrow` | launcher | лаунчер растёт для графика и обратно | 280 мс, ease (Compose) |
 | `launcherDetail` | launcher | панель подробностей результата открывается рядом со списком (→) и закрывается | 200 мс, ease (Compose) |
 | `background` | | две ниже | |
 | `backgroundMove` | background | обои плавно едут за видом, мягко догоняя | `background { timeScale }`, 150 мс |

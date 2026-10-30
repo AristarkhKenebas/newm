@@ -151,6 +151,15 @@ back.
 letters, Enter starts the first; the arrows or the pointer choose another. With nothing
 typed it shows the programs you start most, then all. Escape or Logo+D closes it.
 
+**→ on a result** opens its details beside the list: a photo's quick look, a file's facts and
+"open with", a program's own actions. ← or Escape go back, Enter still starts it.
+
+**Graphs**: type `plot cos(x)`, `y = sin(a*x)` or just `cos(2x)`. The launcher grows: expressions
+and sliders on the left, the graph on the right; the wheel or two fingers zoom, a drag moves.
+
+**Task manager**: type `task manager` (or Ctrl+Shift+Escape). Processes, search, end task, graphs;
+drag it by its top, pin it to keep it open. See [Settings](settings.md#taskmanager--).
+
 ## The bar
 
 Islands at the top: the window, the clock, the tray and the computer's state. Each one opens

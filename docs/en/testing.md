@@ -78,6 +78,9 @@ Tick what works; for what does not, write down what happened.
 - [ ] Type a few letters, Enter starts the program.
 - [ ] Arrows and the pointer choose another; Escape and Logo+D close it.
 - [ ] Programs you start often come first next time.
+- [ ] → on a found photo shows it beside the list; ← and Escape go back; Enter opens it.
+- [ ] `plot cos(x)` makes it grow; the wheel zooms, a drag moves, Escape goes back.
+- [ ] `task manager`: sort, search, end a program of yours after the question; drag it; pin it.
 
 ### The bar and every popup
 

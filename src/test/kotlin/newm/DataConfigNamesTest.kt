@@ -110,4 +110,19 @@ class DataConfigNamesTest {
         assertEquals(false, caulis.adaptiveSync)
         assertEquals(true, caulis.focusOnActivate)
     }
+
+    @Test
+    fun `the launcher's panels and graphs, the task manager`() {
+        val data = linkedMapOf<String, Any?>(
+            "launcher" to linkedMapOf("details" to false, "preview_size" to 512, "graphs" to linkedMapOf("samples_per_column" to 4, "bare" to false)),
+            "task_manager" to linkedMapOf("refresh" to 5.0, "per_core" to true),
+        )
+        val (s, problems) = DataConfig.settings(data, Caulis(), "config.json")
+        assertEquals(emptyList(), problems)
+        assertEquals(false, s.at("panels.launcher.details"))
+        assertEquals(512, s.at("panels.launcher.preview_size"))
+        assertEquals(4, s.at("panels.launcher.graphs.samples_per_column"))
+        assertEquals(5.0, s.at("task_manager.refresh"))
+        assertEquals(true, s.at("task_manager.per_core"))
+    }
 }

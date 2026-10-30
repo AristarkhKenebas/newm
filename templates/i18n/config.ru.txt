@@ -990,4 +990,4 @@ en: a result's panel opening beside the list (200 ms)
 ru: панель результата открывается рядом со списком (200 мс)
 
 en: processes, end task; also "task manager" in the launcher
-ru: процессы, снять задачу; также "task manager" в запускателе
+ru: процессы, снять задачу; также "task manager" в лаунчере
