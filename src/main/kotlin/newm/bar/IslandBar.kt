@@ -3,6 +3,7 @@ package newm.bar
 import newm.ui.kit.*
 import newm.lockShown
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -879,19 +880,31 @@ private fun WallModule(bar: Bar, model: BarModel, colors: BarColors) {
     val mapW = (wall.width * unit * wall.aspect).coerceIn(mapH * 0.8f, mapH * 5f)
     val clicks = model.clicksOf(bar, "wall", Clicks(click = { model.wm.toggleOverview() }, scroll = { dy -> val n = model.notches("${bar.top}/wall", dy); repeat(Math.abs(n)) { model.wm.cycleViews(if (n > 0) 1 else -1) } }))
     Chip(colors, clicks, onHint = { on, mx -> model.hint(on, bar, bar.originX + mx, "wall") { if (clicks.changed.isEmpty()) "All windows · the wheel goes through them" else "All windows" } }) {
-        Canvas(Modifier.width(mapW.dp).height(mapH.dp)) {
+        // Its size glides as the wall grows; the part in view glides over it.
+        val shownW by animateFloatAsState(mapW, newm.NewmAnimations.spec("toggles", 160))
+        val spec = newm.NewmAnimations.spec<Float>("toggles", 160)
+        val vx by animateFloatAsState(wall.view?.x ?: 0f, spec)
+        val vy by animateFloatAsState(wall.view?.y ?: 0f, spec)
+        val vw by animateFloatAsState(wall.view?.w ?: wall.width, spec)
+        val vh by animateFloatAsState(wall.view?.h ?: wall.height, spec)
+        Canvas(Modifier.width(shownW.dp).height(mapH.dp)) {
             val sx = size.width / wall.width
             val sy = size.height / wall.height
-            val r = CornerRadius(2.dp.toPx())
+            val r = CornerRadius(ui().radiusXs.dp.toPx() * 0.5f)
             val gap = 1.dp.toPx()
-            if (wall.tiles.isEmpty()) {
-                drawRoundRect(colors.dim.copy(alpha = 0.25f), Offset.Zero, size, r)
-            }
+            // The wall itself, faint: a bed the windows lie on.
+            drawRoundRect(colors.fill, Offset.Zero, size, CornerRadius(ui().radiusXs.dp.toPx()))
             for (t in wall.tiles) {
-                drawRoundRect(if (t.focused) colors.accent else colors.text.copy(alpha = 0.32f), Offset(t.x * sx + gap, t.y * sy + gap), Size((t.w * sx - 2 * gap).coerceAtLeast(1f), (t.h * sy - 2 * gap).coerceAtLeast(1f)), r)
+                val at = Offset(t.x * sx + gap, t.y * sy + gap)
+                val tile = Size((t.w * sx - 2 * gap).coerceAtLeast(2.dp.toPx()), (t.h * sy - 2 * gap).coerceAtLeast(2.dp.toPx()))
+                if (t.focused && ui().gradientLevels) drawRoundRect(androidx.compose.ui.graphics.Brush.linearGradient(listOf(colors.accent, colors.warning), at, Offset(at.x + tile.width, at.y + tile.height)), at, tile, r)
+                else drawRoundRect(if (t.focused) colors.accent else colors.text.copy(alpha = 0.26f), at, tile, r)
             }
-            wall.view?.let { v ->
-                drawRoundRect(colors.text.copy(alpha = 0.85f), Offset(v.x * sx, v.y * sy), Size(v.w * sx, v.h * sy), CornerRadius(3.dp.toPx()), style = Stroke(1.4.dp.toPx()))
+            if (wall.view != null) {
+                val at = Offset(vx * sx, vy * sy)
+                val frame = Size(vw * sx, vh * sy)
+                drawRoundRect(colors.accent.copy(alpha = 0.10f), at, frame, CornerRadius(ui().radiusXs.dp.toPx()))
+                drawRoundRect(colors.accent.copy(alpha = 0.9f), at, frame, CornerRadius(ui().radiusXs.dp.toPx()), style = Stroke(1.dp.toPx()))
             }
         }
     }
