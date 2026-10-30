@@ -12,6 +12,9 @@ ru: с частями поверх картинки. Как включить: п
 en: your own as config.kts.bak) and save. The other ready ones: docs/en/templates.md.
 ru: сохраните как config.kts.bak) и сохраните. Другие готовые: docs/ru/templates.md.
 
+en: a soft sage, with no shapes to look at
+ru: мягкий шалфей, без форм, на которые смотреть
+
 en: a muted sage, from which all colours are made
 ru: приглушённый шалфей, из него сделаны все цвета
 

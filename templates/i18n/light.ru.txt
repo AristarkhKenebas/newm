@@ -15,8 +15,14 @@ ru: как config.kts.bak) и сохраните. Другие готовые: d
 en: A still picture: drawn once, no work per frame.
 ru: Неподвижная картинка: нарисована один раз, без работы на каждый кадр.
 
+en: a small copy: fewer pixels in memory
+ru: маленькая копия: меньше пикселей в памяти
+
 en: not moving with the view
 ru: не движется вместе с видом
+
+en: Nothing drawn ahead: a menu's first opening takes a moment longer, the memory stays free.
+ru: Ничего не рисуется заранее: первое открытие меню чуть дольше, память свободна.
 
 en: colours from the picture
 ru: цвета из картинки

@@ -6,8 +6,14 @@
 
 // A still picture: drawn once, no work per frame.
 background {
-    path = "resource:wallpaper.jpg"
+    path = "resource:wallpaper-small.jpg"    // a small copy: fewer pixels in memory
     mode = "fit"                             // not moving with the view
+}
+
+// Nothing drawn ahead: a menu's first opening takes a moment longer, the memory stays free.
+warmup {
+    enabled = false
+    compose = false
 }
 
 colors { source = "wallpaper"; style = "neutral" }   // colours from the picture

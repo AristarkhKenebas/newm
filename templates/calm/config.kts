@@ -5,8 +5,8 @@
 // your own as config.kts.bak) and save. The other ready ones: docs/en/templates.md.
 
 background {
-    path = "resource:wallpaper.jpg"
-    mode = "follow"
+    path = "resource:calm.jpg"               // a soft sage, with no shapes to look at
+    mode = "fit"
 }
 
 colors { source = "#6b8f71"; style = "neutral" }   // a muted sage, from which all colours are made
