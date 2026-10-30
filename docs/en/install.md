@@ -27,6 +27,9 @@ On this page:
 
 ## What you need
 
+**Exactly which packages?** `./install.sh --deps` prints them for your system (`--deps fedora` for
+another), and `./install.sh --deps-check` says what is missing here; neither changes anything.
+
 - **Java 27.** Building needs JDK 27; running needs Java 26 or newer. See [below](#java-27).
 - **A GPU driver** with OpenGL ES 3 and GBM: Mesa (AMD, Intel, and others) or NVIDIA 545
   or newer.
