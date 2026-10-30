@@ -60,6 +60,7 @@ object NewmAnimations {
             AnimationNode("gestures", null, "what fingers start, below"),
             AnimationNode("gestureSnap", "gestures", "after a swipe or pinch, the view or the window gliding on to where it settles; its time comes from how fast the fingers went (the grid's time_scale) unless one is set"),
             AnimationNode("gestureSmoothing", "gestures", "the fingers' movement smoothed: the view follows a little behind them, softly (gestures.lp_inertia; the time is how soon it catches up, 75 ms); off: exactly under the fingers"),
+            AnimationNode("specialWorkspace", null, "a special workspace (Super+M) coming and going, the dim behind it along with it", millis = 220, curve = FAST_OUT_SLOW_IN, styles = FADE_STYLES),
             AnimationNode("border", null, "the focus border moving to the focused window and changing with it (focus.anim_time, 300 ms)"),
             AnimationNode("lock", null, "the lock screen sliding in (the screen is locked before it moves) and away after unlocking"),
             AnimationNode("launcher", null, "newm's launcher coming and going", curve = Curve.EASE_OUT),

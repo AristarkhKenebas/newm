@@ -25,6 +25,21 @@ From now on every change people would notice gets a line under [Unreleased] in t
 - Jadefire for terminals in `~/.cache/newm/themes/jadefire/` while the look is on: `foot.ini` (dark and light),
   `alacritty.toml` and `terminal.env` (bat, fzf, grep and named colours for your shell). One line in
   your own configuration turns each on (docs/en/brand.md); newm never changes your own files.
+- `lock { transparent = true }`: only the lock screen's parts over the wallpaper, no card; from the
+  moment it locks nothing of the windows, panels or programs is drawn.
+- Much more of the lock screen as settings: presets (`card`, `plain`, `left`, `bottom`, `minimal`),
+  fonts, sizes and weights of the clock, date and messages, align and position, the field's shape,
+  width, fill, border, placeholder and mask, the avatar and name, backdrop, blur and dim.
+- Super+M: the special workspace fades in and out, a little grown, the dim behind it along
+  (the animation `specialWorkspace`, 220 ms; off with animations off).
+- The bar's `wall` module redrawn (still optional): a bed for the wall, windows lying on it, the
+  part in view framed in the accent and gliding, its width gliding too.
+- `./install.sh --deps [system]` prints the exact packages per distribution (a terminal, fonts,
+  portals too), and `--deps-check` says what is missing here.
+- A kit of ready parts (`newm.ui.kit`) and one set of design tokens for corners, room, type sizes,
+  shadows and states: the bar, its menus, quick settings, sound, Wi-Fi and Bluetooth, notifications,
+  the launcher, the keys' help, the clipboard, the on-screen display and the screenshot tool are all
+  drawn from them. `ui { cornerScale = 0.5 }` and the like change them everywhere at once.
 
 ### Changed
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows
@@ -52,12 +67,6 @@ From now on every change people would notice gets a line under [Unreleased] in t
   over from an old place, and jumped, when the layout moved along).
 - Tests: the headless compositor tests are skipped, with the reason in the report, on machines with
   a /dev/dri but no GPU a renderer can be made on (GitHub's runners), instead of each timing out.
-- `./install.sh --deps [system]` prints the exact packages per distribution (a terminal, fonts,
-  portals too), and `--deps-check` says what is missing here.
-- A kit of ready parts (`newm.ui.kit`) and one set of design tokens for corners, room, type sizes,
-  shadows and states: the bar, its menus, quick settings, sound, Wi-Fi and Bluetooth, notifications,
-  the launcher, the keys' help, the clipboard, the on-screen display and the screenshot tool are all
-  drawn from them. `ui { cornerScale = 0.5 }` and the like change them everywhere at once.
 
 ## [2026-10-30, on Caulis 0.1.8]
 

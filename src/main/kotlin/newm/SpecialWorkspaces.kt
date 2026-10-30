@@ -63,6 +63,20 @@ internal class NewmSpecialWorkspaces(private val wm: Layout) {
         return dev.caulis.tiling.Dwindle(dev.caulis.tiling.Gaps(inner = 2 * padding, outer = padding))
     }
 
+    // How it comes and goes: the look of the animation "specialWorkspace" (popping in, slightly grown, unless it says).
+    private fun look(): dev.caulis.core.SpecialLook {
+        val style = NewmAnimations.resolve("specialWorkspace").style?.let { FadeStyle.parse(it) } ?: FadeStyle(0f, 0.94f)
+        return dev.caulis.core.SpecialLook(fade = true, scale = style.smallest.toDouble().coerceIn(0.01, 1.0), rise = style.rise.toInt())
+    }
+
+    /** Caulis's animations with the time and curve of newm's animation "specialWorkspace", Caulis's own being off or not. */
+    fun animations(now: dev.caulis.core.Animations): dev.caulis.core.Animations {
+        val r = NewmAnimations.resolve("specialWorkspace")
+        val entry = dev.caulis.core.AnimationEntry(enabled = r.on, millis = r.effectiveMillis, curve = r.curve)
+        log.trace { "Special workspaces: ${if (r.on) "${r.effectiveMillis} ms" else "at once"}" }
+        return now.copy(entries = now.entries + (confAnimation() to entry))
+    }
+
     /** The settings of special_workspace { } for Caulis. */
     fun settings(): SpecialWorkspaces {
         val radius = confBlurRadius().coerceIn(0, 64)
@@ -78,6 +92,7 @@ internal class NewmSpecialWorkspaces(private val wm: Layout) {
                 hideOnLock = true,
                 clickOutsideHides = confClickOutsideHides(),
                 layout = layout(),
+                look = look(),
             )
         } catch (e: IllegalArgumentException) {
             log.warn("special_workspace: ${e.message} (the usual settings instead)")

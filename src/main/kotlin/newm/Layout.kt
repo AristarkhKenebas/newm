@@ -942,6 +942,8 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
                 caulis.animations = NewmAnimations.caulisAnimations(now, on)
             }
         }
+        // Its own animation in newm's tree: on with newm's, also when Caulis's others stay off.
+        caulis.animations = specials.animations(caulis.animations)
         keyProcessor.clear()
         // (Each action knows the key that runs it, for what it says: "Logo+S puts it beside".)
         keyProcessor.registerBindings(*keyBindingsOf(confKeyBindings()(this)).map { (combo, action) ->
