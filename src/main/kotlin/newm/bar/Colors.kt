@@ -104,6 +104,18 @@ object NewmColors {
         )
     }
 
+    // The look's colours for terminals (themes/<name> in newm's templates), next to its colours, for
+    // your terminal's configuration to include: newm never changes a terminal's own files.
+    private fun exportTerminalFiles(theme: NewmTheme) {
+        val folder = cacheDir.resolve("themes").resolve(theme.name)
+        Files.createDirectories(folder)
+        for (name in listOf("foot.ini", "alacritty.toml", "terminal.env")) {
+            val text = NewmColors::class.java.getResourceAsStream("/newm/templates/themes/${theme.name}/$name")?.use { String(it.readAllBytes()) } ?: continue
+            Files.writeString(folder.resolve(name), text)
+        }
+        log.trace { "The look's terminal colours are in $folder" }
+    }
+
     /** Writes [palette] (both looks) for other programs — or a look of newm's own ([theme]): its tokens; nothing for the classic colours. */
     fun export(palette: Palette?, theme: NewmTheme? = null) {
         try {
@@ -115,6 +127,7 @@ object NewmColors {
                 Files.writeString(cacheDir.resolve("colors.css"), theme.css(dark = true))
                 Files.writeString(cacheDir.resolve("colors-light.css"), theme.css(dark = false))
                 Files.writeString(cacheDir.resolve("palette"), theme.name + "\n")
+                exportTerminalFiles(theme)
                 log.info { "Colours: newm's look ${theme.name} (in $cacheDir)" }
                 return
             }

@@ -22,6 +22,9 @@ From now on every change people would notice gets a line under [Unreleased] in t
   glowColor }`. Jade waves turning to amber in Jadefire, where it is on by default and barely
   reaches the neighbours; off elsewhere. Only the ring round the window is drawn anew, as often
   as the border (`focus { fps }`).
+- Jadefire for terminals in `~/.cache/newm/themes/jadefire/` while the look is on: `foot.ini` (dark and light),
+  `alacritty.toml` and `terminal.env` (bat, fzf, grep and named colours for your shell). One line in
+  your own configuration turns each on (docs/en/brand.md); newm never changes your own files.
 
 ### Changed
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows

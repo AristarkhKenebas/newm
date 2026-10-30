@@ -55,9 +55,25 @@ Jadefire с более тонкой рамкой. [Конфигурация-ви
 `@define-color jade #3ddc97;` — для waybar, GTK и ваших скриптов; а также по ролям:
 `background`, `surface`, `text`, `accent`, `highlight`, `alert`.
 
-К нему подходят: терминал в этих цветах (foot: `background=0b110e`, `foreground=e8f0ea`,
-`regular2=3ddc97`, `regular3=f2b33d`, `regular1=e8552d`) и тема курсора вроде Bibata Modern
-Classic (`cursor { theme = "Bibata-Modern-Classic"; size = 24 }`).
+## Терминал
+
+С включённым Jadefire newm кладёт его для терминалов в `~/.cache/newm/themes/jadefire/`, рядом со
+своими цветами (ваши настройки терминала он не трогает; файлы есть и в
+`templates/themes/jadefire/`, чтобы скопировать и поменять). Каждый включается одной строкой в вашей настройке:
+
+| Для чего | Файл | Какую строку добавить |
+|---|---|---|
+| foot, в самое начало `~/.config/foot/foot.ini` | `foot.ini` | `include=~/.cache/newm/themes/jadefire/foot.ini` |
+| Alacritty, в `~/.config/alacritty/alacritty.toml` | `alacritty.toml` | `[general]`, затем `import = ["~/.cache/newm/themes/jadefire/alacritty.toml"]` |
+| файл запуска оболочки (bash, zsh, fish) | `terminal.env` | `source ~/.cache/newm/themes/jadefire/terminal.env` |
+
+`terminal.env` даёт те же цвета тому, что работает внутри терминала: `BAT_THEME`,
+`FZF_DEFAULT_OPTS`, `GREP_COLORS`, `COLORTERM`, а для приглашения и скриптов `JADEFIRE_JADE`,
+`JADEFIRE_AMBER`, `JADEFIRE_EMBER`, `JADEFIRE_NIGHT`, `JADEFIRE_BONE`. Терминалы слегка прозрачные
+(`alpha`, `opacity`: 0.88); то, что за ними, newm размывает по правилу окон из витрины.
+
+Ещё к нему подходит тема курсора вроде Bibata Modern Classic
+(`cursor { theme = "Bibata-Modern-Classic"; size = 24 }`).
 
 ## Обои
 

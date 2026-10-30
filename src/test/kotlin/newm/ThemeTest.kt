@@ -51,4 +51,15 @@ class ThemeTest {
         val config = NewmConfig(dev.caulis.wm.Caulis()).apply { theme = "jadefire" }
         assertEquals("jadefire", config.values["theme"])
     }
+
+    @Test
+    fun `the terminal themes are shipped, in the look's own colours`() {
+        fun read(name: String) = assertNotNull(ThemeTest::class.java.getResourceAsStream("/newm/templates/themes/jadefire/$name")?.use { String(it.readAllBytes()) }, name)
+        val tokens = NewmThemes.JADEFIRE.tokens
+        val foot = read("foot.ini")
+        assertTrue("background=${tokens["night"]!!.drop(1)}" in foot && "regular2=${tokens["jade"]!!.drop(1)}" in foot && "regular3=${tokens["amber"]!!.drop(1)}" in foot)
+        val alacritty = read("alacritty.toml")
+        assertTrue("background = \"${tokens["night"]}\"" in alacritty && "green = \"${tokens["jade"]}\"" in alacritty && "red = \"${tokens["ember"]}\"" in alacritty)
+        assertTrue("JADEFIRE_JADE=\"${tokens["jade"]}\"" in read("terminal.env"))
+    }
 }

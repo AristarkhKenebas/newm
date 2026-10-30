@@ -56,9 +56,26 @@ With Jadefire on, newm writes them to `~/.cache/newm/colors.json` and `colors.cs
 `-light` ones) — `@define-color jade #3ddc97;` — for waybar, GTK and your scripts; also by role:
 `background`, `surface`, `text`, `accent`, `highlight`, `alert`.
 
-Programs that go well with it: a terminal with these colours (foot: `background=0b110e`,
-`foreground=e8f0ea`, `regular2=3ddc97`, `regular3=f2b33d`, `regular1=e8552d`), and a cursor theme
-such as Bibata Modern Classic (`cursor { theme = "Bibata-Modern-Classic"; size = 24 }`).
+## The terminal
+
+With Jadefire on, newm writes it for terminals to `~/.cache/newm/themes/jadefire/`, next to its
+colours (your own terminal configuration is never touched; the files are also in
+`templates/themes/jadefire/`, to copy and change). One line in your configuration turns each on:
+
+| For | File | Add this line |
+|---|---|---|
+| foot, at the very top of `~/.config/foot/foot.ini` | `foot.ini` | `include=~/.cache/newm/themes/jadefire/foot.ini` |
+| Alacritty, in `~/.config/alacritty/alacritty.toml` | `alacritty.toml` | `[general]` then `import = ["~/.cache/newm/themes/jadefire/alacritty.toml"]` |
+| your shell's start-up file (bash, zsh, fish) | `terminal.env` | `source ~/.cache/newm/themes/jadefire/terminal.env` |
+
+`terminal.env` gives what runs inside the terminal the same colours: `BAT_THEME`,
+`FZF_DEFAULT_OPTS`, `GREP_COLORS`, `COLORTERM`, and `JADEFIRE_JADE`, `JADEFIRE_AMBER`,
+`JADEFIRE_EMBER`, `JADEFIRE_NIGHT`, `JADEFIRE_BONE` for your prompt and scripts. The terminals are
+a little see-through (`alpha`, `opacity`: 0.88); newm blurs what is behind them with the showcase's
+window rule.
+
+Also good with it: a cursor theme such as Bibata Modern Classic
+(`cursor { theme = "Bibata-Modern-Classic"; size = 24 }`).
 
 ## The wallpapers
 

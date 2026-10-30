@@ -1,0 +1,61 @@
+# Jadefire, newm's own look, for the Alacritty terminal: jade and amber on near-black green.
+#
+# To use it, add this to your ~/.config/alacritty/alacritty.toml (what you set there itself wins):
+#
+#     [general]
+#     import = ["~/.cache/newm/themes/jadefire/alacritty.toml"]
+#
+# Alacritty applies it at once when you save. The names in the notes are Jadefire's colours:
+# see newm's docs, "The Jadefire look".
+
+[window]
+# See-through (newm blurs what is behind it in the showcase); 1.0: not at all.
+opacity = 0.88
+
+[colors.primary]
+background = "#0b110e" # night
+foreground = "#e8f0ea" # bone
+
+[colors.cursor]
+text = "#0b110e"
+cursor = "#3ddc97" # jade
+
+[colors.selection]
+text = "#e8f0ea"
+background = "#22322a" # slate
+
+[colors.search.matches]
+foreground = "#0b110e"
+background = "#f2b33d" # amber
+
+[colors.search.focused_match]
+foreground = "#0b110e"
+background = "#3ddc97"
+
+[colors.hints.start]
+foreground = "#0b110e"
+background = "#f2b33d"
+
+[colors.hints.end]
+foreground = "#0b110e"
+background = "#ffd772" # gold
+
+[colors.normal]
+black = "#111a15"   # basalt
+red = "#e8552d"     # ember
+green = "#3ddc97"   # jade
+yellow = "#f2b33d"  # amber
+blue = "#4fa8c7"    # a sky teal
+magenta = "#c77dba" # a dusk orchid
+cyan = "#2ec4b6"    # sea green
+white = "#a3b5aa"   # lichen
+
+[colors.bright]
+black = "#7a8d82"   # a lighter fog
+red = "#ff7f5c"     # pale ember
+green = "#a6f4cf"   # pale jade
+yellow = "#ffd772"  # gold
+blue = "#82cbe6"
+magenta = "#e3a9d7"
+cyan = "#7eeadf"
+white = "#e8f0ea"   # bone
