@@ -1,5 +1,6 @@
 package newm.bar
 
+import newm.ui.kit.*
 import newm.lockShown
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
@@ -165,13 +166,13 @@ private fun OsdPill(model: BarModel, show: OsdShow) {
         appear.animateTo(0f, newm.NewmAnimations.spec("osdOut", 220))
         if (model.osd?.serial == show.serial) model.osd = null
     }
-    val shape = RoundedCornerShape(22.dp)
+    val shape = ui().shapeXl
     Box(
         Modifier.fillMaxSize().padding(12.dp)
-            .softShadow(22.dp, 10.dp, shown = { appear.value })
+            .softShadow(ui().xl, ui().elevationMid.spread, ui().elevationMid.strength, shown = { appear.value })
             .graphicsLayer { alpha = appear.value; translationY = (1 - appear.value) * 12f * density }
-            .background(colors.island.copy(alpha = 0.96f), shape)
-            .border(1.dp, colors.edge, shape)
+            .background(colors.surface, shape)
+            .kitEdge(colors, shape)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -181,16 +182,12 @@ private fun OsdPill(model: BarModel, show: OsdShow) {
             val level = show.level
             if (level != null) {
                 val shown = level.coerceIn(0.0, 1.0).toFloat()
-                Canvas(Modifier.width(190.dp).height(6.dp)) {
-                    val r = CornerRadius(size.height / 2)
-                    drawRoundRect(colors.text.copy(alpha = 0.14f), Offset.Zero, size, r)
-                    drawRoundRect(if (show.off) colors.dim else colors.accent, Offset.Zero, Size(size.width * shown, size.height), r)
-                }
+                LevelBar(shown, colors, Modifier.width(190.dp).height(6.dp), off = show.off)
                 Spacer(Modifier.width(12.dp))
-                BasicText(if (show.off) tr("off") else "${Math.round(level * 100)}", style = TextStyle(color = colors.dim, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                BasicText(if (show.off) tr("off") else "${Math.round(level * 100)}", style = TextStyle(color = colors.dim, fontSize = ui().body, fontWeight = FontWeight.Medium),
                     modifier = Modifier.width(34.dp))
             } else {
-                BasicText(show.title, style = TextStyle(color = colors.text, fontSize = 13.sp))
+                BasicText(show.title, style = TextStyle(color = colors.text, fontSize = ui().body))
             }
         }
     }
@@ -206,17 +203,17 @@ private fun ToastCard(model: BarModel, show: OsdShow) {
         appear.animateTo(0f, newm.NewmAnimations.spec("osdOut", 260))
         if (model.toast?.serial == show.serial) model.toast = null
     }
-    val shape = RoundedCornerShape(18.dp)
+    val shape = ui().shapeLg
     Box(
         Modifier.fillMaxSize().padding(14.dp)
-            .softShadow(18.dp, 12.dp, shown = { appear.value })
+            .softShadow(ui().lg, ui().elevationMid.spread, ui().elevationMid.strength, shown = { appear.value })
             .graphicsLayer { alpha = appear.value; scaleX = 0.94f + 0.06f * appear.value; scaleY = scaleX }
-            .background(colors.island.copy(alpha = 0.96f), shape)
-            .border(1.dp, colors.edge, shape)
+            .background(colors.surface, shape)
+            .kitEdge(colors, shape)
             .padding(horizontal = 22.dp),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(show.title, style = TextStyle(color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center), maxLines = 2)
+        BasicText(show.title, style = TextStyle(color = colors.text, fontSize = ui().title, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center), maxLines = 2)
     }
 }
 
@@ -232,22 +229,20 @@ private fun ConnectionCard(model: BarModel, show: OsdCard) {
         delay(newm.NewmAnimations.resolve("osdOut", 300, dev.caulis.core.Curve.SMOOTH).effectiveMillis) // (its fading out)
         if (model.card?.serial == show.serial && !fade.shown) model.card = null
     }
-    val shape = RoundedCornerShape(32.dp)
+    val shape = ui().shapeXl
     Box(
         Modifier.fillMaxSize().padding(16.dp)
-            .softShadow(32.dp, 14.dp)
-            .background(colors.island.copy(alpha = 0.94f), shape)
-            .border(1.dp, colors.edge, shape)
+            .kitSurface(colors, shape, ui().xl, ui().elevationHigh)
             .padding(16.dp),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
             GlyphIcon(show.glyph, if (show.slash) colors.dim else colors.text, 76.dp, slash = show.slash)
             Spacer(Modifier.height(14.dp))
-            BasicText(show.title, style = TextStyle(color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center), maxLines = 1)
+            BasicText(show.title, style = TextStyle(color = colors.text, fontSize = ui().title, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center), maxLines = 1)
             show.detail?.let {
                 Spacer(Modifier.height(3.dp))
-                BasicText(it, style = TextStyle(color = colors.dim, fontSize = 12.sp, textAlign = TextAlign.Center), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                BasicText(it, style = TextStyle(color = colors.dim, fontSize = ui().label, textAlign = TextAlign.Center), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
     }

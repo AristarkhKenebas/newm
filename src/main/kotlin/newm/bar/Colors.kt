@@ -163,6 +163,8 @@ class NewmTheme(
     val lightTokens: Map<String, String>,
     /** What `theme = name` sets where the configuration says nothing (newm's own names: "focus.shader" to "jadefire"). */
     val settings: Map<String, Any?>,
+    /** Its design tokens: corners, room, shadows, states. */
+    val ui: newm.ui.kit.UiTokens = newm.ui.kit.UiTokens.DEFAULT,
 ) {
     fun json(dark: Boolean): String = (if (dark) tokens else lightTokens).entries.joinToString(",\n", "{\n", "\n}\n") { (k, v) -> "  \"$k\": \"$v\"" }
     fun css(dark: Boolean): String = (if (dark) tokens else lightTokens).entries.joinToString("\n", postfix = "\n") { (k, v) -> "@define-color $k $v;" }
@@ -199,10 +201,11 @@ object NewmThemes {
         ),
         settings = mapOf(
             "colors" to mapOf("source" to "jadefire"),
-            "focus" to mapOf("shader" to "jadefire", "width" to 3.0, "fps" to 30, "glow_size" to 16.0, "glow_intensity" to 1.1),
+            "focus" to mapOf("shader" to "jadefire", "width" to 3.0, "fps" to 30, "animate_on_change" to true, "glow_size" to 16.0, "glow_intensity" to 1.1),
             "background" to mapOf("shader" to "dragon-eye"),
             "panels" to mapOf("lock" to mapOf("background" to "#0b110eF2", "text" to "#e8f0ea", "accent" to "#3ddc97")),
         ),
+        ui = newm.ui.kit.UiTokens.JADEFIRE,
     )
 
     /** Every look by name. */

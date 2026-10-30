@@ -1,5 +1,6 @@
 package newm.bar
 
+import newm.ui.kit.*
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
@@ -166,16 +167,16 @@ private fun NotificationCardView(model: BarModel, center: NotificationCenter, ca
     val hovered by source.collectIsHoveredAsState()
     LaunchedEffect(hovered) { card.hovered = hovered }
     val critical = n.urgency == 2
-    val shape = RoundedCornerShape(18.dp)
-    val text = TextStyle(color = colors.text, fontSize = 13.sp)
+    val shape = ui().shapeLg
+    val text = TextStyle(color = colors.text, fontSize = ui().body)
     Box(
         Modifier.fillMaxWidth().wrapContentHeight()
             .onSizeChanged { size -> card.height = with(density) { size.height.toDp().value.toInt() } }
             .graphicsLayer { alpha = appear.value; translationX = (1f - appear.value) * (if (cardsCorner().left) -36f else 36f) * density.density }
-            .softShadow(18.dp, 12.dp, shown = { appear.value })
+            .softShadow(ui().lg, ui().elevationMid.spread, ui().elevationMid.strength, shown = { appear.value })
             .clip(shape)
-            .background(colors.island.copy(alpha = 0.97f))
-            .border(1.dp, if (critical) colors.danger.copy(alpha = 0.8f) else colors.edge, shape)
+            .background(colors.surface)
+            .then(if (critical) Modifier.border(1.dp, colors.danger.copy(alpha = 0.8f), shape) else Modifier.kitEdge(colors, shape))
             .hoverable(source)
             .tap { center.invoke(n.id) }
             .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 14.dp),
@@ -185,9 +186,9 @@ private fun NotificationCardView(model: BarModel, center: NotificationCenter, ca
                 AppPicture(model, n, 16.dp, appIconOnly = true)
                 Spacer(Modifier.width(7.dp))
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    BasicText(n.app.ifEmpty { tr("Notification") }, style = text.copy(color = colors.dim, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                    BasicText(n.app.ifEmpty { tr("Notification") }, style = text.copy(color = colors.dim, fontSize = ui().label, fontWeight = FontWeight.Medium),
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    BasicText(" · " + whenWords(n.at, model.now.toLocalDate()), style = text.copy(color = colors.dim, fontSize = 11.sp), maxLines = 1)
+                    BasicText(" · " + whenWords(n.at, model.now.toLocalDate()), style = text.copy(color = colors.dim, fontSize = ui().caption), maxLines = 1)
                 }
                 CloseButton(colors, 24.dp) { center.close(n.id, ClosedBecause.DISMISSED) }
             }
@@ -198,7 +199,7 @@ private fun NotificationCardView(model: BarModel, center: NotificationCenter, ca
                     Image(picture, null, Modifier.padding(top = 2.dp, end = 12.dp).size(40.dp).clip(CircleShape), filterQuality = FilterQuality.High)
                 }
                 Column(Modifier.weight(1f).padding(end = 4.dp)) {
-                    if (n.summary.isNotEmpty()) BasicText(n.summary, style = text.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (n.summary.isNotEmpty()) BasicText(n.summary, style = text.copy(fontSize = ui().body, fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (n.body.isNotEmpty()) {
                         Spacer(Modifier.height(2.dp))
                         BasicText(n.body, style = text.copy(color = colors.text.copy(alpha = 0.82f)), maxLines = 4, overflow = TextOverflow.Ellipsis)
@@ -209,7 +210,7 @@ private fun NotificationCardView(model: BarModel, center: NotificationCenter, ca
             if (buttons.isNotEmpty() && n.live) {
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth().padding(end = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for ((actionKey, label) in buttons) ActionButton(label.ifEmpty { actionKey }, colors, text, Modifier.weight(1f)) { center.invoke(n.id, actionKey) }
+                    for ((actionKey, label) in buttons) Button(label.ifEmpty { actionKey }, colors, text, modifier = Modifier.weight(1f)) { center.invoke(n.id, actionKey) }
                 }
             }
         }
@@ -238,26 +239,7 @@ private fun Modifier.tap(onTap: () -> Unit): Modifier = pointerInput(onTap) {
 
 // The × of a card or a row.
 @Composable
-private fun CloseButton(colors: BarColors, size: Dp, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    val hovered by source.collectIsHoveredAsState()
-    Box(Modifier.size(size).clip(CircleShape).background(if (hovered) colors.hover else Color.Transparent).hoverable(source).tap(onClick),
-        contentAlignment = Alignment.Center) {
-        GlyphIcon(Glyph.CLOSE, if (hovered) colors.text else colors.dim, size * 0.55f)
-    }
-}
-
-// A notification's button: tinted, its words (the program's: not translated).
-@Composable
-private fun ActionButton(label: String, colors: BarColors, text: TextStyle, modifier: Modifier, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    val hovered by source.collectIsHoveredAsState()
-    val bg by animateColorAsState(colors.accent.copy(alpha = if (hovered) 0.26f else 0.15f), newm.NewmAnimations.spec("hover", 120))
-    Box(modifier.height(30.dp).clip(RoundedCornerShape(15.dp)).background(bg).hoverable(source).tap(onClick).padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center) {
-        BasicText(label, style = text.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
+private fun CloseButton(colors: BarColors, size: Dp, onClick: () -> Unit) = IconButton(Glyph.CLOSE, colors, size, tint = colors.dim, quiet = true, onClick = onClick)
 
 /**
  * The picture of [n]'s program: its icon (app_icon or image-path: a name of the icon theme or
@@ -311,22 +293,22 @@ internal fun NotificationsPopup(model: BarModel, colors: BarColors, text: TextSt
     LaunchedEffect(Unit) { center.markAllRead() }
     val items = center.history.items
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Header("Notifications", colors, text) {
-            if (items.isNotEmpty()) SmallButton("Clear all", colors, text) { center.clearAll() }
+        SheetHeader("Notifications", colors, text) {
+            if (items.isNotEmpty()) Button("Clear all", colors, text, small = true) { center.clearAll() }
         }
         Row(Modifier.fillMaxWidth().height(36.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             SymbolIcon("do_not_disturb_on", if (center.doNotDisturb) colors.accent else colors.dim, 18.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 BasicText(tr("Do not disturb"), style = text)
-                BasicText(tr("No cards, the history only"), style = text.copy(color = colors.dim, fontSize = 11.sp))
+                BasicText(tr("No cards, the history only"), style = text.copy(color = colors.dim, fontSize = ui().caption))
             }
-            Switch(center.doNotDisturb, colors) { center.setDoNotDisturb(it) }
+            Toggle(center.doNotDisturb, colors) { center.setDoNotDisturb(it) }
         }
         val other = center.otherDaemon
         if (!center.serving && other != null) {
             BasicText(tr("Notifications go to %s — newm's own are off").replace("%s", other),
-                style = text.copy(color = colors.warning, fontSize = 12.sp), modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
+                style = text.copy(color = colors.warning, fontSize = ui().label), modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
         }
         if (items.isEmpty()) {
             Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
@@ -346,7 +328,7 @@ internal fun NotificationsPopup(model: BarModel, colors: BarColors, text: TextSt
         val rowsShown = groups.entries.sumOf { (k, list) -> if (after == 0 || k in opened || list.size <= after) list.size else after + 1 }
         ScrollingRows(colors, rowsShown + groups.size, rows = 7, rowHeight = 56.dp) {
             for ((k, list) in groups) {
-                Section(verbatim(list.first().app.ifEmpty { "?" }) + if (list.size > 1) " · ${list.size}" else "", colors, text)
+                SectionTitle(verbatim(list.first().app.ifEmpty { "?" }) + if (list.size > 1) " · ${list.size}" else "", colors, text)
                 val folded = after > 0 && k !in opened && list.size > after
                 for (n in if (folded) list.take(after) else list) key(n.id) { HistoryRow(model, center, n, n.id in unreadAtOpen, colors, text) }
                 if (folded) MoreRow(tr("%s more").replace("%s", (list.size - after).toString()), colors, text) { opened += k }
@@ -361,10 +343,10 @@ private fun MoreRow(label: String, colors: BarColors, text: TextStyle, onClick: 
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (hovered) colors.hover else Color.Transparent).hoverable(source)
+        Modifier.fillMaxWidth().clip(ui().shapeSm).background(if (hovered) colors.hover else Color.Transparent).hoverable(source)
             .tap(onClick).padding(start = 48.dp, top = 6.dp, bottom = 6.dp),
     ) {
-        BasicText(label, style = text.copy(color = colors.accent, fontSize = 12.sp, fontWeight = FontWeight.Medium))
+        BasicText(label, style = text.copy(color = colors.accent, fontSize = ui().label, fontWeight = FontWeight.Medium))
     }
 }
 
@@ -375,7 +357,7 @@ private fun HistoryRow(model: BarModel, center: NotificationCenter, n: Notificat
     val hovered by source.collectIsHoveredAsState()
     val bg by animateColorAsState(if (hovered) colors.hover else Color.Transparent, newm.NewmAnimations.spec("hover", 100))
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(bg).hoverable(source)
+        Modifier.fillMaxWidth().clip(ui().shapeMd).background(bg).hoverable(source)
             .tap { center.invoke(n.id, fromHistory = true) }
             .padding(start = 8.dp, end = 4.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.Top,
@@ -395,9 +377,9 @@ private fun HistoryRow(model: BarModel, center: NotificationCenter, n: Notificat
                 BasicText(n.summary.ifEmpty { n.app }, style = text.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(6.dp))
-                BasicText(whenWords(n.at, model.now.toLocalDate()), style = text.copy(color = colors.dim, fontSize = 11.sp), maxLines = 1)
+                BasicText(whenWords(n.at, model.now.toLocalDate()), style = text.copy(color = colors.dim, fontSize = ui().caption), maxLines = 1)
             }
-            if (n.body.isNotEmpty()) BasicText(n.body, style = text.copy(color = colors.dim, fontSize = 12.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (n.body.isNotEmpty()) BasicText(n.body, style = text.copy(color = colors.dim, fontSize = ui().label), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         CloseButton(colors, 24.dp) { center.close(n.id, ClosedBecause.DISMISSED) }
     }

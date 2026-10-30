@@ -1,5 +1,6 @@
 package newm.bar
 
+import newm.ui.kit.*
 import newm.lockShown
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -74,31 +75,7 @@ private val defaultWheel: Map<String, Any?> = mapOf<String, (newm.Layout) -> Uni
 private val confWheelTop = newm.configuredValue("panels.top_bar.native.wheel", defaultWheel)
 private val confWheelBottom = newm.configuredValue("panels.bottom_bar.native.wheel", defaultWheel)
 
-/** The bar's colours: its islands, text, faint text, accent, hover, the islands' edge, warnings. */
-data class BarColors(
-    val island: Color,
-    val text: Color,
-    val dim: Color,
-    val accent: Color,
-    val hover: Color,
-    val edge: Color,
-    val warning: Color,
-    val danger: Color,
-) {
-    companion object {
-        /** Light: Nord's snow, as newm's look. */
-        val LIGHT = BarColors(
-            island = Color(0xC8ECEFF4), text = Color(0xFF2E3440), dim = Color(0xFF4C566A), accent = Color(0xFF5E81AC),
-            hover = Color(0x162E3440), edge = Color(0x80FFFFFF), warning = Color(0xFFD08770), danger = Color(0xFFBF616A),
-        )
-
-        /** Dark: Nord's polar night. */
-        val DARK = BarColors(
-            island = Color(0xC82E3440), text = Color(0xFFECEFF4), dim = Color(0xFFB8C0CE), accent = Color(0xFF88C0D0),
-            hover = Color(0x1EECEFF4), edge = Color(0x22FFFFFF), warning = Color(0xFFEBCB8B), danger = Color(0xFFE06C75),
-        )
-    }
-}
+typealias BarColors = newm.ui.kit.UiColors
 
 /** A newm wall, small: its windows' tiles and the part of it on screen (0..1 of [width] x [height] tile units). */
 data class WallMap(val tiles: List<Tile>, val view: Tile?, val width: Float, val height: Float, val aspect: Float) {
@@ -249,6 +226,7 @@ class BarModel(val wm: Layout) {
     /** Makes the palette anew (the wallpaper, the configuration or the colours menu changed) and writes it out. */
     fun refreshPalette() {
         val next = NewmColors.palette(wm.wallpaperSeed)
+        Ui.refresh(NewmColors.theme()?.ui ?: UiTokens.DEFAULT)
         val look = NewmColors.theme()
         if (next == null && palette != null && look == null) log.warn("The colours went back to the plain ones (no wallpaper colour now)")
         if (next != palette || look != theme) {
@@ -276,8 +254,8 @@ class BarModel(val wm: Layout) {
         val reach = if (corner.top) wm.topBarReach() else wm.barsNow().filter { !it.top }.mapNotNull { b -> b.place()?.let { b.monitor.area.bottom - it.y } }.maxOrNull() ?: 0
         wm.caulis.noticeStyle = cards.copy(
             placement = dev.caulis.core.NoticePlacement.Toast(corner.notices, width = width, margin = (reach + cardsGap()).coerceIn(14, 500)),
-            radius = 18,
-            padding = 14,
+            radius = ui().radiusLg.toInt(),
+            padding = ui().spaceLg.toInt() - 2,
             info = dev.caulis.core.NoticeColors(of(c.accent, 1f), of(c.text, 1f)),
             warning = dev.caulis.core.NoticeColors(of(c.warning, 1f), of(c.text, 1f)),
             error = dev.caulis.core.NoticeColors(of(c.danger, 1f), of(c.text, 1f)),
@@ -793,7 +771,7 @@ private fun Chip(
         modifier
             .fillMaxHeight()
             .padding(vertical = 3.dp)
-            .background(bg, RoundedCornerShape(9.dp))
+            .background(bg, ui().shapeSm)
             .hoverable(source)
             .onGloballyPositioned { c -> with(density) { middle = c.boundsInRoot().center.x.toDp().value.toDouble(); onX(middle) } }
             .buttons(onPrimary, onSecondary, onMiddle, onScroll)
@@ -816,7 +794,7 @@ private fun Island(bar: Bar, colors: BarColors, index: Int, content: @Composable
     Row(
         Modifier
             .fillMaxHeight()
-            .then(if (own) Modifier.softShadow(bar.cornerRadius.dp, 4.dp, 0.10f).background(colors.island, shape).border(1.dp, colors.edge, shape) else Modifier)
+            .then(if (own) Modifier.kitSurface(colors, shape, bar.cornerRadius.dp, ui().elevationLow, colors.island) else Modifier)
             .onGloballyPositioned { c ->
                 val b = c.boundsInRoot()
                 with(density) { bar.setIsland(index, Rect(b.left.toDp().value.toInt(), b.top.toDp().value.toInt(), b.width.toDp().value.toInt(), b.height.toDp().value.toInt())) }
@@ -850,7 +828,7 @@ fun IslandBar(bar: Bar, model: BarModel) {
         drawLine(edge, Offset(0f, y), Offset(size.width, y), 1f)
     }
     val barShape = RoundedCornerShape(bar.cornerRadius.dp)
-    val floatingLook = if (style != "floating") Modifier else Modifier.softShadow(bar.cornerRadius.dp, 6.dp, 0.14f).background(colors.island, barShape).border(1.dp, colors.edge, barShape)
+    val floatingLook = if (style != "floating") Modifier else Modifier.kitSurface(colors, barShape, bar.cornerRadius.dp, ui().elevationLow, colors.island)
     Box(Modifier.fillMaxSize().then(stripLook).wheelMovesFocus(model, bar.top).padding(start = pad, end = pad, top = if (bar.top) pad else 0.dp, bottom = if (bar.top) 0.dp else pad)) {
         Box(Modifier.fillMaxWidth().height(bar.height.dp).then(floatingLook).padding(horizontal = if (strip || style == "floating") 4.dp else 0.dp)) {
             Row(Modifier.align(Alignment.CenterStart).fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -993,8 +971,8 @@ private fun TrayModule(bar: Bar, model: BarModel, colors: BarColors) {
                 Image(picture, item.title, Modifier.size(bar.iconSize.dp), filterQuality = FilterQuality.High)
             } else {
                 // No picture (yet): the program's first letter.
-                Box(Modifier.size(bar.iconSize.dp).background(colors.accent.copy(alpha = 0.3f), RoundedCornerShape(5.dp)), contentAlignment = Alignment.Center) {
-                    BasicText(item.title.take(1).uppercase().ifEmpty { "•" }, style = TextStyle(color = colors.text, fontSize = 10.sp, fontWeight = FontWeight.Bold))
+                Box(Modifier.size(bar.iconSize.dp).background(colors.accent.copy(alpha = 0.3f), ui().shapeXs), contentAlignment = Alignment.Center) {
+                    BasicText(item.title.take(1).uppercase().ifEmpty { "•" }, style = TextStyle(color = colors.text, fontSize = ui().caption, fontWeight = FontWeight.Bold))
                 }
             }
         }
@@ -1240,7 +1218,7 @@ private fun ScreensModule(bar: Bar, model: BarModel, colors: BarColors, text: Te
                 val on = k == now
                 Box(
                     Modifier.padding(horizontal = 2.dp).width(if (on) 18.dp else 12.dp).height(10.dp)
-                        .background(if (on) colors.accent else colors.text.copy(alpha = 0.28f), RoundedCornerShape(3.dp))
+                        .background(if (on) colors.accent else colors.text.copy(alpha = 0.28f), ui().shapeXs)
                         .onClick { if (k != now) model.wm.focusScreen(k - now) },
                 )
             }
@@ -1315,7 +1293,7 @@ private fun NotificationsModule(bar: Bar, model: BarModel, colors: BarColors) {
             GlyphIcon(if (quiet) Glyph.BELL_OFF else Glyph.BELL, if (quiet) colors.dim else colors.text, bar.iconSize.dp)
             if (unread > 0 && !quiet) Box(
                 Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-5).dp).height(14.dp).widthIn(min = 14.dp)
-                    .background(colors.accent, RoundedCornerShape(7.dp)).border(1.5.dp, colors.island.copy(alpha = 1f), RoundedCornerShape(7.dp))
+                    .background(colors.accent, ui().shapeXs).border(1.5.dp, colors.island.copy(alpha = 1f), ui().shapeXs)
                     .padding(horizontal = 3.dp),
                 contentAlignment = Alignment.Center,
             ) {

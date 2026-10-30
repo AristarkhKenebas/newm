@@ -1,5 +1,6 @@
 package newm
 
+import newm.ui.kit.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
@@ -117,7 +118,7 @@ private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors
     val source = androidx.compose.runtime.remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     LaunchedEffect(hovered) { if (hovered) onHover() }
-    val lit = colors.accent.copy(alpha = 0.18f)
+    val lit = colors.selected
     Column(
         Modifier.fillMaxSize().padding(4.dp)
             .drawBehind { if (selected()) drawRoundRect(lit, cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx())) }
@@ -129,7 +130,7 @@ private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors
     ) {
         LauncherIcon(app, 56, colors, text, icons, wm)
         Spacer(Modifier.height(8.dp))
-        BasicText(app.name, style = text.copy(fontSize = 12.5.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),
+        BasicText(app.name, style = text.copy(fontSize = ui().label, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
     }
 }
@@ -157,7 +158,7 @@ internal fun LauncherIcon(app: DesktopApp, sizeDp: Int, colors: BarColors, text:
     val picture = icons["$key@$iconPixels"]
     val corner = RoundedCornerShape((sizeDp / 4).dp)
     when {
-        glyph != null -> Box(Modifier.size(sizeDp.dp).background(colors.accent.copy(alpha = 0.16f), corner), contentAlignment = Alignment.Center) {
+        glyph != null -> Box(Modifier.size(sizeDp.dp).background(colors.selected, corner), contentAlignment = Alignment.Center) {
             newm.bar.GlyphIcon(glyph, colors.text, (sizeDp / 2).dp)
         }
         picture != null -> Image(picture, null, Modifier.size(sizeDp.dp), filterQuality = FilterQuality.Low)
@@ -175,12 +176,12 @@ internal fun CategoryColumn(categories: List<String>, chosen: String, colors: Ba
             val on = c == chosen
             Box(
                 Modifier.fillMaxWidth().height(36.dp)
-                    .background(if (on) colors.accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(10.dp))
+                    .background(if (on) colors.selected else androidx.compose.ui.graphics.Color.Transparent, ui().shapeSm)
                     .pointerInput(c) { awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) onChoose(c) } }
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                BasicText(newm.bar.tr(c.ifEmpty { "All" }), style = text.copy(fontSize = 13.5.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                BasicText(newm.bar.tr(c.ifEmpty { "All" }), style = text.copy(fontSize = ui().body, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (on) colors.text else colors.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

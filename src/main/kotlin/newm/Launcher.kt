@@ -1,5 +1,6 @@
 package newm
 
+import newm.ui.kit.*
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -63,7 +64,6 @@ import androidx.compose.ui.unit.sp
 import dev.caulis.core.appearance.ColorScheme
 import dev.caulis.log.Logger
 import newm.bar.BarColors
-import newm.bar.softShadow
 import newm.bar.IconTheme
 import androidx.compose.foundation.gestures.scrollBy
 import kotlinx.coroutines.launch
@@ -381,22 +381,20 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
         closeIt = { wm.exitOverlay() },
     )
 
-    val text = TextStyle(color = colors.text, fontSize = 14.sp)
-    val shape = RoundedCornerShape(20.dp)
+    val text = TextStyle(color = colors.text, fontSize = ui().body)
+    val shape = ui().shapeLg
     Box(
         Modifier.fillMaxSize().padding(16.dp)
-            .softShadow(20.dp, 14.dp)
-            .background(colors.island.copy(alpha = 0.97f), shape)
-            .border(1.dp, colors.edge, shape),
+            .kitSurface(colors, shape, ui().lg, ui().elevationHigh),
     ) {
         Column(Modifier.fillMaxSize().padding(14.dp)) {
             // The search.
-            Row(Modifier.fillMaxWidth().height(50.dp).background(colors.text.copy(alpha = 0.06f), RoundedCornerShape(13.dp)).padding(horizontal = 14.dp),
+            Row(Modifier.fillMaxWidth().height(50.dp).background(colors.fill, ui().shapeMd).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 newm.bar.GlyphIcon(newm.bar.Glyph.SEARCH, colors.dim, 20.dp)
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) BasicText(newm.bar.tr(if (sources.size > 1) "Search programs, files, actions" else "Search programs"), style = text.copy(color = colors.dim, fontSize = 18.sp))
+                    if (query.isEmpty()) BasicText(newm.bar.tr(if (sources.size > 1) "Search programs, files, actions" else "Search programs"), style = text.copy(color = colors.dim, fontSize = ui().headline))
                     BasicTextField(
                         query, { query = it; selected = 0; byKeys++ },
                         Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { e ->
@@ -445,7 +443,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                             }
                         },
                         singleLine = true,
-                        textStyle = text.copy(fontSize = 18.sp),
+                        textStyle = text.copy(fontSize = ui().headline),
                         cursorBrush = SolidColor(colors.accent),
                     )
                 }
@@ -510,7 +508,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
 
 @Composable
 private fun Label(title: String, colors: BarColors) {
-    BasicText(title.uppercase(), style = TextStyle(color = colors.dim, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
+    BasicText(title.uppercase(), style = TextStyle(color = colors.dim, fontSize = ui().caption, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
         modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 4.dp))
 }
 
@@ -531,7 +529,7 @@ private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, 
     LaunchedEffect(hovered) { if (hovered) onHover() }
     // The chosen one lit: read only while drawing, so choosing another redraws two rows, not
     // the whole list composed anew (that cost a heavy frame at each row the pointer passed).
-    val lit = colors.accent.copy(alpha = 0.18f)
+    val lit = colors.selected
     Row(
         Modifier.fillMaxWidth().height(if (compact) 40.dp else 58.dp)
             // A layer of its own only while it comes in (each one costs a picture drawn apart).
@@ -548,8 +546,8 @@ private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, 
         Spacer(Modifier.width(if (compact) 10.dp else 12.dp))
         Column(Modifier.weight(1f)) {
             BasicText(app.name, style = text.copy(fontSize = if (compact) 14.sp else 15.sp, fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!compact && app.comment.isNotBlank()) BasicText(if (app.kind == "calc" || app.kind == "command") newm.bar.tr(app.comment) else app.comment, style = text.copy(color = colors.dim, fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!compact && app.comment.isNotBlank()) BasicText(if (app.kind == "calc" || app.kind == "command") newm.bar.tr(app.comment) else app.comment, style = text.copy(color = colors.dim, fontSize = ui().label), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        BasicText("↵", style = text.copy(color = colors.dim, fontSize = 14.sp), modifier = Modifier.graphicsLayer { alpha = if (selected()) 1f else 0f })
+        BasicText("↵", style = text.copy(color = colors.dim, fontSize = ui().body), modifier = Modifier.graphicsLayer { alpha = if (selected()) 1f else 0f })
     }
 }

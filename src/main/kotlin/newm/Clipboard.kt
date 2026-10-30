@@ -1,13 +1,9 @@
 package newm
 
-import newm.bar.ListRow
+import newm.ui.kit.*
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.draw.drawBehind
-import newm.bar.IconButton
-import newm.bar.ChoiceChip
-import newm.bar.PillKind
-import newm.bar.PillButton
 import newm.bar.GlyphIcon
 import newm.bar.Glyph
 import androidx.compose.foundation.Image
@@ -76,8 +72,6 @@ import dev.caulis.core.DrawingLevel
 import dev.caulis.core.readClipboard
 import dev.caulis.geometry.Rect
 import dev.caulis.log.Logger
-import newm.bar.SmallButton
-import newm.bar.softShadow
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -534,7 +528,7 @@ class ClipboardHistory(private val wm: Layout) {
     private fun ClipboardPanel(history: ClipboardHistory, warm: Boolean = false) {
         if (!warm && !history.shown && !fade.visible) return
         val colors = wm.barModel.colorsNow()
-        val text = TextStyle(color = colors.text, fontSize = 14.sp)
+        val text = TextStyle(color = colors.text, fontSize = ui().body)
         var query by remember(opened) { mutableStateOf("") }
         var filter by remember(opened) { mutableStateOf(ClipFilter.ALL) }
         var selected by remember(opened) { mutableIntStateOf(0) }
@@ -579,7 +573,7 @@ class ClipboardHistory(private val wm: Layout) {
             clearMenu = false
             selected = 0
         }
-        fun ring(on: Boolean) = if (on) Modifier.border(2.dp, colors.accent, RoundedCornerShape(16.dp)) else Modifier
+        fun ring(on: Boolean) = if (on) Modifier.border(2.dp, colors.accent, ui().shapeLg) else Modifier
 
         // All the keys of the window: Tab and Shift+Tab go from part to part; the arrows or
         // h j k l move within one; Enter does it; Escape closes the menu, then the window.
@@ -647,25 +641,23 @@ class ClipboardHistory(private val wm: Layout) {
             return true
         }
 
-        val shape = RoundedCornerShape(22.dp)
+        val shape = ui().shapeXl
         Box(
             Modifier.fillMaxSize().padding(16.dp)
-                .softShadow(22.dp, 14.dp)
-                .background(colors.island.copy(alpha = 0.97f), shape)
-                .border(1.dp, colors.edge, shape)
+                .kitSurface(colors, shape, ui().xl, ui().elevationHigh)
                 .padding(16.dp),
         ) {
             Column(Modifier.fillMaxSize()) {
                 // The search, and clearing (everything, or one kind from the menu).
                 Row(Modifier.fillMaxWidth().height(46.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.weight(1f).fillMaxHeight().then(ring(zone == Zone.SEARCH)).background(colors.text.copy(alpha = 0.06f), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp),
+                    Row(Modifier.weight(1f).fillMaxHeight().then(ring(zone == Zone.SEARCH)).background(colors.fill, ui().shapeMd).padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         GlyphIcon(Glyph.SEARCH, colors.dim, 17.dp)
                         Spacer(Modifier.width(10.dp))
                         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                            if (query.isEmpty()) BasicText(newm.bar.tr("Search what was copied"), style = text.copy(color = colors.dim, fontSize = 16.sp))
+                            if (query.isEmpty()) BasicText(newm.bar.tr("Search what was copied"), style = text.copy(color = colors.dim, fontSize = ui().title))
                             BasicTextField(
-                                query, { if (zone == Zone.SEARCH) { query = it; selected = 0 } }, singleLine = true, textStyle = text.copy(fontSize = 16.sp), cursorBrush = SolidColor(colors.accent),
+                                query, { if (zone == Zone.SEARCH) { query = it; selected = 0 } }, singleLine = true, textStyle = text.copy(fontSize = ui().title), cursorBrush = SolidColor(colors.accent),
                                 modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent(::onKey),
                             )
                         }
@@ -698,7 +690,7 @@ class ClipboardHistory(private val wm: Layout) {
                         Spacer(Modifier.width(14.dp))
                         // What the chosen one is, whole, and what can be done with it.
                         Box(Modifier.weight(1f).fillMaxHeight()) { PreviewOf(::current) { current ->
-                        Column(Modifier.fillMaxSize().background(colors.text.copy(alpha = 0.04f), RoundedCornerShape(16.dp)).padding(16.dp)) {
+                        Column(Modifier.fillMaxSize().background(colors.fill, ui().shapeLg).padding(16.dp)) {
                             if (current != null) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     SourceIcon(current, colors, 22.dp)
@@ -711,7 +703,7 @@ class ClipboardHistory(private val wm: Layout) {
                                             current.files?.let { newm.bar.tr("%s files").replace("%s", it.size.toString()) }
                                                 ?: current.text?.let { newm.bar.tr("%s characters").replace("%s", it.length.toString()) },
                                             current.picture?.let { "${current.width} × ${current.height}" },
-                                        ).joinToString(" · "), style = text.copy(color = colors.dim, fontSize = 12.sp))
+                                        ).joinToString(" · "), style = text.copy(color = colors.dim, fontSize = ui().label))
                                     }
                                     // What can be done: copy, pin, delete (pictures alone; Tab reaches them too).
                                     Row(Modifier.then(ring(zone == Zone.ACTIONS)).padding(2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -732,12 +724,12 @@ class ClipboardHistory(private val wm: Layout) {
                                                 Spacer(Modifier.width(8.dp))
                                                 Column {
                                                     BasicText(name, style = text.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                    BasicText(java.net.URLDecoder.decode(uri.removePrefix("file://").substringBeforeLast('/'), Charsets.UTF_8), style = text.copy(color = colors.dim, fontSize = 11.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    BasicText(java.net.URLDecoder.decode(uri.removePrefix("file://").substringBeforeLast('/'), Charsets.UTF_8), style = text.copy(color = colors.dim, fontSize = ui().caption), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                                 }
                                             }
                                         }
                                         else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                                            BasicText(current.text ?: "", style = text.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp))
+                                            BasicText(current.text ?: "", style = text.copy(fontFamily = FontFamily.Monospace, fontSize = ui().body))
                                         }
                                     }
                                 }
@@ -747,8 +739,7 @@ class ClipboardHistory(private val wm: Layout) {
                     }
                     // The clearing menu, under its button.
                     if (clearMenu) Column(
-                        Modifier.align(Alignment.TopEnd).width(230.dp).softShadow(14.dp, 8.dp)
-                            .background(colors.island, RoundedCornerShape(14.dp)).border(1.dp, colors.edge, RoundedCornerShape(14.dp)).padding(6.dp),
+                        Modifier.align(Alignment.TopEnd).width(230.dp).kitSurface(colors, ui().shapeMd, ui().md).padding(6.dp),
                     ) {
                         val labels = listOf("Clear everything", "Clear text", "Clear pictures", "Clear files")
                         val glyphs = listOf(Glyph.TRASH, Glyph.COPY, Glyph.PICTURE, Glyph.FILE)
@@ -769,12 +760,12 @@ class ClipboardHistory(private val wm: Layout) {
     @Composable
     private fun androidx.compose.foundation.layout.BoxScope.HintsCard(colors: newm.bar.BarColors, text: TextStyle) {
         var never by remember { mutableStateOf(false) }
-        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.18f), ui().shapeLg), contentAlignment = Alignment.Center) {
             Column(
-                Modifier.width(430.dp).softShadow(20.dp, 12.dp).background(colors.island, RoundedCornerShape(20.dp)).border(1.dp, colors.edge, RoundedCornerShape(20.dp)).padding(22.dp),
+                Modifier.width(430.dp).kitSurface(colors, ui().shapeLg, ui().lg, ui().elevationHigh).padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                BasicText(newm.bar.tr("The clipboard's history"), style = text.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
+                BasicText(newm.bar.tr("The clipboard's history"), style = text.copy(fontSize = ui().title, fontWeight = FontWeight.SemiBold))
                 for ((keys, what) in listOf(
                     "Enter" to if (confOnChoose().trim().lowercase() == "paste") "Paste the chosen one" else "Copy the chosen one again",
                     "↑ ↓  ·  j k" to "Choose",
@@ -784,23 +775,22 @@ class ClipboardHistory(private val wm: Layout) {
                     "Esc" to "Close",
                 )) Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(110.dp)) {
-                        BasicText(keys, style = text.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                            modifier = Modifier.background(colors.text.copy(alpha = 0.08f), RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 3.dp))
+                        KeyCap(keys, colors)
                     }
-                    BasicText(newm.bar.tr(what), style = text.copy(fontSize = 12.5.sp))
+                    BasicText(newm.bar.tr(what), style = text.copy(fontSize = ui().label))
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f).pointerInput(Unit) { awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) never = !never } },
                         verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(18.dp).background(if (never) colors.accent else Color.Transparent, RoundedCornerShape(5.dp))
-                            .border(1.5.dp, if (never) colors.accent else colors.dim, RoundedCornerShape(5.dp)), contentAlignment = Alignment.Center) {
-                            if (never) GlyphIcon(Glyph.CHECK, newm.bar.onAccent(colors), 12.dp)
+                        Box(Modifier.size(18.dp).background(if (never) colors.accent else Color.Transparent, ui().shapeXs)
+                            .border(1.5.dp, if (never) colors.accent else colors.dim, ui().shapeXs), contentAlignment = Alignment.Center) {
+                            if (never) GlyphIcon(Glyph.CHECK, onAccent(colors), 12.dp)
                         }
                         Spacer(Modifier.width(8.dp))
-                        BasicText(newm.bar.tr("Don't show again"), style = text.copy(fontSize = 12.5.sp))
+                        BasicText(newm.bar.tr("Don't show again"), style = text.copy(fontSize = ui().label))
                     }
-                    PillButton("Got it", colors, text, PillKind.PRIMARY) { hintsDone(never) }
+                    Button("Got it", colors, text, PillKind.PRIMARY) { hintsDone(never) }
                 }
             }
         }
@@ -810,17 +800,17 @@ class ClipboardHistory(private val wm: Layout) {
     @Composable
     private fun ClearButton(can: Boolean, ringed: Boolean, colors: newm.bar.BarColors, text: TextStyle, label: String, onClear: () -> Unit, onMenu: () -> Unit) {
         val fg = if (can) colors.danger else colors.dim
-        val bg = if (can) colors.danger.copy(alpha = 0.12f) else colors.text.copy(alpha = 0.06f)
+        val bg = if (can) colors.danger.copy(alpha = 0.12f) else colors.fill
         Row(
-            Modifier.height(38.dp).then(if (ringed) Modifier.border(2.dp, colors.accent, RoundedCornerShape(19.dp)) else Modifier)
-                .background(bg, RoundedCornerShape(19.dp)),
+            Modifier.height(38.dp).then(if (ringed) Modifier.border(2.dp, colors.accent, ui().pill) else Modifier)
+                .background(bg, ui().pill),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(Modifier.fillMaxHeight().pointerInput(onClear) { awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) onClear() } }
                 .padding(start = 14.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlyphIcon(Glyph.TRASH, fg, 15.dp)
                 Spacer(Modifier.width(7.dp))
-                BasicText(newm.bar.tr(label), style = text.copy(color = fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
+                BasicText(newm.bar.tr(label), style = text.copy(color = fg, fontSize = ui().body, fontWeight = FontWeight.SemiBold))
             }
             Box(Modifier.width(1.dp).height(20.dp).background(fg.copy(alpha = 0.35f)))
             Box(Modifier.fillMaxHeight().pointerInput(onMenu) { awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) onMenu() } }
@@ -834,13 +824,13 @@ class ClipboardHistory(private val wm: Layout) {
     @Composable
     private fun KindSwitch(filter: ClipFilter, ringed: Boolean, colors: newm.bar.BarColors, text: TextStyle, onClick: () -> Unit) {
         Row(
-            Modifier.height(30.dp).then(if (ringed) Modifier.border(2.dp, colors.accent, RoundedCornerShape(15.dp)) else Modifier)
-                .background(colors.text.copy(alpha = 0.07f), RoundedCornerShape(15.dp))
+            Modifier.height(30.dp).then(if (ringed) Modifier.border(2.dp, colors.accent, ui().pill) else Modifier)
+                .background(colors.fill, ui().pill)
                 .pointerInput(onClick) { awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) onClick() } }
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BasicText(newm.bar.tr(filter.title), style = text.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium))
+            BasicText(newm.bar.tr(filter.title), style = text.copy(fontSize = ui().label, fontWeight = FontWeight.Medium))
             Spacer(Modifier.width(6.dp))
             GlyphIcon(Glyph.CHEVRON_DOWN, colors.dim, 13.dp)
         }
@@ -848,21 +838,8 @@ class ClipboardHistory(private val wm: Layout) {
 
     // An action as a picture alone, round (lit when [on]; ringed when the keys are on it).
     @Composable
-    private fun ActionIcon(glyph: Glyph, ringed: Boolean, on: Boolean, colors: newm.bar.BarColors, danger: Boolean = false, onClick: () -> Unit) {
-        val source = remember { MutableInteractionSource() }
-        val hovered by source.collectIsHoveredAsState()
-        val fg = when {
-            danger -> colors.danger
-            on -> colors.accent
-            else -> colors.text
-        }
-        Box(
-            Modifier.size(34.dp).then(if (ringed) Modifier.border(2.dp, colors.accent, RoundedCornerShape(17.dp)) else Modifier)
-                .background(if (hovered) fg.copy(alpha = 0.16f) else colors.text.copy(alpha = 0.06f), RoundedCornerShape(17.dp)).hoverable(source)
-                .pointerInput(onClick) { awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) onClick() } },
-            contentAlignment = Alignment.Center,
-        ) { GlyphIcon(glyph, fg, 16.dp) }
-    }
+    private fun ActionIcon(glyph: Glyph, ringed: Boolean, on: Boolean, colors: newm.bar.BarColors, danger: Boolean = false, onClick: () -> Unit) =
+        IconButton(glyph, colors, 34.dp, tint = if (danger) colors.danger else if (on) colors.accent else colors.text, ringed = ringed, onClick = onClick)
 
     /** The window as it looks, for drawing it once ahead (see Warmup). */
     @Composable
@@ -888,7 +865,7 @@ class ClipboardHistory(private val wm: Layout) {
         val source = remember { MutableInteractionSource() }
         val hovered by source.collectIsHoveredAsState()
         LaunchedEffect(hovered) { if (hovered) onHover() }
-        val lit = colors.accent.copy(alpha = 0.18f)
+        val lit = colors.selected
         Row(
             Modifier.fillMaxWidth().height(if (entry.picture != null) 72.dp else 58.dp)
                 .drawBehind { if (selected()) drawRoundRect(lit, cornerRadius = androidx.compose.ui.geometry.CornerRadius(14.dp.toPx())) }
@@ -898,16 +875,16 @@ class ClipboardHistory(private val wm: Layout) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (entry.picture != null) {
-                Image(entry.picture, null, Modifier.size(56.dp).background(colors.text.copy(alpha = 0.06f), RoundedCornerShape(10.dp)), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium)
+                Image(entry.picture, null, Modifier.size(56.dp).background(colors.fill, ui().shapeSm), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium)
             } else {
-                Box(Modifier.size(34.dp).background(colors.text.copy(alpha = 0.07f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { SourceIcon(entry, colors, 18.dp) }
+                Box(Modifier.size(34.dp).background(colors.fill, ui().shapeSm), contentAlignment = Alignment.Center) { SourceIcon(entry, colors, 18.dp) }
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 BasicText(if (entry.files != null) entry.fileNames.joinToString(", ") else entry.text?.lines()?.firstOrNull { it.isNotBlank() }?.trim() ?: newm.bar.tr("Picture"), style = text.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val lines = if (entry.files != null) 0 else entry.text?.trimEnd()?.lines()?.size ?: 0
                 BasicText(listOfNotNull(entry.source, entry.ago(), entry.files?.let { newm.bar.tr("%s files").replace("%s", it.size.toString()) }, if (lines > 1) newm.bar.tr("%s lines").replace("%s", lines.toString()) else null).joinToString(" · "),
-                    style = text.copy(color = colors.dim, fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    style = text.copy(color = colors.dim, fontSize = ui().label), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (entry.pinned) GlyphIcon(Glyph.PIN, colors.accent, 14.dp)
             if (hovered) {

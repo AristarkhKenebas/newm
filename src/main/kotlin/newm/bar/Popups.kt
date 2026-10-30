@@ -1,5 +1,6 @@
 package newm.bar
 
+import newm.ui.kit.*
 import androidx.compose.runtime.key
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -97,8 +98,8 @@ fun BarModel.showPopups(): AutoCloseable {
 internal fun PopupContent(model: BarModel, popup: Popup) {
     val colors = model.colorsFor(popup.bar)
     // Popups are solid (no blur behind them): a little more opaque than the bar.
-    val surface = colors.island.copy(alpha = (colors.island.alpha + 0.16f).coerceAtMost(0.97f))
-    val text = TextStyle(color = colors.text, fontSize = 13.sp, fontFamily = popup.bar.fontFamily)
+    val surface = colors.surface
+    val text = TextStyle(color = colors.text, fontSize = ui().body, fontFamily = popup.bar.fontFamily)
     val shape = RoundedCornerShape(if (popup.kind == PopupKind.TOOLTIP) 9.dp else 14.dp)
     val density = androidx.compose.ui.platform.LocalDensity.current
     // As wide as its place; as tall as it is (measured: its place follows), growing smoothly.
@@ -107,11 +108,9 @@ internal fun PopupContent(model: BarModel, popup: Popup) {
     Box(
         Modifier.fillMaxWidth()
             .padding(POPUP_SHADOW.dp)
-            .softShadow(14.dp, 10.dp)
-            .background(surface, shape)
-            .border(1.dp, colors.edge, shape)
+            .kitSurface(colors, shape, if (popup.kind == PopupKind.TOOLTIP) ui().sm else ui().md, background = surface)
             .animateContentSize(newm.NewmAnimations.spec("popupsResize", null, newm.NewmAnimations.POPUP_SPRING))
-            .padding(if (popup.kind == PopupKind.TOOLTIP) 9.dp else 12.dp),
+            .padding(if (popup.kind == PopupKind.TOOLTIP) ui().spaceSm.dp else ui().spaceMd.dp),
     ) {
         when (popup.kind) {
             PopupKind.CALENDAR -> Calendar(model, popup, colors, text)
@@ -124,7 +123,7 @@ internal fun PopupContent(model: BarModel, popup: Popup) {
             PopupKind.NOTIFICATIONS -> NotificationsPopup(model, colors, text)
             PopupKind.COLORS -> ColorsPopup(model, colors, text)
             PopupKind.TRAY_MENU -> TrayMenu(model, popup, colors, text)
-            PopupKind.TOOLTIP -> BasicText(popup.text, style = text.copy(fontSize = 12.sp))
+            PopupKind.TOOLTIP -> BasicText(popup.text, style = text.copy(fontSize = ui().label))
         }
     }
     }
@@ -138,7 +137,7 @@ private fun MenuRow(colors: BarColors, enabled: Boolean = true, onClick: () -> U
     val bg by animateColorAsState(if (hovered && enabled) colors.hover else Color.Transparent, newm.NewmAnimations.spec("hover", 100))
     Box(
         Modifier.fillMaxWidth().height(30.dp)
-            .background(bg, RoundedCornerShape(8.dp))
+            .background(bg, ui().shapeSm)
             .hoverable(source)
             .pointerInput(enabled, onClick) {
                 awaitPointerEventScope {
@@ -166,20 +165,20 @@ private fun Calendar(model: BarModel, popup: Popup, colors: BarColors, text: Tex
     val weekNumbers = confWeekNumbers()
     Column {
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(colors, Glyph.CHEVRON_LEFT) { popup.monthOffset -= 1 }
+            IconButton(Glyph.CHEVRON_LEFT, colors, 26.dp) { popup.monthOffset -= 1 }
             Box(Modifier.weight(1f).pointerInput(Unit) {
                 awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) popup.monthOffset = 0 }
             }, contentAlignment = Alignment.Center) {
                 BasicText("${month.month.getDisplayName(DateTextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) }} ${month.year}", style = text.copy(fontWeight = FontWeight.SemiBold))
             }
-            IconButton(colors, Glyph.CHEVRON_RIGHT) { popup.monthOffset += 1 }
+            IconButton(Glyph.CHEVRON_RIGHT, colors, 26.dp) { popup.monthOffset += 1 }
         }
         Spacer(Modifier.height(6.dp))
         val days = (0 until 7).map { firstDay.plus(it.toLong()) }
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
             if (weekNumbers) Box(Modifier.weight(0.8f).height(24.dp))
             for (d in days) Box(Modifier.weight(1f).height(24.dp), contentAlignment = Alignment.Center) {
-                BasicText(d.getDisplayName(DateTextStyle.SHORT_STANDALONE, locale).take(2), style = text.copy(color = colors.dim, fontSize = 11.sp))
+                BasicText(d.getDisplayName(DateTextStyle.SHORT_STANDALONE, locale).take(2), style = text.copy(color = colors.dim, fontSize = ui().caption))
             }
         }
         // Six weeks from the week of the 1st.
@@ -189,7 +188,7 @@ private fun Calendar(model: BarModel, popup: Popup, colors: BarColors, text: Tex
             // The week's number (ISO's: the one with its Thursday).
             if (weekNumbers) Box(Modifier.weight(0.8f).height(32.dp), contentAlignment = Alignment.Center) {
                 val thursday = start.plusDays((week * 7).toLong()).let { it.plusDays(Math.floorMod(DayOfWeek.THURSDAY.value - it.dayOfWeek.value, 7).toLong()) }
-                BasicText("${thursday.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)}", style = text.copy(color = colors.dim.copy(alpha = 0.6f), fontSize = 10.sp))
+                BasicText("${thursday.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR)}", style = text.copy(color = colors.dim.copy(alpha = 0.6f), fontSize = ui().caption))
             }
             for (d in 0 until 7) {
                 val day = start.plusDays((week * 7 + d).toLong())
@@ -211,7 +210,7 @@ private fun Calendar(model: BarModel, popup: Popup, colors: BarColors, text: Tex
                                     else -> colors.text
                                 },
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-                                fontSize = 12.sp,
+                                fontSize = ui().label,
                             ),
                         )
                     }
@@ -221,54 +220,8 @@ private fun Calendar(model: BarModel, popup: Popup, colors: BarColors, text: Tex
     }
 }
 
-@Composable
-private fun IconButton(colors: BarColors, glyph: Glyph, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    val hovered by source.collectIsHoveredAsState()
-    Box(
-        Modifier.size(28.dp).background(if (hovered) colors.hover else Color.Transparent, CircleShape).hoverable(source)
-            .pointerInput(onClick) { awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) onClick() } },
-        contentAlignment = Alignment.Center,
-    ) { GlyphIcon(glyph, colors.text, 14.dp) }
-}
-
 // --- volume and brightness --------------------------------------------------------------------
 
-// A slider of 0..1 that follows the pointer while it is held ([onChange] as it moves).
-@Composable
-internal fun Slider(colors: BarColors, value: Float, modifier: Modifier, onChange: (Float) -> Unit) {
-    var dragging by remember { androidx.compose.runtime.mutableStateOf<Float?>(null) }
-    val shown = dragging ?: value.coerceIn(0f, 1f)
-    var lastSent by remember { mutableFloatStateOf(-1f) }
-    Canvas(
-        modifier.height(22.dp).pointerInput(Unit) {
-            awaitPointerEventScope {
-                var held = false
-                while (true) {
-                    val e = awaitPointerEvent()
-                    val x = e.changes.firstOrNull()?.position?.x ?: continue
-                    val level = (x / size.width).coerceIn(0f, 1f)
-                    when (e.type) {
-                        PointerEventType.Press -> { held = true; dragging = level }
-                        PointerEventType.Move -> if (held) dragging = level
-                        PointerEventType.Release -> if (held) { held = false; onChange(level); lastSent = level; dragging = null }
-                        else -> {}
-                    }
-                    // While dragging: now and then, not on every move.
-                    val d = dragging
-                    if (held && d != null && Math.abs(d - lastSent) > 0.04f) { onChange(d); lastSent = d }
-                }
-            }
-        },
-    ) {
-        val track = 5.dp.toPx()
-        val y = size.height / 2
-        drawRoundRect(colors.text.copy(alpha = 0.14f), Offset(0f, y - track / 2), Size(size.width, track), CornerRadius(track))
-        drawRoundRect(colors.accent, Offset(0f, y - track / 2), Size(size.width * shown, track), CornerRadius(track))
-        drawCircle(Color.White, radius = 8.dp.toPx(), center = Offset(size.width * shown, y))
-        drawCircle(colors.accent, radius = 8.dp.toPx(), center = Offset(size.width * shown, y), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
-    }
-}
 
 @Suppress("unused")
 private fun setVolume(model: BarModel, level: Float) {
@@ -414,7 +367,7 @@ private fun TrayMenu(model: BarModel, popup: Popup, colors: BarColors, text: Tex
 
 @Composable
 private fun Check(colors: BarColors, checked: Boolean, round: Boolean) {
-    val shape = if (round) CircleShape else RoundedCornerShape(4.dp)
+    val shape = if (round) CircleShape else ui().shapeXs
     Box(
         Modifier.size(14.dp).background(if (checked) colors.accent else Color.Transparent, shape).border(1.5.dp, if (checked) colors.accent else colors.dim, shape),
         contentAlignment = Alignment.Center,

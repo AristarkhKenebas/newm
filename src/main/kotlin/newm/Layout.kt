@@ -1,5 +1,7 @@
 package newm
 
+import newm.ui.kit.Ui
+import newm.ui.kit.UiTokens
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import dev.caulis.compose.compose
@@ -924,6 +926,7 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         caulis.lockBeforeSleep = confLockOnWakeup()
         caulis.sleepLockWaitMillis = (confSleepWait().toDouble() * 1000).toLong().coerceIn(0L, 30_000L)
         caulis.specialWorkspaces = specials.settings()
+        Ui.refresh(newm.bar.NewmColors.theme()?.ui ?: UiTokens.DEFAULT)
         // A moving focus border (a turning gradient, a shader using time): at most focus.fps frames a second.
         caulis.movingPaintsFps = confFocusFps().coerceIn(0, 240)
         // Animations on or off: Caulis's own (scale changes, notices, ...) follow — but never its

@@ -43,10 +43,16 @@ From now on every change people would notice gets a line under [Unreleased] in t
   (an estimated 6 to 15 ms a frame at 1080p on an integrated Ryzen GPU, not yet measured on one);
   `background { resolution = 0.75 }` makes that a little over half (`eyeSize` and `blink` work as
   before).
+- Jadefire: tighter corners, deeper shadows, edges lit from above, a thin line of fire on what is
+  chosen, levels filling from jade into amber; the focus border glides by default with the theme.
 
 ### Fixed
 - Tests: the headless compositor tests are skipped, with the reason in the report, on machines with
   a /dev/dri but no GPU a renderer can be made on (GitHub's runners), instead of each timing out.
+- A kit of ready parts (`newm.ui.kit`) and one set of design tokens for corners, room, type sizes,
+  shadows and states: the bar, its menus, quick settings, sound, Wi-Fi and Bluetooth, notifications,
+  the launcher, the keys' help, the clipboard, the on-screen display and the screenshot tool are all
+  drawn from them. `ui { cornerScale = 0.5 }` and the like change them everywhere at once.
 
 ## [2026-10-30, on Caulis 0.1.8]
 

@@ -1,5 +1,6 @@
 package newm.bar
 
+import newm.ui.kit.*
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,13 +47,13 @@ internal fun WifiPopup(model: BarModel, popup: Popup, colors: BarColors, text: T
     val warming = newm.LocalWarmingUp.current
     LaunchedEffect(Unit) { if (!warming) { nm.refresh(); if (nm.wifiEnabled && confScanOnOpen()) nm.scan() } }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Header("Wi-Fi", colors, text) {
+        SheetHeader("Wi-Fi", colors, text) {
             if (nm.wifiEnabled) IconButton(Glyph.REFRESH, colors, spinning = nm.scanning) { nm.scan() }
             Spacer(Modifier.width(10.dp))
-            Switch(nm.wifiEnabled, colors) { nm.setWifi(it) }
+            Toggle(nm.wifiEnabled, colors) { nm.setWifi(it) }
         }
         if (!nm.available) return@Column Note("NetworkManager is not running.", colors, text)
-        nm.problem?.let { BasicText(tr(it), style = text.copy(color = colors.danger, fontSize = 12.sp), modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) }
+        nm.problem?.let { BasicText(tr(it), style = text.copy(color = colors.danger, fontSize = ui().label), modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) }
         if (nm.wired) TileRow(Glyph.WIRED, "Wired connection", colors, text, subtitle = "Connected", active = true)
         if (!nm.wifiEnabled) return@Column Note("Wi-Fi is off.", colors, text)
         if (nm.networks.isEmpty()) return@Column Note("Looking for networks…", colors, text)
@@ -80,9 +81,9 @@ internal fun WifiPopup(model: BarModel, popup: Popup, colors: BarColors, text: T
                     trailing = { if (n.secure) GlyphIcon(Glyph.LOCK, colors.dim, 13.dp) },
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (n.active) PillButton("Disconnect", colors, text) { nm.disconnect(); popup.expanded = null }
-                        else PillButton("Connect", colors, text, PillKind.PRIMARY) { nm.connect(n); popup.expanded = null }
-                        PillButton("Forget", colors, text, PillKind.DANGER, glyph = Glyph.TRASH) { nm.forget(n); popup.expanded = null }
+                        if (n.active) Button("Disconnect", colors, text) { nm.disconnect(); popup.expanded = null }
+                        else Button("Connect", colors, text, PillKind.PRIMARY) { nm.connect(n); popup.expanded = null }
+                        Button("Forget", colors, text, PillKind.DANGER, glyph = Glyph.TRASH) { nm.forget(n); popup.expanded = null }
                     }
                 }
             }
@@ -104,19 +105,19 @@ internal fun BluetoothPopup(model: BarModel, popup: Popup, colors: BarColors, te
     val warming = newm.LocalWarmingUp.current
     LaunchedEffect(Unit) { if (!warming) bt.refresh() }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Header("Bluetooth", colors, text) {
+        SheetHeader("Bluetooth", colors, text) {
             if (bt.powered) IconButton(Glyph.REFRESH, colors, spinning = bt.scanning) { bt.scan() }
             Spacer(Modifier.width(10.dp))
-            Switch(bt.powered, colors) { bt.switchPower(it) }
+            Toggle(bt.powered, colors) { bt.switchPower(it) }
         }
-        bt.problem?.let { BasicText(tr(it), style = text.copy(color = colors.danger, fontSize = 12.sp), modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) }
+        bt.problem?.let { BasicText(tr(it), style = text.copy(color = colors.danger, fontSize = ui().label), modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)) }
         if (!bt.powered) return@Column Note("Bluetooth is off.", colors, text)
         val paired = bt.devices.filter { it.paired }
         val found = bt.devices.filter { !it.paired }
         ScrollingRows(colors, bt.devices.size + (if (found.isNotEmpty() || bt.scanning) 1 else 0) + (if (popup.expanded != null) 1 else 0)) {
-            if (paired.isNotEmpty()) Section("Your devices", colors, text)
+            if (paired.isNotEmpty()) SectionTitle("Your devices", colors, text)
             for (d in paired) DeviceRow(model, popup, d, colors, text)
-            if (bt.scanning || found.isNotEmpty()) Section(if (bt.scanning) "Nearby (looking…)" else "Nearby", colors, text)
+            if (bt.scanning || found.isNotEmpty()) SectionTitle(if (bt.scanning) "Nearby (looking…)" else "Nearby", colors, text)
             for (d in found) DeviceRow(model, popup, d, colors, text)
         }
         if (paired.isEmpty() && found.isEmpty() && !bt.scanning) Note("No devices yet: the refresh button above looks for them.", colors, text)
@@ -141,9 +142,9 @@ private fun DeviceRow(model: BarModel, popup: Popup, d: BluetoothDevice, colors:
         onClick = { if (d.paired) popup.expanded = if (open) null else d.path else bt.connect(d) },
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (d.connected) PillButton("Disconnect", colors, text) { bt.disconnect(d); popup.expanded = null }
-            else PillButton("Connect", colors, text, PillKind.PRIMARY) { bt.connect(d); popup.expanded = null }
-            PillButton("Forget", colors, text, PillKind.DANGER, glyph = Glyph.TRASH) { bt.forget(d); popup.expanded = null }
+            if (d.connected) Button("Disconnect", colors, text) { bt.disconnect(d); popup.expanded = null }
+            else Button("Connect", colors, text, PillKind.PRIMARY) { bt.connect(d); popup.expanded = null }
+            Button("Forget", colors, text, PillKind.DANGER, glyph = Glyph.TRASH) { bt.forget(d); popup.expanded = null }
         }
     }
 }
@@ -164,13 +165,13 @@ internal fun SoundPopup(model: BarModel, colors: BarColors, text: TextStyle) {
     LaunchedEffect(Unit) { if (!warming) sound.refresh() }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val out = sound.outputs.firstOrNull { it.isDefault } ?: sound.outputs.firstOrNull()
-        Header("Sound", colors, text)
+        SheetHeader("Sound", colors, text)
         if (out == null) return@Column Note("No sound device", colors, text)
         LevelRow(Glyph.SPEAKER, out.volume, out.muted, colors, text, onMute = { sound.toggleMute(out, true) }, max = maxVolume()) { sound.setVolume(out, it, true) }
         DevicePicker(out, sound.outputs, { it.description }, { outputGlyph(it.description) }, { it.isDefault }, colors, text) { sound.use(it, true) }
         val mic = sound.inputs.firstOrNull { it.isDefault } ?: sound.inputs.firstOrNull()
         if (mic != null) {
-            Section("Microphone", colors, text)
+            SectionTitle("Microphone", colors, text)
             LevelRow(Glyph.MIC, mic.volume, mic.muted, colors, text, onMute = { sound.toggleMute(mic, false) }) { sound.setVolume(mic, it, false) }
             DevicePicker(mic, sound.inputs, { it.description }, { inputGlyph(it.description) }, { it.isDefault }, colors, text) { sound.use(it, false) }
         }
@@ -209,7 +210,7 @@ private fun DeviceChoice(name: String, glyph: Glyph, chosen: Boolean, colors: Ba
 @Composable
 private fun LevelRow(glyph: Glyph, percent: Int, muted: Boolean, colors: BarColors, text: TextStyle, onMute: (() -> Unit)?, max: Int = 100, onSet: (Int) -> Unit) {
     var live by remember { mutableStateOf<Int?>(null) }
-    LevelSlider(glyph, percent / 100f, colors, text, "${live ?: percent}%", Modifier.padding(vertical = 2.dp), dim = muted, max = max / 100f, onIcon = onMute) { level ->
+    Slider(glyph, percent / 100f, colors, text, "${live ?: percent}%", Modifier.padding(vertical = 2.dp), dim = muted, max = max / 100f, onIcon = onMute) { level ->
         val p = Math.round(level * 100)
         live = p
         onSet(p)
@@ -229,15 +230,15 @@ internal fun BatteryAndPowerPopup(model: BarModel, popup: Popup, colors: BarColo
             Spacer(Modifier.width(12.dp))
             Column {
                 BasicText(tr("${b.percent}%"), style = text.copy(fontSize = 19.sp, fontWeight = FontWeight.SemiBold))
-                BasicText(batteryWords(b), style = text.copy(color = colors.dim, fontSize = 12.sp))
+                BasicText(batteryWords(b), style = text.copy(color = colors.dim, fontSize = ui().label))
             }
         }
         if (b != null) Row(Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             BasicText(tr("Percent at the bar"), style = text, modifier = Modifier.weight(1f))
-            Switch(model.batteryPercent ?: popup.bar.showPercent, colors) { model.showBatteryPercent(it) }
+            Toggle(model.batteryPercent ?: popup.bar.showPercent, colors) { model.showBatteryPercent(it) }
         }
         if (profiles.profiles.isNotEmpty()) {
-            Section("Power mode", colors, text)
+            SectionTitle("Power mode", colors, text)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (p in profiles.profiles) {
                     val (glyph, name) = when (p) {
@@ -246,7 +247,7 @@ internal fun BatteryAndPowerPopup(model: BarModel, popup: Popup, colors: BarColo
                         "performance" -> Glyph.BOLT to "Performance"
                         else -> Glyph.POWER to verbatim(p)
                     }
-                    ChoiceTile(glyph, name, p == profiles.active, colors, text, Modifier.weight(1f)) { profiles.use(p) }
+                    Tile(glyph, name, p == profiles.active, colors, text, Modifier.weight(1f)) { profiles.use(p) }
                 }
             }
         }
@@ -349,7 +350,7 @@ internal fun QuickPopup(model: BarModel, popup: Popup, colors: BarColors, text: 
         // The screen's brightness (here, not with the battery: a computer without one has it too).
         model.status.brightness?.let { level ->
             // (The same slider as the volume's: one look for all of them.)
-            LevelSlider(Glyph.BRIGHTNESS, level / 100f, colors, text, "$level%", Modifier.padding(vertical = 2.dp)) { setBrightness(model, it) }
+            Slider(Glyph.BRIGHTNESS, level / 100f, colors, text, "$level%", Modifier.padding(vertical = 2.dp)) { setBrightness(model, it) }
             Spacer(Modifier.height(2.dp))
         }
         // What does not work now is said here (the bar's sound shows it too, dimmed).
@@ -453,7 +454,7 @@ internal fun QuickPopup(model: BarModel, popup: Popup, colors: BarColors, text: 
                 for (minutes in choices) {
                     val shorter = timed.lastOrNull { it < minutes } ?: 0
                     val chosen = caffeine && if (minutes == 0) until == Long.MAX_VALUE else left in (shorter + 1)..minutes
-                    ChoiceChip(caffeineLabel(minutes), chosen, colors, text, Modifier.weight(1f)) { wm.caffeine(if (chosen) null else minutes) }
+                    Chip(caffeineLabel(minutes), chosen, colors, text, Modifier.weight(1f)) { wm.caffeine(if (chosen) null else minutes) }
                 }
             }
         }
@@ -477,23 +478,23 @@ private fun WideTile(model: BarModel, symbol: String, title: String, state: Stri
     val bg by androidx.compose.animation.animateColorAsState(
         when {
             on -> colors.accent.copy(alpha = if (hovered) 0.26f else 0.18f)
-            hovered -> colors.text.copy(alpha = 0.11f)
-            else -> colors.text.copy(alpha = 0.07f)
+            hovered -> colors.fill
+            else -> colors.fill
         }, newm.NewmAnimations.spec("toggles", 160),
     )
-    val square by androidx.compose.animation.animateColorAsState(if (on) colors.accent else colors.text.copy(alpha = 0.10f), newm.NewmAnimations.spec("toggles", 160))
+    val square by androidx.compose.animation.animateColorAsState(if (on) colors.accent else colors.fill, newm.NewmAnimations.spec("toggles", 160))
     // (Square-ish with soft corners, as a phone's quick settings.)
-    Row(modifier.height(56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(bg).hoverable(source)
+    Row(modifier.height(56.dp).clip(ui().shapeLg).background(bg).hoverable(source)
         .onClick(onClick = onOpen ?: onToggle).padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.foundation.layout.Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(square)
+        androidx.compose.foundation.layout.Box(Modifier.size(40.dp).clip(ui().shapeMd).background(square)
             .onClick(onClick = onToggle), contentAlignment = Alignment.Center) {
             NamedIcon(symbol, if (on) onAccent(colors) else colors.text, 20.dp, model)
         }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            BasicText(tr(title), style = text.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, softWrap = false,
+            BasicText(tr(title), style = text.copy(fontSize = ui().body, fontWeight = FontWeight.SemiBold), maxLines = 1, softWrap = false,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            BasicText(state, style = text.copy(color = colors.dim, fontSize = 11.sp), maxLines = 1, softWrap = false,
+            BasicText(state, style = text.copy(color = colors.dim, fontSize = ui().caption), maxLines = 1, softWrap = false,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
@@ -507,11 +508,11 @@ private fun SmallTile(model: BarModel, symbol: String, on: Boolean, colors: BarC
     val bg by androidx.compose.animation.animateColorAsState(
         when {
             on -> if (hovered) colors.accent.copy(alpha = 0.88f) else colors.accent
-            hovered -> colors.text.copy(alpha = 0.11f)
-            else -> colors.text.copy(alpha = 0.07f)
+            hovered -> colors.fill
+            else -> colors.fill
         }, newm.NewmAnimations.spec("toggles", 160),
     )
-    androidx.compose.foundation.layout.Box(modifier.height(height).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(bg)
+    androidx.compose.foundation.layout.Box(modifier.height(height).clip(ui().shapeMd).background(bg)
         .hoverable(source).onClick(onClick = onClick), contentAlignment = Alignment.Center) {
         NamedIcon(symbol, if (on) onAccent(colors) else colors.text, 22.dp, model)
     }
@@ -541,8 +542,8 @@ internal fun ColorsPopup(model: BarModel, colors: BarColors, text: TextStyle) {
     val (source, style) = NewmColors.setting()
     val dark = model.scheme == dev.caulis.core.appearance.ColorScheme.DARK
     Column {
-        Header("Colors", colors, text) {
-            model.palette?.let { p -> SmallButton("Copy code", colors, text) { model.wm.caulis.desktop.copyText?.invoke(p.code); model.toast("Palette copied: ${verbatim(p.code)}") } }
+        SheetHeader("Colors", colors, text) {
+            model.palette?.let { p -> Button("Copy code", colors, text, small = true) { model.wm.caulis.desktop.copyText?.invoke(p.code); model.toast("Palette copied: ${verbatim(p.code)}") } }
         }
         val styles = listOf(
             dev.caulis.core.appearance.PaletteStyle.TONAL_SPOT to "Tonal",

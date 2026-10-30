@@ -1,5 +1,6 @@
 package newm
 
+import newm.ui.kit.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -428,43 +429,43 @@ class Panels(private val wm: Layout) {
                 val clock = if ("clock" in shows) formatted(now, confLockClock() ?: confTimeFormat()) else ""
                 val date = if ("clock" in shows) formatted(now, confLockDate()) else ""
                 if (clock.isNotEmpty()) BasicText(clock, style = TextStyle(color = panelText, fontSize = 72.sp, fontWeight = FontWeight.Light))
-                if (date.isNotEmpty()) BasicText(date, style = TextStyle(color = panelDim, fontSize = 18.sp))
+                if (date.isNotEmpty()) BasicText(date, style = TextStyle(color = panelDim, fontSize = ui().headline))
                 // The battery, if there is one (text only: nothing here but the password field takes input).
                 if ("battery" in shows) wm.barModel.status.battery?.let { b ->
                     Spacer(Modifier.height(6.dp))
-                    BasicText("${b.percent} %${if (b.charging) " ⚡" else ""}", style = TextStyle(color = panelDim, fontSize = 14.sp))
+                    BasicText("${b.percent} %${if (b.charging) " ⚡" else ""}", style = TextStyle(color = panelDim, fontSize = ui().body))
                 }
                 Spacer(Modifier.height(40.dp))
                 if (req?.data?.get("kind") == "auth_request_user") {
                     @Suppress("UNCHECKED_CAST")
                     val users = req.data["users"] as? List<String> ?: emptyList()
-                    BasicText(tr(message), style = TextStyle(color = panelDim, fontSize = 14.sp))
+                    BasicText(tr(message), style = TextStyle(color = panelDim, fontSize = ui().body))
                     Spacer(Modifier.height(12.dp))
                     for (user in users) {
                         BasicText(
                             user,
                             Modifier.clickable { reply(req, mapOf("user" to user)) }.padding(8.dp),
-                            style = TextStyle(color = panelText, fontSize = 20.sp),
+                            style = TextStyle(color = panelText, fontSize = ui().headline),
                         )
                     }
                 } else {
-                    BasicText((req?.data?.get("user") as String?) ?: SystemInfo.user(), style = TextStyle(color = panelText, fontSize = 20.sp))
+                    BasicText((req?.data?.get("user") as String?) ?: SystemInfo.user(), style = TextStyle(color = panelText, fontSize = ui().headline))
                     Spacer(Modifier.height(16.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // The keyboard layout ("EN", "RU"): a click switches it (the layout keys work here too).
                         if (notes.layout.isNotEmpty()) {
                             BasicText(
                                 notes.layout,
-                                Modifier.background(fieldBackground, RoundedCornerShape(8.dp)).clickable { wm.caulis.switchKeyboardLayout(wm.caulis.keyboardLayoutNow + 1) }
+                                Modifier.background(fieldBackground, ui().shapeSm).clickable { wm.caulis.switchKeyboardLayout(wm.caulis.keyboardLayoutNow + 1) }
                                     .padding(horizontal = 10.dp, vertical = 12.dp),
-                                style = TextStyle(color = panelText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+                                style = TextStyle(color = panelText, fontSize = ui().title, fontWeight = FontWeight.SemiBold),
                             )
                             Spacer(Modifier.width(8.dp))
                         }
                         BasicTextField(
                             password, { password = it },
                             Modifier.width(320.dp).focusRequester(focus)
-                                .background(fieldBackground, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 12.dp)
+                                .background(fieldBackground, ui().shapeMd).padding(horizontal = 16.dp, vertical = 12.dp)
                                 .onPreviewKeyEvent { e ->
                                     if (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter)) {
                                         // (While a password is checked or the account is locked, what was typed stays.)
@@ -476,7 +477,7 @@ class Panels(private val wm: Layout) {
                                 },
                             singleLine = true,
                             visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
-                            textStyle = TextStyle(color = panelText, fontSize = 18.sp, textAlign = TextAlign.Center),
+                            textStyle = TextStyle(color = panelText, fontSize = ui().headline, textAlign = TextAlign.Center),
                             cursorBrush = SolidColor(panelAccent),
                         )
                         if (confRevealButton()) {

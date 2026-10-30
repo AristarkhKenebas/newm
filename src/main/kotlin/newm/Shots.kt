@@ -1,5 +1,6 @@
 package newm
 
+import newm.ui.kit.*
 import dev.caulis.log.Logger
 import dev.caulis.screenshot.ShotKind
 import dev.caulis.screenshot.Screenshots
@@ -98,6 +99,7 @@ internal class Shots(private val wm: Layout) {
     private fun style(): dev.caulis.screenshot.ScreenshotStyle {
         val c = wm.barModel.colorsNow()
         fun of(x: androidx.compose.ui.graphics.Color, alpha: Float = x.alpha) = dev.caulis.render.Color(x.red, x.green, x.blue, alpha)
+        val t = ui()
         val d = dev.caulis.screenshot.ScreenshotWords()
         val tr: (String) -> String = { newm.bar.tr(it) }
         val words = dev.caulis.screenshot.ScreenshotWords(
@@ -109,8 +111,14 @@ internal class Shots(private val wm: Layout) {
             savedTo = tr(d.savedTo), copied = tr(d.copied), notSaved = tr(d.notSaved), clearSelection = tr(d.clearSelection),
         )
         return dev.caulis.screenshot.ScreenshotStyle(
-            background = of(c.island, 0.96f), text = of(c.text), dim = of(c.dim), border = of(c.edge), accent = of(c.accent),
-            onAccent = of(newm.bar.onAccent(c)), cornerRadius = 18f, words = words,
+            background = of(c.surface), text = of(c.text), dim = of(c.dim), border = of(c.edge), accent = of(c.accent),
+            onAccent = of(onAccent(c)), words = words,
+            // (From the same design tokens as newm's menus: a change of ui { } reaches it.)
+            cornerRadius = t.radiusLg, buttonRadius = t.radiusSm, labelRadius = t.radiusXs,
+            fontSize = t.labelSize, captureFontSize = t.bodySize,
+            shadow = dev.caulis.render.Color(0f, 0f, 0f, (t.elevationHigh.strength + 0.2f).coerceAtMost(1f)), shadowSize = t.elevationHigh.spread.value,
+            toolbarPadding = t.spaceSm.toInt(), groupGap = t.spaceMd.toInt(), buttonInset = t.spaceSm.toInt(), labelPadding = t.spaceMd.toInt(),
+            handle = of(c.accent), handleRim = of(c.island, 0.8f),
         )
     }
 

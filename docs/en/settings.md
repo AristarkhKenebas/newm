@@ -867,3 +867,16 @@ without your password. Turn it on (`enableUnlockCommand = true`, `enable_unlock_
 Lua and JSON) only on a computer for testing; otherwise it answers "Disabled".
 
 Other commands of `newm`: `newm help`, `newm --version`, `newm install-session`.
+
+## ui { }: the design tokens
+
+One set of tokens draws the bar, menus, quick settings, sound, Wi-Fi and Bluetooth, notifications, the launcher, the lock screen, the keys' help, the clipboard, the on-screen display and the screenshot tool. A look (`theme`) brings its own; these change single ones, everywhere at once.
+
+| Setting | Usual | What |
+|---|---|---|
+| `cornerScale`, `fontScale`, `spaceScale`, `shadowScale` | `1.0` | all corners, text, room, shadows at once |
+| `radiusXs` … `radiusXl` | `6, 9, 14, 18, 22` (Jadefire `5, 8, 12, 16, 20`) | corners, from a key's cap to a dialog |
+| `captionSize`, `labelSize`, `bodySize`, `titleSize`, `headlineSize` | `11, 12, 13, 15, 18` | type sizes |
+| `fill`, `fillHover`, `selected` | `0.07, 0.13, 0.16` | faint fills and the tint of what is chosen |
+| `surfaceOpacity` | `0.97` | how opaque menus and cards are |
+| `marker`, `gradientLevels`, `litEdges` | `false` (Jadefire `true`) | a thin line on what is chosen, levels filling into the highlight, edges lit from above |

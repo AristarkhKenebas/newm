@@ -1,5 +1,6 @@
 package newm.bar
 
+import newm.ui.kit.*
 import newm.lockShown
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -150,10 +151,10 @@ class WifiPasswordDialog(private val model: BarModel) {
     @Composable
     private fun Dialog(target: WifiNetwork) {
         val colors = model.colorsNow()
-        val text = TextStyle(color = colors.text, fontSize = 13.sp)
+        val text = TextStyle(color = colors.text, fontSize = ui().body)
         var password by remember(opened) { mutableStateOf("") }
-        val shape = RoundedCornerShape(22.dp)
-        Box(Modifier.fillMaxSize().padding(14.dp).softShadow(22.dp, 14.dp).background(colors.island.copy(alpha = 0.98f), shape).border(1.dp, colors.edge, shape).padding(20.dp)) {
+        val shape = ui().shapeXl
+        Box(Modifier.fillMaxSize().padding(14.dp).kitSurface(colors, shape, ui().xl, ui().elevationHigh).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(38.dp).clip(CircleShape).background(colors.accent), contentAlignment = Alignment.Center) {
@@ -161,16 +162,16 @@ class WifiPasswordDialog(private val model: BarModel) {
                     }
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        BasicText(tr("Wi-Fi password"), style = text.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold))
-                        BasicText(tr("For “%s”").replace("%s", target.ssid), style = text.copy(color = colors.dim, fontSize = 12.sp), maxLines = 1)
+                        BasicText(tr("Wi-Fi password"), style = text.copy(fontSize = ui().title, fontWeight = FontWeight.SemiBold))
+                        BasicText(tr("For “%s”").replace("%s", target.ssid), style = text.copy(color = colors.dim, fontSize = ui().label), maxLines = 1)
                     }
                 }
                 Spacer(Modifier.height(2.dp))
                 PasswordField(password, colors, text, onChange = { password = it }, onSubmit = { connect(target, password) }, onCancel = ::cancel)
-                BasicText(passwordProblem(target.security, password)?.takeIf { password.isNotEmpty() }?.let(::tr) ?: " ", style = text.copy(color = colors.dim, fontSize = 11.sp))
+                BasicText(passwordProblem(target.security, password)?.takeIf { password.isNotEmpty() }?.let(::tr) ?: " ", style = text.copy(color = colors.dim, fontSize = ui().caption))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                    PillButton("Cancel", colors, text) { cancel() }
-                    PillButton("Connect", colors, text, PillKind.PRIMARY) { connect(target, password) }
+                    Button("Cancel", colors, text) { cancel() }
+                    Button("Connect", colors, text, PillKind.PRIMARY) { connect(target, password) }
                 }
             }
         }

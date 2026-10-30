@@ -287,6 +287,9 @@ class NewmConfig(
     /** The overview (Super alone): clicks there. */
     fun overview(configure: OverviewSection.() -> Unit) = section("overview", ::OverviewSection, configure)
 
+    /** ui { cornerScale = 0.5 }: newm's design tokens, changed everywhere at once. */
+    fun ui(configure: UiSection.() -> Unit) = section("ui", ::UiSection, configure)
+
     /** minimap { enabled = true }: the wall's map in a corner of each monitor (off by default). */
     fun minimap(configure: MinimapSection.() -> Unit) = section("minimap", ::MinimapSection, configure)
 
@@ -1656,6 +1659,43 @@ class NotificationsSection internal constructor(values: MutableMap<String, Any?>
     fun onNotification(hook: (newm.bar.Notification) -> Unit) {
         values["on_notification"] = hook
     }
+}
+
+/**
+ * ui { }: the design tokens every menu, card, the lock screen, the launcher and the screenshot
+ * tool are drawn from. Unset: as the look (theme) has them.
+ */
+class UiSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /** All corners made rounder or squarer at once (1: as they are; 0: square). */
+    var cornerScale by setting<Double>("corner_scale")
+    /** All text bigger or smaller at once (1: as it is). */
+    var fontScale by setting<Double>("font_scale")
+    /** All room around things at once (1: as it is). */
+    var spaceScale by setting<Double>("space_scale")
+    /** All shadows stronger or weaker at once (1: as they are; 0: none). */
+    var shadowScale by setting<Double>("shadow_scale")
+    /** The corners' radii, smallest (a key's cap) to largest (a dialog). */
+    var radiusXs by setting<Double>("radius_xs")
+    var radiusSm by setting<Double>("radius_sm")
+    var radiusMd by setting<Double>("radius_md")
+    var radiusLg by setting<Double>("radius_lg")
+    var radiusXl by setting<Double>("radius_xl")
+    /** The type sizes: small notes, labels, text, titles, big titles. */
+    var captionSize by setting<Double>("caption_size")
+    var labelSize by setting<Double>("label_size")
+    var bodySize by setting<Double>("body_size")
+    var titleSize by setting<Double>("title_size")
+    var headlineSize by setting<Double>("headline_size")
+    /** How strong faint fills are, those under the pointer, and the tint of what is chosen (0..1). */
+    var fill by setting<Double>("fill")
+    var fillHover by setting<Double>("fill_hover")
+    var selected by setting<Double>("selected")
+    /** How opaque menus and cards are (0..1). */
+    var surfaceOpacity by setting<Double>("surface_opacity")
+    /** A thin line of the accent marks what is chosen; levels fill into the highlight; edges lit from above. */
+    var marker by setting<Boolean>("marker")
+    var gradientLevels by setting<Boolean>("gradient_levels")
+    var litEdges by setting<Boolean>("lit_edges")
 }
 
 /** minimap { }: a small map of the wall in a corner of each monitor; a click on it goes there. */

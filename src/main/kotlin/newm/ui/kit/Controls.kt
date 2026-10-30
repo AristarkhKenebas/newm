@@ -1,4 +1,10 @@
-package newm.bar
+package newm.ui.kit
+
+import newm.bar.Glyph
+import newm.bar.GlyphIcon
+import newm.bar.SymbolIcon
+import newm.bar.tr
+import newm.bar.verbatim
 
 import androidx.compose.ui.unit.times
 import androidx.compose.ui.unit.Dp
@@ -105,22 +111,22 @@ internal fun Modifier.onClick(enabled: Boolean = true, onClick: () -> Unit): Mod
 
 /** An on/off switch. */
 @Composable
-internal fun Switch(on: Boolean, colors: BarColors, onChange: (Boolean) -> Unit) {
+internal fun Toggle(on: Boolean, colors: UiColors, onChange: (Boolean) -> Unit) {
     val knob by animateFloatAsState(if (on) 1f else 0f, newm.NewmAnimations.spec("toggles", 160))
     val track by animateColorAsState(if (on) colors.accent else colors.text.copy(alpha = 0.22f), newm.NewmAnimations.spec("toggles", 160))
     Box(Modifier.width(38.dp).height(22.dp).background(track, CircleShape).onClick { onChange(!on) }) {
         Canvas(Modifier.size(38.dp, 22.dp)) {
             val r = size.height / 2 - 3.dp.toPx()
-            drawCircle(Color.White, r, Offset(size.height / 2 + knob * (size.width - size.height), size.height / 2))
+            drawCircle(if (on) onAccent(colors) else Color.White, r, Offset(size.height / 2 + knob * (size.width - size.height), size.height / 2))
         }
     }
 }
 
 /** A popup's title, with what goes at its right (a switch, a button). */
 @Composable
-internal fun Header(title: String, colors: BarColors, text: TextStyle, trailing: @Composable RowScope.() -> Unit = {}) {
+internal fun SheetHeader(title: String, colors: UiColors, text: TextStyle, trailing: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(tr(title), style = text.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+        BasicText(tr(title), style = text.copy(fontSize = ui().title, fontWeight = FontWeight.SemiBold))
         Spacer(Modifier.weight(1f))
         trailing()
     }
@@ -128,8 +134,8 @@ internal fun Header(title: String, colors: BarColors, text: TextStyle, trailing:
 
 /** A small label above a group of rows. */
 @Composable
-internal fun Section(title: String, colors: BarColors, text: TextStyle) {
-    BasicText(tr(title).uppercase(), style = text.copy(color = colors.dim, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
+internal fun SectionTitle(title: String, colors: UiColors, text: TextStyle) {
+    BasicText(tr(title).uppercase(), style = text.copy(color = colors.dim, fontSize = ui().caption, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp),
         modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 4.dp))
 }
 
@@ -140,7 +146,7 @@ internal fun Section(title: String, colors: BarColors, text: TextStyle) {
 @Composable
 internal fun ListRow(
     title: String,
-    colors: BarColors,
+    colors: UiColors,
     text: TextStyle,
     subtitle: String? = null,
     selected: Boolean = false,
@@ -153,70 +159,42 @@ internal fun ListRow(
     val hovered by source.collectIsHoveredAsState()
     val bg by animateColorAsState(
         when {
-            selected -> colors.accent.copy(alpha = 0.16f)
+            selected -> colors.selected
             hovered && onClick != null && enabled -> colors.hover
             else -> Color.Transparent
         }, newm.NewmAnimations.spec("hover", 100),
     )
     Row(
         Modifier.fillMaxWidth().height(if (subtitle != null) 42.dp else 34.dp)
-            .background(bg, RoundedCornerShape(9.dp)).hoverable(source)
+            .background(bg, ui().shapeSm).hoverable(source)
             .then(if (onClick != null) Modifier.onClick(enabled, onClick) else Modifier)
             .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (selected) Marker(colors)
         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) { leading() }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             BasicText(tr(title), style = text.copy(color = if (enabled) colors.text else colors.dim, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal),
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle != null) BasicText(tr(subtitle), style = text.copy(color = colors.dim, fontSize = 11.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle != null) BasicText(tr(subtitle), style = text.copy(color = colors.dim, fontSize = ui().caption), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         trailing()
     }
 }
 
-/** A small button with words. */
-@Composable
-internal fun SmallButton(label: String, colors: BarColors, text: TextStyle, accent: Boolean = false, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    val hovered by source.collectIsHoveredAsState()
-    val bg = when {
-        accent -> if (hovered) colors.accent.copy(alpha = 0.85f) else colors.accent
-        hovered -> colors.text.copy(alpha = 0.14f)
-        else -> colors.text.copy(alpha = 0.08f)
-    }
-    Box(Modifier.height(26.dp).background(bg, RoundedCornerShape(7.dp)).hoverable(source).onClick(onClick = onClick).padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center) {
-        BasicText(tr(label), style = text.copy(color = if (accent) Color.White else colors.text, fontSize = 12.sp, fontWeight = FontWeight.Medium))
-    }
-}
-
 /** A password's field: hidden letters; Enter does [onSubmit], Escape [onCancel]. Takes the keys at once. */
 @Composable
-internal fun PasswordField(value: String, colors: BarColors, text: TextStyle, onChange: (String) -> Unit, onSubmit: () -> Unit, onCancel: () -> Unit) {
+internal fun PasswordField(value: String, colors: UiColors, text: TextStyle, onChange: (String) -> Unit, onSubmit: () -> Unit, onCancel: () -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    Box(
-        Modifier.fillMaxWidth().height(30.dp).background(colors.text.copy(alpha = 0.07f), RoundedCornerShape(7.dp))
-            .border(1.dp, colors.accent.copy(alpha = 0.7f), RoundedCornerShape(7.dp)).padding(horizontal = 9.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        if (value.isEmpty()) BasicText(tr("Password"), style = text.copy(color = colors.dim))
-        BasicTextField(
-            value, onChange, singleLine = true, textStyle = text, cursorBrush = SolidColor(colors.accent),
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardActions = KeyboardActions(onDone = { onSubmit() }),
-            modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { e ->
-                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (e.key) {
-                    Key.Enter, Key.NumPadEnter -> { onSubmit(); true }
-                    Key.Escape -> { onCancel(); true }
-                    else -> false
-                }
-            },
-        )
-    }
+    Field(value, onChange, colors, text, placeholder = tr("Password"), mask = true, focus = focus, onKey = { e ->
+        when (e) {
+            Key.Enter, Key.NumPadEnter -> { onSubmit(); true }
+            Key.Escape -> { onCancel(); true }
+            else -> false
+        }
+    })
 }
 
 /**
@@ -229,10 +207,10 @@ internal fun PasswordField(value: String, colors: BarColors, text: TextStyle, on
  * click on the icon does [onIcon] (mutes).
  */
 @Composable
-internal fun LevelSlider(
+internal fun Slider(
     glyph: Glyph,
     value: Float,
-    colors: BarColors,
+    colors: UiColors,
     text: TextStyle,
     label: String,
     modifier: Modifier = Modifier,
@@ -250,8 +228,9 @@ internal fun LevelSlider(
     val shown = dragging ?: animated
     var lastSent by remember { mutableFloatStateOf(-1f) }
     val fill = if (dim) colors.text.copy(alpha = 0.32f) else colors.accent
+    val fillEnd = if (!dim && ui().gradientLevels) colors.warning else fill
     val onFill = if (fill.luminance() > 0.55f) Color(0xFF1B1B1F) else Color.White
-    val rest = colors.text.copy(alpha = 0.10f)
+    val rest = colors.fill
     val handleColor = if (dim) colors.dim else colors.accent
     Box(
         modifier.fillMaxWidth().height(height)
@@ -302,7 +281,7 @@ internal fun LevelSlider(
             val handleW = 4.dp.toPx()
             val inset = 10.dp.toPx()
             val hx = inset + shown * (size.width - 2 * inset)
-            fun part(left: Float, right: Float, color: Color, leftR: Float, rightR: Float) {
+            fun part(left: Float, right: Float, color: Color, leftR: Float, rightR: Float, gradient: Boolean = false) {
                 if (right - left < 1f) return
                 val path = androidx.compose.ui.graphics.Path().apply {
                     addRoundRect(androidx.compose.ui.geometry.RoundRect(
@@ -311,9 +290,10 @@ internal fun LevelSlider(
                         topRightCornerRadius = androidx.compose.ui.geometry.CornerRadius(rightR), bottomRightCornerRadius = androidx.compose.ui.geometry.CornerRadius(rightR),
                     ))
                 }
-                drawPath(path, color)
+                if (gradient) drawPath(path, androidx.compose.ui.graphics.Brush.horizontalGradient(0f to fill, 0.75f to fill, 1f to fillEnd, startX = 0f, endX = size.width))
+                else drawPath(path, color)
             }
-            part(0f, hx - gap - handleW / 2, fill, outer, inner)
+            part(0f, hx - gap - handleW / 2, fill, outer, inner, gradient = fillEnd != fill)
             part(hx + gap + handleW / 2, size.width, rest, inner, outer)
             // Where 100% is, on a level that goes beyond it.
             if (max > 1f) {
@@ -332,55 +312,55 @@ internal fun LevelSlider(
             else GlyphIcon(glyph, if (fillWidth > 0.12f) onFill else colors.text, 16.dp, level = shown, slash = dim)
         }
         // The percent while dragging (else the level speaks for itself).
-        if (dragging != null) BasicText(label, style = text.copy(color = if (iconAtEnd && fillWidth > 0.75f) onFill else colors.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+        if (dragging != null) BasicText(label, style = text.copy(color = if (iconAtEnd && fillWidth > 0.75f) onFill else colors.text, fontSize = ui().caption, fontWeight = FontWeight.SemiBold),
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = if (iconAtEnd) 46.dp else 12.dp))
     }
 }
 
 /** A tile of a row of choices (the power modes): an icon above its name, filled when chosen. */
 @Composable
-internal fun ChoiceTile(glyph: Glyph, label: String, chosen: Boolean, colors: BarColors, text: TextStyle, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun Tile(glyph: Glyph, label: String, chosen: Boolean, colors: UiColors, text: TextStyle, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     val onAccent = if (colors.accent.luminance() > 0.55f) Color(0xFF1B1B1F) else Color.White
     val bg by animateColorAsState(
         when {
             chosen -> colors.accent
-            hovered -> colors.accent.copy(alpha = 0.22f)
-            else -> colors.accent.copy(alpha = 0.10f)
+            hovered -> colors.accent.copy(alpha = ui().selected + 0.08f)
+            else -> colors.accent.copy(alpha = ui().selected * 0.65f)
         }, newm.NewmAnimations.spec("hover", 140),
     )
     Column(
-        modifier.height(62.dp).clip(RoundedCornerShape(14.dp)).background(bg).hoverable(source).onClick(onClick = onClick).padding(horizontal = 4.dp),
+        modifier.height(62.dp).clip(ui().shapeMd).background(bg).hoverable(source).onClick(onClick = onClick).padding(horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
         GlyphIcon(glyph, if (chosen) onAccent else colors.text, 18.dp)
         Spacer(Modifier.height(5.dp))
-        BasicText(tr(label), style = text.copy(color = if (chosen) onAccent else colors.text, fontSize = 11.sp, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium),
+        BasicText(tr(label), style = text.copy(color = if (chosen) onAccent else colors.text, fontSize = ui().caption, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium),
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /** A small rounded choice ("30 min", "1 h"), filled when chosen. */
 @Composable
-internal fun ChoiceChip(label: String, chosen: Boolean, colors: BarColors, text: TextStyle, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun Chip(label: String, chosen: Boolean, colors: UiColors, text: TextStyle, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     val onAccent = if (colors.accent.luminance() > 0.55f) Color(0xFF1B1B1F) else Color.White
     val bg = when {
         chosen -> colors.accent
-        hovered -> colors.accent.copy(alpha = 0.22f)
-        else -> colors.accent.copy(alpha = 0.10f)
+        hovered -> colors.accent.copy(alpha = ui().selected + 0.08f)
+        else -> colors.accent.copy(alpha = ui().selected * 0.65f)
     }
-    Box(modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(bg).hoverable(source).onClick(onClick = onClick).padding(horizontal = 8.dp),
+    Box(modifier.height(28.dp).clip(ui().pill).background(bg).hoverable(source).onClick(onClick = onClick).padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center) {
-        BasicText(tr(label), style = text.copy(color = if (chosen) onAccent else colors.text, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1)
+        BasicText(tr(label), style = text.copy(color = if (chosen) onAccent else colors.text, fontSize = ui().label, fontWeight = FontWeight.Medium), maxLines = 1)
     }
 }
 
 /** The colour to draw on [colors]' accent (white on a dark accent, dark on a light one). */
-internal fun onAccent(colors: BarColors): Color = if (colors.accent.luminance() > 0.55f) Color(0xFF1B1B1F) else Color.White
+internal fun onAccent(colors: UiColors): Color = if (colors.accent.luminance() > 0.55f) Color(0xFF1B1B1F) else Color.White
 
 /**
  * A row as quick settings have them: [glyph] in a round badge (the accent's when [active]), a
@@ -391,7 +371,7 @@ internal fun onAccent(colors: BarColors): Color = if (colors.accent.luminance() 
 internal fun TileRow(
     glyph: Glyph,
     title: String,
-    colors: BarColors,
+    colors: UiColors,
     text: TextStyle,
     subtitle: String? = null,
     active: Boolean = false,
@@ -406,14 +386,14 @@ internal fun TileRow(
     val hovered by source.collectIsHoveredAsState()
     val bg by animateColorAsState(
         when {
-            expanded -> colors.text.copy(alpha = 0.07f)
+            expanded -> colors.fill
             hovered && onClick != null -> colors.hover
             else -> Color.Transparent
         }, newm.NewmAnimations.spec("hover", 120),
     )
-    val badge by animateColorAsState(if (active) colors.accent else colors.text.copy(alpha = 0.09f), newm.NewmAnimations.spec("toggles", 160))
+    val badge by animateColorAsState(if (active) colors.accent else colors.fill, newm.NewmAnimations.spec("toggles", 160))
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg)
+        Modifier.fillMaxWidth().clip(ui().shapeMd).background(bg)
             .animateContentSize(newm.NewmAnimations.spec("popupsResize", null, newm.NewmAnimations.CONTROL_SPRING)),
     ) {
         Row(
@@ -427,8 +407,8 @@ internal fun TileRow(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                BasicText(tr(title), style = text.copy(fontSize = 13.5.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) BasicText(tr(subtitle), style = text.copy(color = if (busy) colors.accent else colors.dim, fontSize = 11.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                BasicText(tr(title), style = text.copy(fontSize = ui().body, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) BasicText(tr(subtitle), style = text.copy(color = if (busy) colors.accent else colors.dim, fontSize = ui().caption), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             trailing()
         }
@@ -436,34 +416,35 @@ internal fun TileRow(
     }
 }
 
-/** How a [PillButton] looks: the main one (filled), a quiet one (tinted), a warning one. */
-internal enum class PillKind { PRIMARY, TONAL, DANGER }
+/** How a [Button] looks: the main one (filled), a quiet one (tinted), a warning one, a bare one. */
+internal enum class PillKind { PRIMARY, TONAL, DANGER, GHOST }
 
-/** A rounded button with words (and a picture before them). */
+/** A rounded button with words (and a picture before them); [small]: a little lower; [ringed]: the keyboard is on it. */
 @Composable
-internal fun PillButton(label: String, colors: BarColors, text: TextStyle, kind: PillKind = PillKind.TONAL, glyph: Glyph? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun Button(label: String, colors: UiColors, text: TextStyle, kind: PillKind = PillKind.TONAL, glyph: Glyph? = null, modifier: Modifier = Modifier, small: Boolean = false, ringed: Boolean = false, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     val (bg, fg) = when (kind) {
         PillKind.PRIMARY -> (if (hovered) colors.accent.copy(alpha = 0.88f) else colors.accent) to onAccent(colors)
-        PillKind.TONAL -> colors.accent.copy(alpha = if (hovered) 0.24f else 0.15f) to colors.text
-        PillKind.DANGER -> colors.danger.copy(alpha = if (hovered) 0.22f else 0.13f) to colors.danger
+        PillKind.TONAL -> colors.accent.copy(alpha = if (hovered) ui().selected + 0.08f else ui().selected) to colors.text
+        PillKind.DANGER -> colors.danger.copy(alpha = if (hovered) ui().selected + 0.08f else ui().selected) to colors.danger
+        PillKind.GHOST -> (if (hovered) colors.hover else Color.Transparent) to colors.text
     }
     Row(
-        modifier.height(30.dp).clip(RoundedCornerShape(15.dp)).background(bg).hoverable(source).onClick(onClick = onClick).padding(horizontal = 14.dp),
+        modifier.height(if (small) 26.dp else 30.dp).then(if (ringed) Modifier.border(2.dp, colors.accent, ui().pill) else Modifier).clip(ui().pill).background(bg).hoverable(source).onClick(onClick = onClick).padding(horizontal = if (small) 10.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) {
             GlyphIcon(glyph, fg, 14.dp)
             Spacer(Modifier.width(6.dp))
         }
-        BasicText(tr(label), style = text.copy(color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold), maxLines = 1)
+        BasicText(tr(label), style = text.copy(color = fg, fontSize = ui().label, fontWeight = FontWeight.SemiBold), maxLines = 1)
     }
 }
 
 /** A round button with a picture alone (scan again, close). */
 @Composable
-internal fun IconButton(glyph: Glyph, colors: BarColors, size: Dp = 30.dp, spinning: Boolean = false, onClick: () -> Unit) {
+internal fun IconButton(glyph: Glyph, colors: UiColors, size: Dp = 30.dp, spinning: Boolean = false, tint: Color = colors.text, quiet: Boolean = false, ringed: Boolean = false, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     val turn = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -474,11 +455,11 @@ internal fun IconButton(glyph: Glyph, colors: BarColors, size: Dp = 30.dp, spinn
         }
     }
     Box(
-        Modifier.size(size).clip(CircleShape).background(if (hovered) colors.hover else colors.text.copy(alpha = 0.06f))
+        Modifier.size(size).then(if (ringed) Modifier.border(2.dp, colors.accent, CircleShape) else Modifier).clip(CircleShape).background(if (hovered) colors.fillHover else if (quiet) Color.Transparent else colors.fill)
             .hoverable(source).onClick(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.graphicsLayer { rotationZ = turn.value }) { GlyphIcon(glyph, colors.text, size * 0.5f) }
+        Box(Modifier.graphicsLayer { rotationZ = turn.value }) { GlyphIcon(glyph, tint, size * 0.5f) }
     }
 }
 
@@ -487,7 +468,7 @@ internal fun IconButton(glyph: Glyph, colors: BarColors, size: Dp = 30.dp, spinn
  * scroll bar at the right then.
  */
 @Composable
-internal fun ScrollingRows(colors: BarColors, count: Int, rows: Int = 5, rowHeight: Dp = 52.dp, content: @Composable () -> Unit) {
+internal fun ScrollingRows(colors: UiColors, count: Int, rows: Int = 5, rowHeight: Dp = 52.dp, content: @Composable () -> Unit) {
     val scroll = rememberScrollState()
     val scrolls = count > rows
     Box(Modifier.fillMaxWidth().then(if (scrolls) Modifier.height(rowHeight * rows + rowHeight / 2) else Modifier)) {
@@ -496,7 +477,7 @@ internal fun ScrollingRows(colors: BarColors, count: Int, rows: Int = 5, rowHeig
             androidx.compose.foundation.rememberScrollbarAdapter(scroll),
             Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 4.dp),
             style = androidx.compose.foundation.ScrollbarStyle(
-                minimalHeight = 28.dp, thickness = 5.dp, shape = RoundedCornerShape(3.dp), hoverDurationMillis = newm.NewmAnimations.resolve("hover", 150).effectiveMillis.toInt(),
+                minimalHeight = 28.dp, thickness = 5.dp, shape = ui().shapeXs, hoverDurationMillis = newm.NewmAnimations.resolve("hover", 150).effectiveMillis.toInt(),
                 unhoverColor = colors.text.copy(alpha = 0.22f), hoverColor = colors.text.copy(alpha = 0.4f),
             ),
         )
@@ -515,7 +496,7 @@ internal fun <T> DevicePicker(
     name: (T) -> String,
     glyph: (T) -> Glyph,
     chosen: (T) -> Boolean,
-    colors: BarColors,
+    colors: UiColors,
     text: TextStyle,
     onChoose: (T) -> Unit,
 ) {
@@ -524,18 +505,18 @@ internal fun <T> DevicePicker(
     val hovered by source.collectIsHoveredAsState()
     val turn by animateFloatAsState(if (open) 180f else 0f, newm.NewmAnimations.spec("spinner", 260, newm.NewmAnimations.FAST_OUT_SLOW_IN))
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(if (open) colors.text.copy(alpha = 0.06f) else Color.Transparent)
+        Modifier.fillMaxWidth().clip(ui().shapeMd)
+            .background(if (open) colors.fill else Color.Transparent)
             .animateContentSize(newm.NewmAnimations.spec("popupsResize", 260, newm.NewmAnimations.FAST_OUT_SLOW_IN)),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(38.dp).clip(RoundedCornerShape(12.dp)).background(if (hovered) colors.hover else Color.Transparent)
+            Modifier.fillMaxWidth().height(38.dp).clip(ui().shapeMd).background(if (hovered) colors.hover else Color.Transparent)
                 .hoverable(source).onClick(enabled = devices.size > 1) { open = !open }.padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (current != null) GlyphIcon(glyph(current), colors.dim, 16.dp)
             Spacer(Modifier.width(10.dp))
-            BasicText(current?.let(name) ?: "", style = text.copy(fontSize = 12.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            BasicText(current?.let(name) ?: "", style = text.copy(fontSize = ui().label), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (devices.size > 1) Box(Modifier.graphicsLayer { rotationZ = turn }) { GlyphIcon(Glyph.CHEVRON_DOWN, colors.dim, 15.dp) }
         }
         if (open) Column(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp)) {

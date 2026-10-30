@@ -1,5 +1,6 @@
 package newm
 
+import newm.ui.kit.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -47,7 +48,6 @@ import dev.caulis.log.Logger
 import dev.caulis.screenshot.ChooserKeys
 import kotlinx.coroutines.launch
 import newm.bar.BarColors
-import newm.bar.softShadow
 import newm.bar.tr
 
 private val log = Logger("keys")
@@ -456,9 +456,9 @@ internal fun Layout.keyHelpEntries(): List<KeyHelpEntry> = keyHelpEntries(keyHel
 @Composable
 internal fun KeyHelpPanel(wm: Layout) {
     val colors = wm.barModel.colorsNow()
-    val surface = colors.island.copy(alpha = 0.97f)
-    val text = TextStyle(color = colors.text, fontSize = 13.sp)
-    val shape = RoundedCornerShape(18.dp)
+    val surface = colors.surface
+    val text = TextStyle(color = colors.text, fontSize = ui().body)
+    val shape = ui().shapeLg
     val opened = wm.keyHelpOpened
     // Read once each time it opens; only the rows in sight are drawn (a lazy list).
     val entries = remember(opened) { wm.keyHelpEntries() }
@@ -480,21 +480,19 @@ internal fun KeyHelpPanel(wm: Layout) {
     LaunchedEffect(query) { list.scrollToItem(0) }
     Box(
         Modifier.fillMaxSize().padding(14.dp)
-            .softShadow(18.dp, 14.dp)
-            .background(surface, shape)
-            .border(1.dp, colors.edge, shape)
+            .kitSurface(colors, shape, ui().lg, ui().elevationHigh, surface)
             .padding(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 10.dp),
     ) {
         Column(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                newm.bar.IconButton(newm.bar.Glyph.CLOSE, colors, 28.dp) { wm.keyHelpShown = false }
+                IconButton(newm.bar.Glyph.CLOSE, colors, 28.dp) { wm.keyHelpShown = false }
                 Spacer(Modifier.width(10.dp))
-                BasicText(tr("Keys"), style = text.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold))
+                BasicText(tr("Keys"), style = text.copy(fontSize = ui().headline, fontWeight = FontWeight.SemiBold))
                 Spacer(Modifier.width(18.dp))
                 // The search: typing filters the lines (keys, words, groups).
                 Box(
-                    Modifier.weight(1f).height(32.dp).background(colors.text.copy(alpha = 0.06f), RoundedCornerShape(10.dp))
-                        .border(1.dp, colors.text.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp),
+                    Modifier.weight(1f).height(32.dp).background(colors.fill, ui().shapeSm)
+                        .border(1.dp, colors.fill, ui().shapeSm).padding(horizontal = 10.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (query.isEmpty()) BasicText(tr("Type to search keys"), style = text.copy(color = colors.dim))
@@ -522,7 +520,7 @@ internal fun KeyHelpPanel(wm: Layout) {
                     )
                 }
                 Spacer(Modifier.width(14.dp))
-                BasicText(tr("Esc closes"), style = text.copy(color = colors.dim, fontSize = 12.sp))
+                BasicText(tr("Esc closes"), style = text.copy(color = colors.dim, fontSize = ui().label))
             }
             Spacer(Modifier.height(8.dp))
             if (rows.isEmpty()) BasicText(tr("No key does “%s”").replace("%s", query), style = text.copy(color = colors.dim), modifier = Modifier.padding(12.dp))
@@ -530,7 +528,7 @@ internal fun KeyHelpPanel(wm: Layout) {
                 items(rows.size) { i ->
                     when (val row = rows[i]) {
                         is KeyHelpGroup -> BasicText(
-                            tr(row.title), style = text.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.accent),
+                            tr(row.title), style = text.copy(fontSize = ui().body, fontWeight = FontWeight.SemiBold, color = colors.accent),
                             modifier = Modifier.padding(top = if (i == 0) 2.dp else 12.dp, bottom = 4.dp),
                         )
                         is List<*> -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -547,32 +545,23 @@ internal fun KeyHelpPanel(wm: Layout) {
 @Composable
 private fun KeyRow(entry: KeyHelpEntry, colors: BarColors, text: TextStyle, modifier: Modifier) {
     Row(modifier.heightIn(min = 30.dp).padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        val faint = text.copy(color = colors.dim, fontSize = 11.sp)
+        val faint = text.copy(color = colors.dim, fontSize = ui().caption)
         // The keys: each combination a keycap; long ones one under the other.
         val stacked = entry.keys.size > 1 && entry.keys.sumOf { it.length } > 24
         Box(Modifier.width(250.dp)) {
             if (stacked) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { for (k in entry.keys) Cap(keyHelpKeyText(k), colors) }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { for (k in entry.keys) KeyCap(keyHelpKeyText(k), colors) }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     entry.keys.forEachIndexed { n, k ->
                         if (n > 0) BasicText(" / ", style = faint)
-                        Cap(keyHelpKeyText(k), colors)
+                        KeyCap(keyHelpKeyText(k), colors)
                     }
                 }
             }
         }
         BasicText(tr(entry.what), style = text, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
-}
-
-// A key as a little keycap.
-@Composable
-private fun Cap(name: String, colors: BarColors) {
-    Box(
-        Modifier.background(colors.text.copy(alpha = 0.08f), RoundedCornerShape(6.dp)).border(1.dp, colors.text.copy(alpha = 0.14f), RoundedCornerShape(6.dp))
-            .padding(horizontal = 7.dp, vertical = 2.dp),
-    ) { BasicText(name, style = TextStyle(color = colors.text, fontSize = 12.sp, fontWeight = FontWeight.Medium), maxLines = 1) }
 }
 
 /**
