@@ -12,9 +12,7 @@ import dev.caulis.protocol.client.xdgshell.XdgSurface
 import dev.caulis.protocol.client.xdgshell.XdgToplevel
 import dev.caulis.protocol.client.xdgshell.XdgWmBase
 import dev.caulis.wm.Caulis
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.file.Files
-import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
@@ -362,7 +360,7 @@ class LockTest {
     }
 
     private fun withNewm(configure: Caulis.() -> Unit = {}, test: (Caulis, Layout, Client) -> Unit) {
-        assumeTrue(Files.isDirectory(Path.of("/dev/dri")), "no GPU")
+        assumeGpu()
         val dir = Files.createTempDirectory("newm-lock-test")
         val caulis = Caulis().apply {
             useConfigFile = false

@@ -2,9 +2,7 @@ package newm
 
 import dev.caulis.core.Background
 import dev.caulis.wm.Caulis
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.file.Files
-import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
@@ -54,7 +52,7 @@ class ShaderWallpaperTest {
 
     @Test
     fun `newm's own shaders compile on the GPU`() {
-        assumeTrue(Files.isDirectory(Path.of("/dev/dri")), "no GPU")
+        assumeGpu()
         val dir = Files.createTempDirectory("newm-wallpaper-test")
         val lines = CopyOnWriteArrayList<String>()
         dev.caulis.log.Log.listener = { lines += it }

@@ -10,6 +10,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Fixed
+- Tests: the headless compositor tests are skipped, with the reason in the report, on machines with
+  a /dev/dri but no GPU a renderer can be made on (GitHub's runners), instead of each timing out.
+
 ## [2026-10-30, on Caulis 0.1.8]
 
 ### Added

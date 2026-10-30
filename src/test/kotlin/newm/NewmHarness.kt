@@ -12,9 +12,7 @@ import dev.caulis.protocol.client.xdgshell.XdgSurface
 import dev.caulis.protocol.client.xdgshell.XdgToplevel
 import dev.caulis.protocol.client.xdgshell.XdgWmBase
 import dev.caulis.wm.Caulis
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.file.Files
-import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
@@ -127,7 +125,7 @@ internal class T(val caulis: Caulis, val layout: Layout, val client: Client) {
 }
 
 internal fun withNewm(settings: Map<String, Any?>, setup: Caulis.() -> Unit = {}, test: (T) -> Unit) {
-    assumeTrue(Files.isDirectory(Path.of("/dev/dri")), "no GPU")
+    assumeGpu()
     val dir = Files.createTempDirectory("newm-layout-test")
     // (The tests of newm's own wall without screens; those of screens say so.)
     Config.loadConfig(if ("screens" in settings) settings else settings + ("screens" to mapOf("enabled" to false)))
