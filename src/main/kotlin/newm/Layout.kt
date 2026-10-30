@@ -646,7 +646,7 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
                 canvas.blur(area, radius = place.cornerRadius ?: 0f, size = size, passes = passes)
             }
             val focused = focusBorders.currentView
-            if (focused?.window === window && focused.wantsFocusBorder) focusBorders.draw(canvas)
+            if (focused?.window === window && focused.wantsFocusBorder) focusBorders.draw(place, canvas)
             // (One wanting attention, not focused: its own border, if focus { urgentColor } says one.)
             else if (window.urgent && viewsByWindow[window]?.wantsFocusBorder == true) focusBorders.drawUrgent(place, canvas)
         }

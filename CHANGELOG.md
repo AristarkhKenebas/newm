@@ -47,8 +47,13 @@ From now on every change people would notice gets a line under [Unreleased] in t
   chosen, levels filling from jade into amber; the focus border glides by default with the theme.
 
 ### Fixed
+- The focus border between windows: it glides on from where it is shown, also when the pointer
+  moves on before it arrived, and ends exactly on the window even while the window moves (it started
+  over from an old place, and jumped, when the layout moved along).
 - Tests: the headless compositor tests are skipped, with the reason in the report, on machines with
   a /dev/dri but no GPU a renderer can be made on (GitHub's runners), instead of each timing out.
+- `./install.sh --deps [system]` prints the exact packages per distribution (a terminal, fonts,
+  portals too), and `--deps-check` says what is missing here.
 - A kit of ready parts (`newm.ui.kit`) and one set of design tokens for corners, room, type sizes,
   shadows and states: the bar, its menus, quick settings, sound, Wi-Fi and Bluetooth, notifications,
   the launcher, the keys' help, the clipboard, the on-screen display and the screenshot tool are all
