@@ -163,6 +163,8 @@ animations {
     // on("border")                         // the focus border gliding to the focused window (300 ms)
     // on("lock")                           // the lock screen sliding in (the screen is locked before) and out
     // on("launcher")                       // the launcher coming and going (ease-out)
+    // on("launcherGrow")                   // it growing for a graph and back (280 ms)
+    // on("launcherDetail")                 // a result's panel opening beside the list (200 ms)
     // on("launcherList")                   // its first rows coming in one after another (220 ms)
     // on("backgroundMove")                 // the wallpaper gliding behind the view (150 ms)
     // on("backgroundIn")                   // the wallpaper fading in the first time (600 ms)
@@ -234,6 +236,7 @@ panels {
         // compact = true                   // smaller rows
         // details = false                  // Right on a result: no panel (a photo's quick look, a file's facts, a program's actions)
         // previewSize = 1024               // the quick look's long side, pixels
+        // graphs { bare = false }          // graphs only after "plot" or with "y =" ("cos(2x)" alone stays a search)
     }
 }
 

@@ -310,11 +310,14 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
         recentFiles = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { RecentFiles.read(most = confRecentFiles()) }
         log.trace { "${recentFiles?.size} files used lately, for the search" }
     }
-    val shown = remember(all, query, recentFiles) {
+    // What is typed, read as graphs (launcher { graphs { } }): see LauncherGraphs.
+    val graphQuery = remember(query) { LauncherGraphs.read(query) }
+    LauncherGraphDriver(extras, query, graphQuery)
+    val shown = remember(all, query, recentFiles, graphQuery) {
         if (query.isBlank()) {
             if (frequentMost > 0) all.sortedWith(compareByDescending<DesktopApp> { it.id == "entry:reopen" }.thenByDescending { LaunchCounts.of(it) }.thenBy { it.name.lowercase() })
             else all.sortedWith(compareByDescending<DesktopApp> { it.id == "entry:reopen" }.thenBy { it.name.lowercase() })
-        } else searchEverything(all, query, sources, recentFiles.orEmpty())
+        } else listOfNotNull(graphQuery?.takeIf { it.curves.isNotEmpty() }?.let { LauncherGraphs.resultFor(query) }) + searchEverything(all, query, sources, recentFiles.orEmpty())
     }
     val kindsShown = remember(shown) { shown.map { it.group }.distinct().size }
     val frequent = if (query.isBlank() && frequentMost > 0 && shown.firstOrNull()?.id != "entry:reopen") shown.takeWhile { LaunchCounts.of(it) > 0 }.take(frequentMost).size else 0
@@ -361,6 +364,10 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
     }
 
     fun start(app: DesktopApp) {
+        if (app.kind == "graph") {
+            graphQuery?.let(extras::openGraph)
+            return
+        }
         if (app.kind == "app" || app.kind == "entry") LaunchCounts.started(app)
         clearQuery()
         val run = app.run
@@ -434,6 +441,15 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                                 return@onPreviewKeyEvent true
                             }
                             val ctrl = e.isCtrlPressed && !e.isAltPressed && !e.isMetaPressed
+                            // The graphs: Enter makes room for another curve, the rest is typing.
+                            if (extras.graph != null) {
+                                if (e.key == Key.Enter || e.key == Key.NumPadEnter) {
+                                    field = LauncherGraphs.appended(field, "")
+                                    return@onPreviewKeyEvent true
+                                }
+                                if (e.key == Key.DirectionDown || e.key == Key.DirectionUp || e.key == Key.Tab) return@onPreviewKeyEvent true
+                                return@onPreviewKeyEvent false
+                            }
                             // The detail panel: Right on a result (the caret at the end of what is
                             // typed; Ctrl+Right in the views that use Right themselves), Left back.
                             val plain = !e.isCtrlPressed && !e.isAltPressed && !e.isMetaPressed && !e.isShiftPressed
@@ -499,6 +515,15 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                 }
             }
             Spacer(Modifier.height(10.dp))
+            val openGraph = extras.graph
+            if (openGraph != null) {
+                GraphPanel(openGraph, colors, text, Modifier.weight(1f).fillMaxWidth(),
+                    onAppend = { more -> field = LauncherGraphs.appended(field, more) },
+                    onRemove = { i ->
+                        val rest = GraphQueries.withoutPart(field.text, LauncherGraphs.prefixes(), i)
+                        field = androidx.compose.ui.text.input.TextFieldValue(rest, androidx.compose.ui.text.TextRange(rest.length))
+                    })
+            } else {
             if (listed.isEmpty()) {
                 BasicText(if (apps.isEmpty()) newm.bar.tr("Looking for programs…") else newm.bar.tr(if (confRunTyped()) "Nothing called “%s” — Enter runs it" else "Nothing called “%s”").replace("%s", query), style = text.copy(color = colors.dim), modifier = Modifier.padding(14.dp))
             }
@@ -553,6 +578,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                 }
             }
             LauncherDetailSide(extras, colors, text, wm)
+            }
             }
         }
     }

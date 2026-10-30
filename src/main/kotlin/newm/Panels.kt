@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -86,7 +87,7 @@ private val confShowOnLock = configuredValue("panels.lock.show_on_lock", listOf(
 // A colour of the configuration ("#RRGGBB" or "#RRGGBBAA"), or null (unset, or not a colour: told once).
 private val badColours = HashSet<String>()
 
-private fun colourOf(text: String): Color? {
+internal fun colourOf(text: String): Color? {
     if (text.isBlank()) return null
     val hex = text.trim().removePrefix("#")
     val v = hex.toLongOrNull(16)
@@ -139,7 +140,7 @@ class Panels(private val wm: Layout) {
         // (Never over the lock screen: neither drawn nor clickable there.)
         if (wm.layoutDown.launcherPerc <= 0.0 || m !== monitorShown() || wm.lockShown()) return null
         val a = m.area
-        val (w, h) = launcherSize(m)
+        val (w, h) = launcherShownSize(m)
         val top = confLauncherTop().coerceIn(0.0, 1.0)
         // (Never past the screen's bottom.)
         val y = minOf(a.y + (a.height * top).toInt(), a.y + a.height - h).coerceAtLeast(a.y)
@@ -165,6 +166,24 @@ class Panels(private val wm: Layout) {
             else -> minOf(560, (a.height * 0.62).toInt())
         }
         return w to h
+    }
+
+    // The launcher's size now: on its way to the graphs' as far as it has grown.
+    private fun launcherShownSize(m: Monitor): Pair<Int, Int> {
+        val (w, h) = launcherSize(m)
+        val g = launcherExtras.grow
+        if (g <= 0f) return w to h
+        val (gw, gh) = LauncherGraphs.grownSize(m.area.width, m.area.height, w, h)
+        return Math.round(w + (gw - w) * g) to Math.round(h + (gh - h) * g)
+    }
+
+    // The launcher's scene: as big as the graphs want from the start (a scene is made anew when its
+    // size changes, and all it holds with it; it is only shown as far as it has grown).
+    private fun launcherSceneSize(m: Monitor): dev.caulis.compose.SceneSize? {
+        if (!LauncherGraphs.enabled()) return null
+        val (w, h) = launcherSize(m)
+        val (gw, gh) = LauncherGraphs.grownSize(m.area.width, m.area.height, w, h)
+        return dev.caulis.compose.SceneSize(maxOf(w, gw), maxOf(h, gh))
     }
 
     // --- the lock screen
@@ -358,6 +377,7 @@ class Panels(private val wm: Layout) {
             desktop, post,
             place = { m -> if (ownLauncher) launcherArea(m) else null },
             level = DrawingLevel.ON_TOP, takesKeyboard = true,
+            sceneSize = ::launcherSceneSize,
             // Coming and going with newm's launcher animation: see-through, smaller, a little higher
             // (along the curve of the animation "launcher", fast at first and gently at the end).
             appearance = { _ ->
@@ -371,7 +391,11 @@ class Panels(private val wm: Layout) {
                     true
                 } else false
             },
-        ) { LauncherPanel(wm, apps, opened, launcherClosing) }
+        ) { m ->
+            // (As big as it is now, inside a scene that may be bigger.)
+            val (w, h) = launcherShownSize(m)
+            Box(Modifier.size(w.dp, h.dp)) { LauncherPanel(wm, apps, opened, launcherClosing) }
+        }
         lockWidget = lock
         launcherWidget = launcher
         wm.caulis.addWidget(lock)

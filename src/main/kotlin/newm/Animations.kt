@@ -66,6 +66,7 @@ object NewmAnimations {
             AnimationNode("launcher", null, "newm's launcher coming and going", curve = Curve.EASE_OUT),
             AnimationNode("launcherList", "launcher", "the launcher's first rows coming in one after another", millis = 220, curve = FAST_OUT_SLOW_IN),
             AnimationNode("launcherDetail", "launcher", "a result's detail panel opening beside the list (Right) and closing", millis = 200, curve = FAST_OUT_SLOW_IN),
+            AnimationNode("launcherGrow", "launcher", "the launcher growing for a graph and back", millis = 280, curve = FAST_OUT_SLOW_IN),
             AnimationNode("background", null, "the wallpaper, below"),
             AnimationNode("backgroundMove", "background", "the wallpaper gliding behind the view, catching up softly (background.time_scale: how soon, 150 ms)", millis = 150),
             AnimationNode("backgroundIn", "background", "the wallpaper fading in the first time it shows", millis = 600, curve = Curve.EASE_OUT),

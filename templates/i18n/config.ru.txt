@@ -979,3 +979,12 @@ ru: → на результате: без панели (быстрый прос�
 
 en: the quick look's long side, pixels
 ru: длинная сторона быстрого просмотра, в пикселях
+
+en: graphs only after "plot" or with "y =" ("cos(2x)" alone stays a search)
+ru: графики только после "plot" или с "y =" ("cos(2x)" само по себе остаётся поиском)
+
+en: it growing for a graph and back (280 ms)
+ru: он растёт для графика и обратно (280 мс)
+
+en: a result's panel opening beside the list (200 ms)
+ru: панель результата открывается рядом со списком (200 мс)

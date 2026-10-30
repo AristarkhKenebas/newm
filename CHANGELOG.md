@@ -75,6 +75,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
   let go when the panel closes), any file its facts and "open with", a program its own actions.
   `launcher { details; detailKinds; detail("kind") { ... }; previewSize; ... }`; a kind of
   result can bring a panel of its own from `config.kts`.
+- Graphs in the launcher: `plot cos(x)`, `y = sin(a*x)`, `r = 1 + cos(t)`, `(cos(3t), sin(2t))` or
+  just `cos(2x)` make it grow; expressions and sliders on the left, the graph on the right, the
+  wheel or two fingers zoom, a drag moves. Its own small parser (nothing is run), bounded work,
+  drawn only on change, let go on close. `launcher { graphs { } }`; the animation `launcherGrow`.
 
 ## [2026-10-30, on Caulis 0.1.8]
 

@@ -1193,6 +1193,54 @@ class LockPanelSection internal constructor(values: MutableMap<String, Any?>) : 
 }
 
 /** launcher { }: newm's launcher (Logo+D, five fingers). */
+/** launcher { graphs { } }: the small graphing calculator in the launcher. */
+class LauncherGraphsSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /** Graphs at all (true). Off, the launcher's scene is only as big as the launcher. */
+    var enabled by setting<Boolean>("enabled")
+
+    /** Words that start a graph in the search ("plot", "graph", "график"). */
+    var prefixes by setting<List<String>>("prefixes")
+
+    /** A bare expression opens a graph too: `cos(2x)`, `x^2+1` (true; false: only after a word of prefixes or with `y =`, `r =`). */
+    var bare by setting<Boolean>("bare")
+
+    /** How long after the last key typed the launcher grows, ms (250). */
+    var openDelay by setting<Int>("open_delay")
+
+    /** The size it grows to, pixels at most (1180 x 760; never above 90 % of the screen). */
+    var width by setting<Int>("width")
+    var height by setting<Int>("height")
+
+    /** Samples of y(x) for each pixel column (2; 1..8): the work of a curve is bounded by this. */
+    var samplesPerColumn by setting<Int>("samples_per_column")
+
+    /** Points of a parametric or polar curve (4096; at most 32768). */
+    var points by setting<Int>("points")
+
+    /** Curves at most (8; 1..16). */
+    var maxCurves by setting<Int>("max_curves")
+
+    /** How far the x axis goes each way when it opens (10). */
+    var range by setting<Double>("range")
+
+    /** The sliders' ends (-10, 10); a new variable starts at 1. */
+    var sliderMin by setting<Double>("slider_min")
+    var sliderMax by setting<Double>("slider_max")
+
+    /** How much a wheel notch zooms (0.18: about a fifth). */
+    var zoomSpeed by setting<Double>("zoom_speed")
+
+    /** What t and the polar angle run over (0 .. 2π). */
+    var tMin by setting<Double>("t_min")
+    var tMax by setting<Double>("t_max")
+
+    /** The grid's lines stand at least this many pixels apart (70). */
+    var gridSpacing by setting<Int>("grid_spacing")
+
+    /** The curves' colours, "#RRGGBB", in turn (none: newm's accent first, then five of its own). */
+    var colors by setting<List<String>>("colors")
+}
+
 class LauncherPanelSection internal constructor(values: MutableMap<String, Any?>) : PanelSection(values) {
     /** newm's own launcher's size in pixels (720 x 560 at most, smaller on a small screen) and its top, a part of the screen's height (0.16). */
     var width by setting<Int>("width")
@@ -1301,6 +1349,9 @@ class LauncherPanelSection internal constructor(values: MutableMap<String, Any?>
 
     /** The panel's width, a part of the launcher's (0.56; 0.3..0.75). */
     var detailWidth by setting<Double>("detail_width")
+
+    /** Graphs in the launcher: `plot cos(x)`, `y = sin(a*x)`, `cos(2x)` make it grow, the expressions and sliders on the left, the graph on the right. */
+    fun graphs(configure: LauncherGraphsSection.() -> Unit) = section("graphs", ::LauncherGraphsSection, configure)
 
     /** Entries of your own, with what they do: `entries { "Lock"("Lock the screen") { ensureLocked() } }`. */
     fun entries(configure: LauncherEntries.() -> Unit) {

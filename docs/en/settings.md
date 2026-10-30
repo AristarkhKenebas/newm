@@ -382,6 +382,27 @@ newm's own launcher:
 | `entries { "Lock"("Lock the screen") { ensureLocked() } }` | | entries of your own, with what they do |
 | `keys { "C-Return" { runTyped() } }` | | keys of your own in it: `next()`, `previous()`, `first()`, `last()`, `start()`, `runTyped()`, `close()`, `details()`, `back()` |
 
+**Graphs in the launcher.** `plot cos(x)`, `y = sin(a*x)`, `r = 1 + cos(t)`, `(cos(3t), sin(2t))` or just `cos(2x)`: the launcher grows (the animation `launcherGrow`; off: at once), the expressions and a slider for each variable on the left, the graph on the right. The wheel or two fingers zoom, a drag moves; `;` or Enter starts another curve; Escape goes back to the list. Three kinds: y(x), parametric (t) and polar (r by t or θ). Numbers, letters, `+ - * / ^ %`, `2x`, `sin cos tan asin acos atan sinh cosh tanh sqrt cbrt abs ln log log2 exp floor ceil round sign min max pow mod atan2`, `pi`, `tau`, `e`: its own small parser, nothing is ever run (256 characters, 32 levels at most). It is drawn only when something changes, its work bounded by the settings below, and all let go when the launcher closes. The launcher's scene is the grown size from the start (about 4 MB more; `enabled = false`: not).
+
+`launcher { graphs { } }`:
+
+| Setting | Default | What |
+|---|---|---|
+| `enabled` | `true` | graphs at all |
+| `prefixes` | `listOf("plot", "graph", "график")` | words that start a graph |
+| `bare` | `true` | a bare expression opens one too (`cos(2x)`, `x^2+1`; never `xterm`, `gcc-12`, `2+2`) |
+| `openDelay` | `250` | how long after the last key it grows, ms |
+| `width`, `height` | `1180`, `760` | the size it grows to, pixels (at most 90 % of the screen) |
+| `samplesPerColumn` | `2` | samples of y(x) for each pixel column (1..8) |
+| `points` | `4096` | points of a parametric or polar curve (at most 32768) |
+| `maxCurves` | `8` | curves at most (1..16) |
+| `range` | `10.0` | how far the x axis goes each way at first |
+| `sliderMin`, `sliderMax` | `-10.0`, `10.0` | the sliders' ends; a variable starts at 1 |
+| `zoomSpeed` | `0.18` | how much a wheel notch zooms |
+| `tMin`, `tMax` | `0`, `2π` | what t and the polar angle run over |
+| `gridSpacing` | `70` | the grid's lines at least this many pixels apart |
+| `colors` | newm's accent and five more | the curves' colours, `"#RRGGBB"` |
+
 The launcher's keys without `keys { }`: ↓, Tab, Ctrl+N and Ctrl+J choose the next program;
 ↑, Shift+Tab, Ctrl+P and Ctrl+K the one before; → its details, ← back; Enter starts it; Escape closes.
 

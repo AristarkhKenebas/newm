@@ -162,6 +162,7 @@ internal val DesktopApp.group: String get() = when (kind) {
     "action" -> "Actions"
     "file" -> "Files"
     "calc" -> "Calculator"
+    "graph" -> "Graphs"
     "command" -> "Run"
     else -> "Programs"
 }

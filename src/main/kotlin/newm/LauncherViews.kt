@@ -139,7 +139,7 @@ private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors
 @Composable
 internal fun LauncherIcon(app: DesktopApp, sizeDp: Int, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout) {
     val glyph = when (app.kind) {
-        "calc" -> newm.bar.Glyph.CALCULATOR
+        "calc", "graph" -> newm.bar.Glyph.CALCULATOR
         "command" -> newm.bar.Glyph.TERMINAL
         "action" -> newm.bar.Glyph.SETTINGS
         "file" -> newm.bar.Glyph.FILE

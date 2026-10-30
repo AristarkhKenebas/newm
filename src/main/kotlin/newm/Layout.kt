@@ -1599,6 +1599,8 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     // --- gestures --------------------------------------------------------------------------------
 
     private fun onTouchpadGesture(gesture: dev.caulis.core.input.Gesture): Boolean {
+        // (A pinch over the launcher's graphs zooms them.)
+        if (overlay is LauncherOverlay && panelsUi.launcherExtras.touchpad(gesture)) return true
         for (g in gestureProviders) {
             val res = g.onTouchpad(gesture)
             if (res == 2) return true

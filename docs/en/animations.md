@@ -74,6 +74,7 @@ animations { on("overview") }               // only the overview, the rest stays
 | `lock` | | the lock screen sliding in and away after unlocking — the screen is locked before it moves | global, linear |
 | `launcher` | | newm's launcher coming and going | global, ease-out |
 | `launcherList` | launcher | its first rows coming in one after another | 220 ms, ease (Compose's) |
+| `launcherGrow` | launcher | the launcher growing for a graph and back | 280 ms, ease (Compose's) |
 | `launcherDetail` | launcher | a result's detail panel opening beside the list (Right) and closing | 200 ms, ease (Compose's) |
 | `background` | | the two below | |
 | `backgroundMove` | background | the wallpaper gliding behind the view, catching up softly | `background { timeScale }`, 150 ms |
