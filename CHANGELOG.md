@@ -39,9 +39,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
   and the pupil stay as they were (they still follow the pointer); around them there are heavy
   scaled lids with a wet rim, a brow ridge throwing its shadow, iridescent overlapping scales
   flowing round the eye, horns, the snout and a mouth with a little fire inside. The lids breathe
-  and blink, the third eyelid sliding across first. It costs more than before, about 7 ms a frame
-  at 1080p on an integrated Ryzen GPU by estimate; `background { resolution = 0.75 }` makes that
-  a little over half (`eyeSize` and `blink` work as before).
+  and blink, the third eyelid sliding across first. It costs about six times as much as before
+  (an estimated 6 to 15 ms a frame at 1080p on an integrated Ryzen GPU, not yet measured on one);
+  `background { resolution = 0.75 }` makes that a little over half (`eyeSize` and `blink` work as
+  before).
 
 ### Fixed
 - Tests: the headless compositor tests are skipped, with the reason in the report, on machines with
