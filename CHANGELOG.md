@@ -10,6 +10,8 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+## [2026-10-31, on Caulis 0.1.9]
+
 ### Added
 - A stronger glow around the focused window of a special workspace, reaching nearly the screen's edge:
   `specialWorkspace { glowSize; glowIntensity; glowColor }` (`glowSize = -1`: worked out from the room to
