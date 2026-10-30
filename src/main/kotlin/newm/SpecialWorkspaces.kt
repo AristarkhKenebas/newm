@@ -17,6 +17,11 @@ private val confHideInOverview = configuredValue("special_workspace.hide_in_over
 // Its windows look as the wall's: view { cornerRadius, padding } unless these say otherwise (-1: as view { }).
 private val confCornerRadius = configuredValue("special_workspace.corner_radius", -1.0)
 private val confPadding = configuredValue("special_workspace.padding", -1.0)
+// The glow around its focused window: how far it reaches, pixels (0: as focus { glowSize }; negative:
+// nearly to the screen's edge, worked out from the room there), how strong (0..2), its colour ("auto": the colours').
+private val confGlowSize = configuredValue("special_workspace.glow_size", 0.0)
+private val confGlowIntensity = configuredValue("special_workspace.glow_intensity", 1.0)
+private val confGlowColor = configuredValue("special_workspace.glow_color", "auto")
 private val confViewCornerRadius = configuredValue("view.corner_radius", 12.0)
 private val confViewPadding = configuredValue("view.padding", 6.0)
 private val confUnfocusedOpacity = configuredValue("view.unfocused_opacity", 1.0)
@@ -36,6 +41,9 @@ private val confUnfocusedOpacity = configuredValue("view.unfocused_opacity", 1.0
  * (next to the window focused before). While locked they hide (Caulis's hideOnLock, always on
  * in newm: nothing of a session shows on its lock).
  */
+// How much of the room to the screen's edge a glow worked out from it takes (it fades out before the edge).
+private const val GLOW_REACH = 0.92
+
 internal class NewmSpecialWorkspaces(private val wm: Layout) {
 
     private val log = dev.caulis.log.Logger("special")
@@ -103,6 +111,27 @@ internal class NewmSpecialWorkspaces(private val wm: Layout) {
         }
     }
 
+    // The room between its windows and the screen's edge on the tightest side (pixels), as Caulis lays them out.
+    private fun roomToEdge(): Int {
+        val area = wm.caulis.desktop.focusedMonitor.usableArea
+        val gap = confGap().coerceIn(0, 1000).coerceAtMost(minOf(area.width, area.height) / 4)
+        val size = confSize().coerceIn(0.2, 1.0)
+        val sideX = area.width - (area.width - 2 * gap) * size
+        val sideY = area.height - (area.height - 2 * gap) * size
+        return (minOf(sideX, sideY) / 2 + padding()).toInt()
+    }
+
+    // The special workspace's own glow, or null: that of focus { }.
+    private fun ownGlow(): dev.caulis.core.Shadow? {
+        val set = confGlowSize()
+        if (set == 0.0) return null
+        val size = if (set < 0.0) (roomToEdge() * GLOW_REACH).toInt().coerceAtLeast(1) else Math.round(set).toInt()
+        return wm.focusBorders.specialGlow(size, confGlowIntensity(), confGlowColor())
+    }
+
+    // The monitor area the looks were worked out for (their glow depends on it).
+    private var looksArea: dev.caulis.geometry.Rect? = null
+
     /**
      * How Caulis draws [window] when it is in a special workspace (else [fx] as it is): newm's
      * corner radius, its focus border, view { rules }' blur and opacity, view { unfocusedOpacity }.
@@ -112,6 +141,11 @@ internal class NewmSpecialWorkspaces(private val wm: Layout) {
             looks.remove(window)
             return fx
         }
+        val area = wm.caulis.desktop.focusedMonitor.usableArea
+        if (area != looksArea) {
+            looksArea = area
+            looks.clear()
+        }
         return looks.getOrPut(window) {
             val rules = View.rulesOf(wm, window)
             val opacity = ((rules["opacity"] as? Number)?.toDouble() ?: 1.0).coerceIn(0.0, 1.0)
@@ -119,11 +153,12 @@ internal class NewmSpecialWorkspaces(private val wm: Layout) {
                 dev.caulis.core.Blur(((b["radius"] as? Number)?.toInt() ?: 6).coerceAtLeast(1), ((b["passes"] as? Number)?.toInt() ?: 4).coerceIn(1, dev.caulis.render.MAX_BLUR_PASSES))
             }
             val border = if (rules["focus"] != false) wm.focusBorders.caulisBorder() else null
+            val glow = ownGlow() ?: wm.focusBorders.caulisGlow()
             fx.copy(
                 cornerRadius = Math.round(cornerRadius()).toInt().coerceIn(0, 500),
                 border = border,
-                shadow = wm.focusBorders.caulisGlow()?.takeIf { border != null } ?: fx.shadow,
-                inactiveShadow = if (border != null && wm.focusBorders.caulisGlow() != null) fx.inactiveShadow ?: dev.caulis.core.Shadow.NONE else fx.inactiveShadow,
+                shadow = glow?.takeIf { border != null } ?: fx.shadow,
+                inactiveShadow = if (border != null && glow != null) fx.inactiveShadow ?: dev.caulis.core.Shadow.NONE else fx.inactiveShadow,
                 blur = blur ?: fx.blur,
                 opacity = opacity.toFloat(),
                 inactiveOpacity = (opacity * confUnfocusedOpacity().coerceIn(0.0, 1.0)).toFloat(),

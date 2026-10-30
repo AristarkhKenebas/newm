@@ -810,4 +810,26 @@ class LayoutBehaviourTest {
         }
         t.eventually { assertEquals(4, t.onLoop { t.caulis.desktop.windowEffects(t.caulis.desktop.allWindows.first { it.title == "chat" }).cornerRadius }) }
     }
+
+    @Test
+    fun `a special workspace's own glow, worked out from the room to the screen's edge, or set, or as focus`() {
+        fun softness(settings: Map<String, Any?>): Int? {
+            var result: Int? = null
+            withNewm(settings) { t ->
+                t.open("w1")
+                t.open("chat")
+                t.onLoop { t.layout.moveToSpecialWorkspace("music") }
+                t.eventually { assertTrue(t.specialShown("music")) }
+                result = t.onLoop {
+                    val w = t.caulis.desktop.allWindows.first { it.title == "chat" }
+                    t.caulis.desktop.windowEffects(w).shadow?.takeIf { it != dev.caulis.core.Shadow.NONE }?.softness
+                }
+            }
+            return result
+        }
+        val special = { glow: Double -> mapOf("special_workspace" to mapOf("glow_size" to glow, "gap" to 50, "padding" to 10.0)) }
+        assertEquals(55, softness(special(-1.0)), "92% of the gap and the padding, 60")
+        assertEquals(33, softness(special(33.0)), "as set")
+        assertEquals(20, softness(special(0.0) + ("focus" to mapOf("glow_size" to 20.0))), "unset: as focus { glowSize }")
+    }
 }

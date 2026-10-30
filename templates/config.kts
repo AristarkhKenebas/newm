@@ -437,6 +437,9 @@ specialWorkspace {
     // hideWhenEmpty = true
     // newWindowsJoin = true                // windows opening while it is shown go into it
     // clickOutsideHides = true
+    // glowSize = -1.0                      // a glow around its focused window, pixels (-1: nearly to the screen's edge; 0: as focus { })
+    // glowIntensity = 1.0                  // how strong, 0..2
+    // glowColor = "auto"                   // "auto": the colours' accent; or "#RRGGBB"
     // cornerRadius = 12.0                  // its windows' corners (else as view { cornerRadius })
     // padding = 6.0                        // room around each of its windows (else as view { padding })
 }

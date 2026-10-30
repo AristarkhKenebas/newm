@@ -11,6 +11,9 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Added
+- A stronger glow around the focused window of a special workspace, reaching nearly the screen's edge:
+  `specialWorkspace { glowSize; glowIntensity; glowColor }` (`glowSize = -1`: worked out from the room to
+  the edge). On in Jadefire; elsewhere it stays as `focus { glowSize }` unless set.
 - Screens are a real grid: `screens { overflow = "grid" }`, the new default. A window dragged with the
   mouse or moved by keys (Super+Shift+arrows) lands on the screen above or below too, Super+arrows go
   across screens every way, and new screens grow into a near-square arrangement around the focused one

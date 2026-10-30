@@ -1057,6 +1057,19 @@ class SpecialWorkspaceSection internal constructor(values: MutableMap<String, An
 
     /** Room around each of its windows, pixels: twice it between two (-1, the default: as view { padding }). */
     var padding by setting<Double>("padding")
+
+    /**
+     * The glow around its focused window, pixels: how far it reaches (0, the default: as
+     * focus { glowSize }; -1: nearly to the screen's edge, worked out from the room there; Jadefire: -1).
+     * It moves as often as the border (focus { fps }), only its ring drawn anew.
+     */
+    var glowSize by setting<Double>("glow_size")
+
+    /** How strong that glow is, 0..2 (1.0; Jadefire: 1.4). */
+    var glowIntensity by setting<Double>("glow_intensity")
+
+    /** Its colour: "auto" (the colours' accent; a look's waves turn to its highlight) or "#RRGGBB". */
+    var glowColor by setting<String>("glow_color")
 }
 
 class PanelsSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {

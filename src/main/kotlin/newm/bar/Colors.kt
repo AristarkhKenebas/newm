@@ -202,6 +202,7 @@ object NewmThemes {
         settings = mapOf(
             "colors" to mapOf("source" to "jadefire"),
             "focus" to mapOf("shader" to "jadefire", "width" to 3.0, "fps" to 30, "animate_on_change" to true, "glow_size" to 16.0, "glow_intensity" to 1.1),
+            "special_workspace" to mapOf("glow_size" to -1.0, "glow_intensity" to 1.4),
             "background" to mapOf("shader" to "dragon-eye"),
             "panels" to mapOf("lock" to mapOf("background" to "#0b110eF2", "text" to "#e8f0ea", "accent" to "#3ddc97")),
         ),

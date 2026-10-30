@@ -231,6 +231,9 @@ focus away from it.
 | `hideInOverview` | `true` | the overview hides it |
 | `cornerRadius` | `-1` | how round its windows' corners are, pixels (-1: as `view { cornerRadius }`) |
 | `padding` | `-1` | room around each of its windows, pixels (-1: as `view { padding }`) |
+| `glowSize` | `0.0` | the glow around its focused window, how far it reaches, pixels; `0`: as `focus { glowSize }`; `-1`: nearly to the screen's edge, worked out from the room there (Jadefire). It fades with its coming and going, hides on lock, and only its ring is drawn anew, as often as the border (`focus { fps }`) |
+| `glowIntensity` | `1.0` | how strong that glow is, `0`..`2` (Jadefire: `1.4`) |
+| `glowColor` | `"auto"` | its colour: `"auto"` (the colours' accent; a look's waves turn to its highlight) or `"#RRGGBB"` |
 
 ### A program that always opens there: Spotify in "music"
 

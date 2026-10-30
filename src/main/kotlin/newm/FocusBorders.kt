@@ -193,10 +193,10 @@ class FocusBorders(private val wm: Layout) : Animatable {
 
     // The glow's shader (made once) and what it was last handed: asked for at every frame.
     private val glowShader: Paint.Shader? by lazy { builtInShader("glow") }
-    private var glowPaintNow: Triple<dev.caulis.render.Color, dev.caulis.render.Color, Paint>? = null
+    private val glowPaintsNow = HashMap<String, Triple<dev.caulis.render.Color, dev.caulis.render.Color, Paint>>()
 
-    private fun glowPaint(): Paint {
-        val configured = confGlowColor().trim()
+    private fun glowPaint(wanted: String = confGlowColor()): Paint {
+        val configured = wanted.trim()
         val first = (if (configured == "auto") null else runCatching { color(configured) }.getOrElse {
             if (badColor != configured) {
                 badColor = configured
@@ -205,10 +205,11 @@ class FocusBorders(private val wm: Layout) : Animatable {
             null
         }) ?: borderColor().withAlpha(1f)
         val second = if (configured == "auto") newm.bar.NewmColors.theme()?.let { look -> (if (wm.caulis.colorSchemeNow == dev.caulis.core.appearance.ColorScheme.DARK) look.dark else look.light).warning.let { w -> dev.caulis.render.Color(w.red, w.green, w.blue, 1f) } } ?: first else first
-        glowPaintNow?.let { (a, b, paint) -> if (a == first && b == second && (paint is Paint.Shader) == confAnimate()) return paint }
+        glowPaintsNow[configured]?.let { (a, b, paint) -> if (a == first && b == second && (paint is Paint.Shader) == confAnimate()) return paint }
         val shader = glowShader
         val paint: Paint = if (shader != null && confAnimate()) shader.withColors(first, second) else Paint.solid(first.withAlpha(0.7f))
-        glowPaintNow = Triple(first, second, paint)
+        if (glowPaintsNow.size > 8) glowPaintsNow.clear()
+        glowPaintsNow[configured] = Triple(first, second, paint)
         return paint
     }
 
@@ -253,6 +254,15 @@ class FocusBorders(private val wm: Layout) : Animatable {
         val paint = glowPaint()
         val strength = confGlowIntensity().coerceIn(0.0, 2.0).toFloat()
         return dev.caulis.core.Shadow(softness = Math.round(size).toInt().coerceAtLeast(1), offsetX = 0, offsetY = 0, color = (paint as? Paint.Shader)?.faded(strength) ?: paint)
+    }
+
+    /**
+     * The special workspace's own glow: [size] pixels, [strength] 0..2, [color] as focus { glowColor }.
+     * Moves as often as the border, only its ring drawn anew (Caulis's moving shadow).
+     */
+    internal fun specialGlow(size: Int, strength: Double, color: String): dev.caulis.core.Shadow? {
+        if (!confEnabled() || size <= 0) return null
+        return dev.caulis.core.Shadow(softness = size, offsetX = 0, offsetY = 0, color = glowPaint(color).faded(strength.coerceIn(0.0, 2.0).toFloat()))
     }
 
     // The shader of focus.shader, made once per file (it reads the file again when it is saved).
