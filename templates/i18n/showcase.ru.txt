@@ -257,3 +257,6 @@ ru: музыка, и обратно
 
 en: A key with code of your own inside { }: any of newm's functions, any Kotlin.
 ru: Клавиша со своим кодом внутри { }: любые функции newm, любой Kotlin.
+
+en: processes, end task; also "task manager" in the launcher
+ru: процессы, снять задачу; также "task manager" в лаунчере

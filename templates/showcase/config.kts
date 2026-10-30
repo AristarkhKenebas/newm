@@ -262,6 +262,7 @@ keys {
     bind("Super+P",               "lock")
     bind("Super+Shift+C",         "reload")
     bind("Super+Shift+Escape",    "logout")
+    bind("Ctrl+Shift+Escape",     "task-manager")              // processes, end task; also "task manager" in the launcher
 
     bind("Super+Shift+S",         "screenshot")
     bind("Print",                 "screenshot")

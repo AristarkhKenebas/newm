@@ -48,6 +48,15 @@ class ShowcaseTest {
     }
 
     @Test
+    fun `the task manager has its key, and the keys' help lists it`() {
+        val values = run(showcase)
+        @Suppress("UNCHECKED_CAST")
+        val entries = keyHelpEntries(KeyHelpSources(bindings = values["key_help"] as List<Pair<String, String>>, actions = values["key_actions"] as Map<String, String>))
+        val key = keyHelpWords(KeyNotation.toNewm("Ctrl+Shift+Escape"))
+        assertTrue(entries.any { key in it.keys && it.what == "Task manager" }, "$key in the help: $entries")
+    }
+
+    @Test
     fun `every note has its words in every language, and no words are left over`() {
         val notes = TemplateText.notes(showcase)
         assertTrue(notes.size > 40, "${notes.size} notes")

@@ -80,6 +80,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
   question first, graphs of the processor and the memory. A floating panel of newm's, moved and
   resized by hand, pinned to stay open; it does not tile (it is no client window). Nothing of it
   exists while closed. `taskManager { }`.
+  The showcase has it on Ctrl+Shift+Escape, as the usual template.
 - Graphs in the launcher: `plot cos(x)`, `y = sin(a*x)`, `r = 1 + cos(t)`, `(cos(3t), sin(2t))` or
   just `cos(2x)` make it grow; expressions and sliders on the left, the graph on the right, the
   wheel or two fingers zoom, a drag moves. Its own small parser (nothing is run), bounded work,
