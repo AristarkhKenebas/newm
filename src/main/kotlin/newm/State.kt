@@ -62,8 +62,8 @@ data class ViewState(
     // How far it has appeared (0: just opening, see-through; 1: there).
     var appear: Double = 1.0,
 
-    // - On screens (screens { }): the screen it is on (from 0; -1: none yet) and its place there (0 first: the master).
-    var page: Int = -1,
+    // - On screens (screens { }): the screen it is on (null: none yet) and its place there (0 first: the master).
+    var screen: Cell? = null,
     var slot: Int = 0,
     // Resized by hand on its screen: its part of the screen (0..1), kept while the screen's windows and layout stay the same.
     var sized: PageRect? = null,
@@ -111,7 +111,7 @@ class WorkspaceState(
     internal var viewStates: MutableMap<Int, ViewState> = LinkedHashMap()
 
     /** The screens' own layouts, by screen (changed while running: Super+Space); the others take screens { layout }. */
-    internal var pageLayouts: MutableMap<Int, String> = HashMap()
+    internal var pageLayouts: MutableMap<Cell, String> = HashMap()
 
     // --- Register / Unregister
 
@@ -419,7 +419,7 @@ class WorkspaceState(
         val tiled = generateSequence(view) { it.parent }.firstOrNull { viewStates[it.handle]?.isTiled == true } ?: return this
         val state = viewStates[tiled.handle] ?: return this
         // On screens: the view on its screen, whole (one step to the next screen, none within one).
-        if (Screens.on() && state.page >= 0) return focusingScreen(state.page)
+        if (Screens.on()) state.screen?.let { return focusingScreen(it) }
         var targetSize = max(max(size, state.w), state.h)
         var targetI = min(i, state.i)
         var targetJ = min(j, state.j)
@@ -430,7 +430,7 @@ class WorkspaceState(
 
     fun withFullscreen(view: View): WorkspaceState {
         val state = viewState(view)
-        if (Screens.on() && state.page >= 0) return withScreenFullscreen(view, state)
+        if (Screens.on() && state.screen != null) return withScreenFullscreen(view, state)
         val i = pyRound(state.i)
         val j = pyRound(state.j)
         val w = pyRound(state.w)

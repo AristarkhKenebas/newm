@@ -92,10 +92,11 @@ Where new windows and a program's child windows open (see [Everyday use](using.m
 ## screens { }
 
 The wall in whole screens: a screen is exactly the monitor's room left by the bars; it holds
-up to `windowsPerScreen` windows, tiled by its layout, and the next window opens on the next
-screen. Moving between windows of one screen leaves the view where it is; to a window of
-another screen the view moves by exactly one screen. Swipes snap to whole screens; zooming
-out and the overview show the screens side by side.
+up to `windowsPerScreen` windows, tiled by its layout, and the next window opens on a screen near the
+focused one; the screens lie in rows and columns (`overflow`). Moving between windows of one screen leaves the view where it is; to a window of
+another screen the view moves by exactly one screen. Super+arrows and Super+Shift+arrows
+go and move every way; a window dragged with the mouse lands on the screen under its middle, above
+and below too. Swipes snap to whole screens that exist; zooming out and the overview show them as they lie.
 
 | Setting | Default | What |
 |---|---|---|
@@ -105,7 +106,8 @@ out and the overview show the screens side by side.
 | `masterRatio` | `0.6` | the master's share (`"master"`, `"centered-master"`) |
 | `masterSide` | `"left"` | `"left"`, `"right"`, `"top"`, `"bottom"` |
 | `gaps` | `0` | more room between and around the windows, pixels (`view { padding }` is there anyway) |
-| `overflow` | `"right"` | where the next screen is: `"right"` or `"down"` |
+| `overflow` | `"grid"` | how the screens lie: `"grid"` (rows and columns: new ones next to the focused screen where the whole stays nearest a square, windows dragged or moved onto any side) or one line, `"right"` or `"down"` |
+| `dropBelowFrom` | `0.6` | on a `"grid"` screen, a window let go with its middle this far down the screen (0.5 to 1; more than 1: never) goes below the others: the layout becomes `"grid-rows"` until one window is left |
 | `pullBack` | `true` | a window closing closes the gap it leaves, as `pullBackMode` says; `false`: the screens stay as they are |
 | `pullBackMode` | `"compact"` | `"compact"`: a neighbouring screen whose windows all fit into the room left moves in (one screen fewer), nothing else moves; `"shift"`: the windows of every following screen move up one place until its screen is full again |
 | `windowsUnderBar` | `false` | `true`: windows go on under the bars (newm's wall: the window above showed through the bar) |
@@ -115,7 +117,7 @@ out and the overview show the screens side by side.
 A new window goes onto the focused screen, right after the focused window; if that screen is
 full, onto a neighbouring screen with room (the next, then the one before), else onto a new
 screen right after it (`windows { newPlacement }`: `"right-of-focused"` and `"beside-focused"`
-right after the focused window on its screen, a new screen after it when that one is full;
+right after the focused window on its screen, a new screen near it when that one is full;
 `"end"` the last screen, `"original"` the first with room). A child window goes right after its
 window; a full screen sends it to the next screen if that has room, else to a new one. Each screen can have a layout of
 its own while newm runs (Super+Space).

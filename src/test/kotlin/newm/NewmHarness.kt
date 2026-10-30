@@ -63,12 +63,12 @@ internal class T(val caulis: Caulis, val layout: Layout, val client: Client) {
             val usable = dev.caulis.geometry.Rect(
                 (ws.posX + s.leftExcluded).toInt(), (ws.posY + s.topExcluded).toInt(), s.usableWidth().toInt(), s.usableHeight().toInt(),
             )
-            val page = Screens.pageAt(s.i + .5, s.j + .5)
+            val cell = Screens.cellAt(s.i + .5, s.j + .5)
             for (v in layout.tiles(ws)) {
                 val shown = layout.shownArea(v) ?: continue
                 val vs = s.viewState(v)
-                if (vs.page == page) assertTrue(usable.intersect(shown) == shown, "${v.title} of the screen in view, within it: $shown in $usable")
-                else assertEquals(null, shown.intersect(dev.caulis.geometry.Rect(ws.posX, ws.posY, ws.width, ws.height)), "${v.title} of screen ${vs.page + 1} not in view (screen ${page + 1})")
+                if (vs.screen == cell) assertTrue(usable.intersect(shown) == shown, "${v.title} of the screen in view, within it: $shown in $usable")
+                else assertEquals(null, shown.intersect(dev.caulis.geometry.Rect(ws.posX, ws.posY, ws.width, ws.height)), "${v.title} of the screen at ${vs.screen} not in view (the screen at $cell)")
             }
         }
     }

@@ -127,9 +127,9 @@ internal class Minimap(private val layout: Layout) : Drawing {
         canvas.roundedFill(g.box, 10f, color("#14161E"), alpha)
         // On screens: each screen's room, faintly.
         if (Screens.on()) {
-            val pages = s.viewStates.values.filter { it.isTiled && it.page >= 0 }.map { it.page }.distinct()
-            for (p in pages) {
-                val (oi, oj) = Screens.origin(p)
+            val cells = s.viewStates.values.filter { it.isTiled }.mapNotNull { it.screen }.distinct()
+            for (c in cells) {
+                val (oi, oj) = Screens.origin(c)
                 canvas.roundedFill(inset(g.rectOf(oi, oj, 1.0, 1.0), 1), 4f, color("#FFFFFF"), 0.06f * alpha)
             }
         }

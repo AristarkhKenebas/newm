@@ -56,7 +56,7 @@ internal object Monitors {
         val h = view.handle
         if (vs.isTiled && Screens.on()) {
             // (The screen it left: the gap closed as when a window closes.)
-            if (vs.page >= 0) if (Screens.pullBack()) src.pullBackScreens(vs.page) else src.tileScreens()
+            vs.screen?.let { if (Screens.pullBack()) src.pullBackScreens(it) else src.tileScreens() }
             val screens = tws.readScreens()
             tws.viewStates[h] = ViewState(isTiled = true, stackIdx = vs.stackIdx)
             if (at != null) {
@@ -64,11 +64,11 @@ internal object Monitors {
             } else {
                 val anchor = target.focusViewHint?.takeIf { a -> a != h && tws.viewStates[a]?.let { it.isTiled && it.swallowed == null } == true }
                 val k = anchor?.let { a -> screens.indexOfFirst { a in it.windows } }?.takeIf { it >= 0 }
-                Placement.placeOnScreens(screens, k, anchor.takeIf { k != null }, h, Screens.pageAt(tws.i + .5, tws.j + .5))
+                Placement.placeOnScreens(screens, k, anchor.takeIf { k != null }, h, Screens.cellAt(tws.i + .5, tws.j + .5))
             }
             tws.writeScreens(screens)
             val now = tws.viewState(view)
-            log.info { "${view.appId} onto the monitor of workspace ${target.handle}: screen ${now.page + 1}, place ${now.slot + 1}" }
+            log.info { "${view.appId} onto the monitor of workspace ${target.handle}: screen ${now.screen}, place ${now.slot + 1}" }
         } else if (vs.isTiled) {
             val w = max(1, pyRound(vs.w))
             val hh = max(1, pyRound(vs.h))
@@ -82,7 +82,7 @@ internal object Monitors {
                 val anchor = target.focusViewHint?.let { a -> tws.viewStates[a]?.takeIf { a != h && it.isTiled && it.swallowed == null && it.w > 0 } }
                 Placement.placeOnWall(tws, anchor, w, hh, except = h)
             }
-            tws.viewStates[h] = vs.copy(i = i.toDouble(), j = j.toDouble(), w = w.toDouble(), h = hh.toDouble(), moveOrigin = null, scaleOrigin = null, page = -1, slot = 0, sized = null)
+            tws.viewStates[h] = vs.copy(i = i.toDouble(), j = j.toDouble(), w = w.toDouble(), h = hh.toDouble(), moveOrigin = null, scaleOrigin = null, screen = null, slot = 0, sized = null)
             log.info { "${view.appId} onto the monitor of workspace ${target.handle}: at $i, $j, $w x $hh tiles" }
         } else {
             // Floating: the same place in the view (a smaller view: within it).
@@ -107,27 +107,19 @@ internal object Monitors {
 
     // On screens: window [handle] let go at [ci], [cj] of the wall: onto the screen there, at
     // the place nearest to that point (a full screen gives its last window a screen of its
-    // own right after it); past the last screen, a screen of its own.
+    // own near it); where no screen is, a screen of its own there.
     private fun dropOntoScreens(ws: WorkspaceState, screens: MutableList<Screen>, handle: Int, ci: Double, cj: Double) {
-        val page = Screens.pageAt(ci, cj)
-        if (page >= screens.size) {
-            screens += Screen(null, mutableListOf(handle))
+        val cell = Screens.cellAt(ci, cj)
+        val to = screens.firstOrNull { it.cell == cell }
+        if (to == null) {
+            screens += Screen(null, mutableListOf(handle), cell)
             return
         }
-        val to = screens[page]
-        val layout = to.layout ?: Screens.defaultLayout()
         val uw = max(1, Math.round(ws.usableWidth()).toInt())
         val uh = max(1, Math.round(ws.usableHeight()).toInt())
-        val (oi, oj) = Screens.origin(page)
-        val rects = Screens.arrange(layout, to.windows.size + 1, uw, uh)
-        val px = (ci - oi) * uw
-        val py = (cj - oj) * uh
-        val place = rects.indices.minByOrNull { k ->
-            val r = rects[k]
-            val dx = r.x + r.width / 2.0 - px
-            val dy = r.y + r.height / 2.0 - py
-            dx * dx + dy * dy
-        } ?: to.windows.size
+        val (oi, oj) = Screens.origin(cell)
+        val (layout, place) = Screens.dropPlace(Screens.layoutOf(to), to.windows.size + 1, uw, uh, (ci - oi) * uw, (cj - oj) * uh)
+        if (layout != Screens.layoutOf(to)) to.layout = layout
         to.windows.add(place.coerceAtMost(to.windows.size), handle)
     }
 }

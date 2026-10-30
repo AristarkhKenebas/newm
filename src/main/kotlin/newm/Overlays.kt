@@ -179,6 +179,17 @@ class SwipeOverlay(layout: Layout) : Overlay(layout) {
                 t = tj
             }
         }
+        // On screens: never onto a place of the grid without a screen: the nearest one there is.
+        if (Screens.on() && abs(size - 1.0) < 1e-6) {
+            val cells = wsState.copy().readScreens().map { it.cell }
+            val wanted = Screens.cellAt(fi + .5, fj + .5)
+            if (cells.isNotEmpty() && wanted !in cells) {
+                val near = cells.minBy { it.stepsTo(wanted) }
+                log.info { "Swipe: no screen at $wanted, the one at $near" }
+                fi = near.col
+                fj = near.row
+            }
+        }
         // (Its time comes from the fingers' speed, unless gestureSnap says one.)
         return layout.state.replacingWorkspaceState(workspace) { copy(i = fi.toDouble(), j = fj.toDouble()) } to t?.let { NewmAnimations.resolveSeconds("gestureSnap", it) }
     }

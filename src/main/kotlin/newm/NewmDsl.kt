@@ -789,7 +789,8 @@ class WindowsSection internal constructor(values: MutableMap<String, Any?>) : Se
 /**
  * The wall in whole screens: `screens { windowsPerScreen = 2; layout = "columns" }`. A screen is
  * exactly the monitor's room left by the bars; it holds up to [windowsPerScreen] windows, tiled
- * by [layout]; the next window opens on the next screen (right of it, or below: [overflow]).
+ * by [layout]; the next window opens on a screen near the focused one, the screens growing into
+ * a near-square grid ([overflow]). Windows go across them every way: by keys, dragged with the mouse.
  * Moving between windows of one screen leaves the view; to another screen it moves one screen.
  */
 class ScreensSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
@@ -801,7 +802,7 @@ class ScreensSection internal constructor(values: MutableMap<String, Any?>) : Se
 
     /**
      * How a screen's windows are tiled: "columns" (the default: side by side), "rows" (one above
-     * the other), "grid" (halves, then quarters, as Hyprland's), "dwindle" (each new one takes
+     * the other), "grid" (halves, then quarters, as Hyprland's), "grid-rows" (that grid filling its rows first: halves one above the other), "dwindle" (each new one takes
      * half of the last one's room), "spiral", "master" (one big window and strips beside it,
      * as i3 and xmonad), "centered-master", "monocle" (one window a screen, as the original
      * newm), or the name of one of [customLayouts].
@@ -817,8 +818,19 @@ class ScreensSection internal constructor(values: MutableMap<String, Any?>) : Se
     /** Room between the windows and around them, in pixels (0 by default: view { padding } is there anyway). */
     var gaps by setting<Int>("gaps")
 
-    /** Where the next screen is: "right" (the default) or "down". */
+    /**
+     * How the screens lie: "grid" (the default: in rows and columns, new ones next to the focused
+     * screen where the whole stays nearest a square, windows dragged or moved onto any side) or
+     * one line of them, "right" or "down" (a new one right after the focused one).
+     */
     var overflow by setting<String>("overflow")
+
+    /**
+     * On a "grid" screen, a window let go with its middle this far down the screen (0.5 to 1; 0.6
+     * by default; more than 1: never) goes below the others: side by side as they were, the grid
+     * then fills its rows first (the layout "grid-rows", until one window is left).
+     */
+    var dropBelowFrom by setting<Double>("drop_below_from")
 
     /** A window closing closes the gap it leaves (true, the default), as [pullBackMode] says; false: screens stay as they are. */
     var pullBack by setting<Boolean>("pull_back")

@@ -20,7 +20,7 @@ class MonitorsTest {
     }
 
     private val wall = mapOf("screens" to mapOf("enabled" to false))
-    private val screens = mapOf("screens" to mapOf("enabled" to true, "windows_per_screen" to 2, "layout" to "columns"))
+    private val screens = mapOf("screens" to mapOf("enabled" to true, "overflow" to "right", "windows_per_screen" to 2, "layout" to "columns"))
 
     // The monitor (its name) whose wall [title] is on.
     private fun T.monitorOf(title: String): String? = onLoop {

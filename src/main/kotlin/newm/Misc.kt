@@ -205,7 +205,7 @@ object Swallowing {
             if (!vs.isTiled || !bs.isTiled || bs.swallowed != null) return@animateTo null to null
             val next = s.focusingView(view)
             // (On screens: its screen and place there too, so the terminal comes back to them when it closes.)
-            next.updateViewState(view) { i = bs.i; j = bs.j; w = bs.w; h = bs.h; page = bs.page; slot = bs.slot; sized = null }
+            next.updateViewState(view) { i = bs.i; j = bs.j; w = bs.w; h = bs.h; screen = bs.screen; slot = bs.slot; sized = null }
             next.updateViewState(by) { swallowed = view.handle }
             null to next.constrain()
         }, "windowsMove")

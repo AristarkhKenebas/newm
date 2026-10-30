@@ -147,6 +147,14 @@ internal fun keptCommand(command: List<String>, terminal: Boolean, arguments: St
 }
 
 /** Whether [appId] is a terminal's (the usual ones, and the configuration's terminal). */
+/** The screen a session file says a window was on: its column and row; files from before the grid say a number along the line of screens. */
+internal fun savedScreen(entry: Map<String, Any?>): Cell? {
+    val col = (entry["col"] as? Number)?.toInt()
+    val row = (entry["row"] as? Number)?.toInt()
+    if (col != null && row != null) return Cell(col, row)
+    return (entry["page"] as? Number)?.toInt()?.takeIf { it >= 0 }?.let(Screens::cellOfPage)
+}
+
 internal fun isTerminalApp(appId: String): Boolean = appId.lowercase().let { it in TERMINALS || it == configuredTerminal() }
 
 // The configuration's terminal (terminal = "foot"): its program's name, a terminal too.
@@ -237,7 +245,7 @@ internal class SessionKeeper(private val wm: Layout) {
             windows += mapOf(
                 "app" to view.appId, "title" to view.title, "command" to command, "start" to start,
                 "dir" to dir, "workspace" to wm.workspaces.indexOfFirst { it.handle == wsHandle },
-                "tiled" to vs.isTiled, "i" to vs.i, "j" to vs.j, "w" to vs.w, "h" to vs.h, "page" to vs.page, "slot" to vs.slot,
+                "tiled" to vs.isTiled, "i" to vs.i, "j" to vs.j, "w" to vs.w, "h" to vs.h, "col" to vs.screen?.col, "row" to vs.screen?.row, "slot" to vs.slot,
                 "fx" to vs.floatPos.first, "fy" to vs.floatPos.second, "fw" to vs.floatSize.first, "fh" to vs.floatSize.second,
                 "focused" to view.isFocused(),
             )
@@ -393,7 +401,7 @@ internal class SessionKeeper(private val wm: Layout) {
                     if (entry["tiled"] == true && isTiled) {
                         d("i")?.let { i = it }; d("j")?.let { j = it }; d("w")?.let { w = it }; d("h")?.let { h = it }
                         // (On screens: its screen and place there, the layout tiling it again.)
-                        if (Screens.on()) { d("page")?.let { page = it.toInt() }; d("slot")?.let { slot = it.toInt() }; sized = null }
+                        if (Screens.on()) { savedScreen(entry)?.let { screen = it }; d("slot")?.let { slot = it.toInt() }; sized = null }
                     } else if (entry["tiled"] != true && !isTiled) {
                         val fx = d("fx") ?: floatPos.first
                         val fy = d("fy") ?: floatPos.second

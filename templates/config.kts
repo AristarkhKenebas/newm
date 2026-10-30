@@ -335,7 +335,8 @@ screens {
     // masterRatio = 0.6                    // the master's share ("master")
     // masterSide = "left"                  // "right", "top", "bottom"
     // gaps = 0                             // more room between windows, pixels
-    // overflow = "right"                   // where the next screen is: "right" or "down"
+    // overflow = "grid"                    // how the screens lie: "grid" (rows and columns, near a square), or one line: "right", "down"
+    // dropBelowFrom = 0.6                  // on a grid screen, a window let go this far down goes below the others
     // pullBack = true                      // a window closing: the gap it leaves is closed
     // pullBackMode = "compact"             // a neighbouring screen that fits moves in; "shift": every next screen moves up
     // windowsUnderBar = false              // true: the wall goes on under the bar, as newm

@@ -290,8 +290,11 @@ ru: "right", "top", "bottom"
 en: more room between windows, pixels
 ru: больше места между окнами, в пикселях
 
-en: where the next screen is: "right" or "down"
-ru: где следующий экран: "right" (справа) или "down" (снизу)
+en: how the screens lie: "grid" (rows and columns, near a square), or one line: "right", "down"
+ru: как лежат экраны: "grid" (ряды и столбцы, ближе к квадрату) или одной линией: "right", "down"
+
+en: on a grid screen, a window let go this far down goes below the others
+ru: на экране grid окно, отпущенное так низко, встаёт под остальными
 
 en: a window closing: the gap it leaves is closed
 ru: окно закрылось — оставленный промежуток закрывается

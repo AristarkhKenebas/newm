@@ -10,6 +10,15 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Added
+- Screens are a real grid: `screens { overflow = "grid" }`, the new default. A window dragged with the
+  mouse or moved by keys (Super+Shift+arrows) lands on the screen above or below too, Super+arrows go
+  across screens every way, and new screens grow into a near-square arrangement around the focused one
+  instead of a long row. The overview, swipes, the minimap and session restore follow; session files
+  saved before keep working. `overflow = "right"` or `"down"` keeps one line of screens as before.
+- A window let go in the lower part of a "grid" screen goes below the others (`screens { dropBelowFrom }`,
+  0.6; more than 1: never), and the layout "grid-rows", that grid filling its rows first.
+
 ### Changed
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows
   (focus) and Super+Shift+arrows (move the window) besides Super+H/J/K/L.

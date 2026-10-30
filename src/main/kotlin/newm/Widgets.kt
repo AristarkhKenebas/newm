@@ -865,9 +865,10 @@ class Bar(private val wm: Layout, val monitor: Monitor, val top: Boolean) : Anim
         if (k != keyboardLayout) keyboardLayout = k
         // (Read without placing the windows not yet on a screen: that is the layout's to do.)
         val s = if (!Screens.on()) 0 to -1 else {
-            val pages = wsState.viewStates.values.filter { it.isTiled && it.swallowed == null && it.page >= 0 }.map { it.page }
-            val now = Screens.pageAt(wsState.i + .5, wsState.j + .5)
-            maxOf((pages.maxOrNull() ?: -1) + 1, now + 1) to now
+            // (In reading order; the screen in view counts even with nothing on it yet.)
+            val now = Screens.cellAt(wsState.i + .5, wsState.j + .5)
+            val cells = (wsState.viewStates.values.filter { it.isTiled && it.swallowed == null }.mapNotNull { it.screen } + now).distinct().sortedWith(Screens.READING)
+            cells.size to cells.indexOf(now)
         }
         if (s != screens) screens = s
     }

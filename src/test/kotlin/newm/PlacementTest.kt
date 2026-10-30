@@ -118,35 +118,39 @@ class PlacementTest {
 
     // --- screens (two windows a screen)
 
-    private fun screens(vararg s: List<Int>) = s.map { Screen(null, it.toMutableList()) }.toMutableList()
+    private fun screens(vararg s: List<Int>) = s.withIndex().map { (k, w) -> Screen(null, w.toMutableList(), Cell(k, 0)) }.toMutableList()
 
-    private fun MutableList<Screen>.shape() = map { it.windows.toList() }
+    // (Screens in one line here; the grid: ScreensGridTest.)
+    @BeforeTest fun inLine() = Config.loadConfig(mapOf("screens" to mapOf("overflow" to "right")))
+    @AfterTest fun usual() = Config.loadConfig(emptyMap())
+
+    private fun MutableList<Screen>.shape() = sortedBy { it.cell.col }.map { it.windows.toList() }
 
     @Test
     fun `screens - room on the focused screen, the new one there after the focused one`() {
         val s = screens(listOf(1), listOf(2, 3))
-        Placement.placeOnScreens(s, 0, 1, 9, 0)
+        Placement.placeOnScreens(s, 0, 1, 9, Cell(0, 0))
         assertEquals(listOf(listOf(1, 9), listOf(2, 3)), s.shape())
     }
 
     @Test
     fun `screens - the focused screen full, the next has room - there, no screen moves on`() {
         val s = screens(listOf(1, 2), listOf(3), listOf(4, 5))
-        Placement.placeOnScreens(s, 0, 1, 9, 0)
+        Placement.placeOnScreens(s, 0, 1, 9, Cell(0, 0))
         assertEquals(listOf(listOf(1, 2), listOf(9, 3), listOf(4, 5)), s.shape())
     }
 
     @Test
     fun `screens - the focused screen full, the one before has room - there`() {
         val s = screens(listOf(1), listOf(2, 3), listOf(4, 5))
-        Placement.placeOnScreens(s, 1, 2, 9, 1)
+        Placement.placeOnScreens(s, 1, 2, 9, Cell(1, 0))
         assertEquals(listOf(listOf(1, 9), listOf(2, 3), listOf(4, 5)), s.shape())
     }
 
     @Test
     fun `screens - no room next to it - a new screen right after the focused one`() {
         val s = screens(listOf(1, 2), listOf(3, 4), listOf(5, 6))
-        Placement.placeOnScreens(s, 1, 3, 9, 1)
+        Placement.placeOnScreens(s, 1, 3, 9, Cell(1, 0))
         assertEquals(listOf(listOf(1, 2), listOf(3, 4), listOf(9), listOf(5, 6)), s.shape())
     }
 
@@ -164,15 +168,15 @@ class PlacementTest {
     fun `screens - closing - a neighbour that fits moves in, else nothing moves`() {
         // (One window of the first screen closed.)
         val a = screens(listOf(1), listOf(3))
-        assertTrue(Placement.closeGap(a, 0))
+        assertTrue(Placement.closeGap(a, a[0]))
         assertEquals(listOf(listOf(1, 3), emptyList()), a.shape())
         // [1] [3 4] [5 6]: nothing fits — nothing moves (shift moved 3, 4, 5, 6).
         val b = screens(listOf(1), listOf(3, 4), listOf(5, 6))
-        assertTrue(!Placement.closeGap(b, 0))
+        assertTrue(!Placement.closeGap(b, b[0]))
         assertEquals(listOf(listOf(1), listOf(3, 4), listOf(5, 6)), b.shape())
         // [1 2] [3] [5 6]: the one before fits? No (full) — the next? No. [1] [3] [5 6], 2nd: the one before fits.
         val c = screens(listOf(1), listOf(3), listOf(5, 6))
-        assertTrue(Placement.closeGap(c, 1))
+        assertTrue(Placement.closeGap(c, c[1]))
         assertEquals(listOf(listOf(1, 3), emptyList(), listOf(5, 6)), c.shape())
     }
 }

@@ -1295,9 +1295,9 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
      * them anew; its state there is given back. A child window goes right after its window on
      * its screen (a full screen's last window onto the next screen if that has room), any other
      * by windows { newPlacement }: next to the focused one, else on a neighbour with room, else a
-     * new screen after it ("compact"); after the focused one ("right-of-focused", "beside-focused"),
-     * on the last screen ("end"), on the first with room ("original"). A full screen: on a new
-     * one right after it.
+     * new screen next to it, the screens staying near a square ("compact"); after the focused one
+     * ("right-of-focused", "beside-focused"), on the last screen ("end"), on the first with room
+     * ("original"). A full screen: on a new one near it.
      */
     internal fun placeOnScreen(view: View, workspace: Workspace, wsState: WorkspaceState): ViewState {
         val screens = wsState.readScreens()
@@ -1307,20 +1307,24 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         val placement = if (child != null) "child" else confPlaceBesideFocused()?.let { if (it) "beside-focused" else "original" } ?: confNewPlacement()
         val anchor = child ?: tiledOf(view.focusedAtOpen) ?: tiledOf(findFocusedView()?.takeIf { it !== view })
             ?: workspace.focusViewHint?.takeIf { h -> h != view.handle && wsState.viewStates[h]?.isTiled == true }
-        fun room(s: Screen) = s.windows.size < Screens.capacity(s.layout ?: Screens.defaultLayout())
+        fun room(s: Screen) = s.windows.size < Screens.capacity(Screens.layoutOf(s))
+        fun newScreenAfter(s: Screen?) {
+            val added = Screen(null, mutableListOf(view.handle))
+            if (s != null) Placement.addScreen(screens, s, added) else screens.add(added)
+        }
         val anchorScreen = anchor?.let { a -> screens.indexOfFirst { a in it.windows } }?.takeIf { it >= 0 }
         val known = placement in Placement.NAMES || placement == "child"
         when {
             placement == "child" && anchorScreen != null -> Placement.placeChildOnScreens(screens, anchorScreen, anchor, view.handle)
             placement == Placement.COMPACT || !known ->
-                Placement.placeOnScreens(screens, anchorScreen, anchor?.takeIf { anchorScreen != null }, view.handle, Screens.pageAt(wsState.i + .5, wsState.j + .5))
+                Placement.placeOnScreens(screens, anchorScreen, anchor?.takeIf { anchorScreen != null }, view.handle, Screens.cellAt(wsState.i + .5, wsState.j + .5))
             placement == "original" || (anchorScreen == null && placement != "end") -> screens.firstOrNull(::room)?.windows?.add(view.handle)
-                ?: screens.add(Screen(null, mutableListOf(view.handle)))
-            placement == "end" -> screens.lastOrNull()?.takeIf(::room)?.windows?.add(view.handle) ?: screens.add(Screen(null, mutableListOf(view.handle)))
+                ?: newScreenAfter(screens.lastOrNull())
+            placement == "end" -> screens.lastOrNull()?.takeIf(::room)?.windows?.add(view.handle) ?: newScreenAfter(screens.lastOrNull())
             else -> {
                 val s = screens[anchorScreen!!]
                 if (room(s)) s.windows.add(s.windows.indexOf(anchor) + 1, view.handle)
-                else screens.add(anchorScreen + 1, Screen(null, mutableListOf(view.handle)))
+                else newScreenAfter(s)
             }
         }
         if (!known && warnedPlacement.add(placement)) {
@@ -1973,7 +1977,7 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
 
         // On screens: the window's screen tiled anew, taking windows of the next ones (screens { pullBack }).
         // (Not for a swallowed one: hidden behind its swallower, nothing visible closed.)
-        val closedPage = s.page.takeIf { s.isTiled && s.swallowed == null && Screens.on() }
+        val closedPage = s.screen.takeIf { s.isTiled && s.swallowed == null && Screens.on() }
         fun LayoutState.withoutIt(): LayoutState {
             val r = unswallowing(view).withoutViewState(view)
             if (closedPage != null) r.workspaceStates[closedWs]?.pullBackScreens(closedPage)
@@ -2010,10 +2014,10 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         val s = state.workspaceState(ws)
         val hit = views(ws).firstOrNull { v -> s.viewStateOrNull(v)?.let { it.isTiled && i >= it.i && i < it.i + it.w && j >= it.j && j < it.j + it.h } == true }
         if (Screens.on()) {
-            val page = Screens.pageAt(i, j)
-            val first = hit ?: s.copy().readScreens().getOrNull(page)?.windows?.firstOrNull()?.let { views[it] }
+            val cell = Screens.cellAt(i, j)
+            val first = hit ?: s.copy().readScreens().firstOrNull { it.cell == cell }?.windows?.firstOrNull()?.let { views[it] }
             if (first != null) return focusView(first)
-            animateTo({ st -> null to st.settingWorkspaceState(ws, st.workspaceState(ws).focusingScreen(page)) }, "camera")
+            animateTo({ st -> null to st.settingWorkspaceState(ws, st.workspaceState(ws).focusingScreen(cell)) }, "camera")
             return
         }
         if (hit != null) return focusView(hit)
@@ -2450,7 +2454,8 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
             val ws = workspaces.firstOrNull { it.handle == wsHandle }
             if (!vs.isTiled || ws == null) return@animateTo null to s
             // (On screens: its screen, whole.)
-            if (Screens.on() && vs.page >= 0) return@animateTo null to s.replacingWorkspaceState(ws) { copy(size = 1.0).focusingScreen(vs.page) }
+            val cell = vs.screen
+            if (Screens.on() && cell != null) return@animateTo null to s.replacingWorkspaceState(ws) { copy(size = 1.0).focusingScreen(cell) }
             val size = max(1.0, max(vs.w, vs.h))
             null to s.replacingWorkspaceState(ws) { copy(size = size, i = vs.i - (size - vs.w) / 2, j = vs.j - (size - vs.h) / 2) }
         }, "camera")
@@ -2775,17 +2780,15 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     }
 
     fun moveFocusedView(di: Int, dj: Int) {
-        // On screens: it changes places with the window that way on its screen, or goes onto the next screen that way.
+        // On screens: it changes places with the window that way on its screen, or goes onto the screen that way.
         if (Screens.on()) return onScreens("move ${di} ${dj}") { view, ws, wsState, screens, k ->
             val s0 = wsState.viewState(view)
             val sameScreen = screens[k].windows.filter { it != view.handle }
             val other = sameScreen.mapNotNull { h -> wsState.viewStates[h]?.let { h to score(s0.i, s0.j, s0.w, s0.h, di, dj, it.i, it.j, it.w, it.h) } }
                 .filter { it.second < 1000.0 }.minByOrNull { it.second }?.first
-            val along = if (Screens.down()) dj else di
             when {
                 other != null -> swapIn(screens[k].windows, view.handle, other)
-                along != 0 -> toScreen(screens, k, view.handle, along)
-                else -> false
+                else -> toScreenThatWay(screens, k, view.handle, di, dj)
             }
         }
         animateTo({ s ->
@@ -2820,9 +2823,9 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
             val screens = wsState.readScreens()
             val k = screens.indexOfFirst { view.handle in it.windows }.takeIf { it >= 0 } ?: return@animateTo null to null
             if (!change(view, ws, wsState, screens, k)) return@animateTo null to null
-            wsState.writeScreens(screens)
+            wsState.writeScreens(screens, closeLines = true)
             wsState.validateStackIndices(view)
-            log.info { "Screens: $what: ${view.appId} now on screen ${wsState.viewState(view).page + 1}, place ${wsState.viewState(view).slot + 1}" }
+            log.info { "Screens: $what: ${view.appId} now on the screen at ${wsState.viewState(view).screen}, place ${wsState.viewState(view).slot + 1}" }
             null to s.settingWorkspaceState(ws, wsState.focusingView(view))
         }, "windowsMove")
     }
@@ -2837,29 +2840,57 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         return true
     }
 
-    // Window [handle] of screen [k] onto the screen [by] (1: next, -1: previous): first there going on, last going back;
-    // a full screen gives it its window there in exchange; past the last (or first) one, a screen of its own.
+    // Window [handle] of screen [k] onto the screen [by] in reading order (1: next, -1: previous):
+    // first there going on, last going back; a full screen gives it its window there in exchange;
+    // past the last (or first) one, a screen of its own.
     private fun toScreen(screens: MutableList<Screen>, k: Int, handle: Int, by: Int): Boolean {
-        val from = screens[k].windows
         val t = k + by.coerceIn(-1, 1)
-        if (t < 0 || t >= screens.size) {
-            if (from.size <= 1) return false
-            from.remove(handle)
-            screens.add(if (t < 0) 0 else screens.size, Screen(null, mutableListOf(handle)))
+        val to = screens.getOrNull(t)
+        if (to == null) {
+            if (screens[k].windows.size <= 1) return false
+            screens[k].windows.remove(handle)
+            Placement.addScreen(screens, screens[k], Screen(null, mutableListOf(handle)), before = t < 0)
             return true
         }
-        val to = screens[t].windows
-        val at = if (by > 0) 0 else to.size
-        if (to.size >= Screens.capacity(screens[t].layout ?: Screens.defaultLayout())) {
-            val back = if (by > 0) to.first() else to.last()
-            val place = from.indexOf(handle)
-            from[place] = back
-            to[to.indexOf(back)] = handle
-        } else {
-            from.remove(handle)
-            to.add(at.coerceAtMost(to.size), handle)
-        }
+        enterScreen(screens[k], to, handle, by > 0)
         return true
+    }
+
+    // Window [handle] of screen [k] onto the screen [di], [dj] from it, as [enterScreen]; no screen
+    // there: a screen of its own there (not when there is no other: nowhere to go; in a line, across it: neither).
+    private fun toScreenThatWay(screens: MutableList<Screen>, k: Int, handle: Int, di: Int, dj: Int): Boolean {
+        if (di == 0 && dj == 0) return false
+        val from = screens[k]
+        if (Screens.inLine() && (di to dj) !in Screens.directions()) return false
+        val cell = from.cell.moved(di, dj)
+        val to = screens.firstOrNull { it.cell == cell }
+        if (to != null) {
+            enterScreen(from, to, handle, di + dj > 0)
+            return true
+        }
+        if (from.windows.size > 1) {
+            from.windows.remove(handle)
+            screens.add(Screen(null, mutableListOf(handle), cell))
+            return true
+        }
+        if (screens.size == 1 || Screens.inLine()) return false
+        from.cell = cell
+        return true
+    }
+
+    // [handle] from [from] onto [to]: at its start going on ([onward]), at its end going back; a
+    // full screen gives it its window there in exchange.
+    private fun enterScreen(from: Screen, to: Screen, handle: Int, onward: Boolean) {
+        val there = to.windows
+        if (there.size >= Screens.capacity(Screens.layoutOf(to))) {
+            val back = if (onward) there.first() else there.last()
+            val place = from.windows.indexOf(handle)
+            from.windows[place] = back
+            there[there.indexOf(back)] = handle
+        } else {
+            from.windows.remove(handle)
+            there.add(if (onward) 0 else there.size, handle)
+        }
     }
 
     /** The focused window onto the next screen ([by] 1) or the one before (-1). */
@@ -2892,18 +2923,18 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
             // (No window: the screen in view.)
             val ws = activeWorkspace()
             val wsState = state.workspaceState(ws)
-            val page = Screens.pageAt(wsState.i + .5, wsState.j + .5)
+            val cell = Screens.cellAt(wsState.i + .5, wsState.j + .5)
             animateTo({ s ->
                 val next = s.workspaceState(ws).copy()
-                next.pageLayouts[page] = name ?: Screens.nextLayout(Screens.layoutOf(next, page))
+                next.pageLayouts[cell] = name ?: Screens.nextLayout(Screens.layoutOf(next, cell))
                 null to s.settingWorkspaceState(ws, next)
             }, "windowsMove")
             return
         }
         onScreens("layout") { _, _, _, screens, k ->
-            val layout = name ?: Screens.nextLayout(screens[k].layout ?: Screens.defaultLayout())
+            val layout = name ?: Screens.nextLayout(Screens.layoutOf(screens[k]))
             screens[k].layout = layout
-            log.info { "Screen ${k + 1}: layout $layout" }
+            log.info { "The screen at ${screens[k].cell}: layout $layout" }
             true
         }
     }
@@ -2914,8 +2945,13 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         val ws = activeWorkspace()
         val wsState = state.workspaceState(ws)
         val screens = wsState.readScreens()
-        val page = findFocusedView()?.let { wsState.viewStateOrNull(it)?.page } ?: Screens.pageAt(wsState.i + .5, wsState.j + .5)
-        val target = screens.getOrNull(page + by)?.windows?.firstOrNull() ?: return
+        val cell = findFocusedView()?.let { wsState.viewStateOrNull(it)?.screen } ?: Screens.cellAt(wsState.i + .5, wsState.j + .5)
+        val k = screens.indexOfFirst { it.cell == cell }
+        // (In reading order; from the view on no screen: the first one after it, or before.)
+        val target = (if (k >= 0) screens.getOrNull(k + by) else {
+            val after = screens.indexOfFirst { Screens.READING.compare(it.cell, cell) > 0 }.let { if (it < 0) screens.size else it }
+            screens.getOrNull(if (by > 0) after + by - 1 else after + by)
+        })?.windows?.firstOrNull() ?: return
         views[target]?.let(::focusView)
     }
 
@@ -2930,7 +2966,7 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
                 val next = wsState0.copy()
                 // (Wider: the right edge right; on the screen's edge, resizeOnScreen moves the left one — so it goes the other way.)
                 val vs = next.viewState(view)
-                val (oi, oj) = Screens.origin(vs.page)
+                val (oi, oj) = Screens.origin(vs.screen ?: Screens.cellAt(next.i + .5, next.j + .5))
                 val rightOnEdge = vs.i - oi + vs.w > 1 - 1e-4
                 val bottomOnEdge = vs.j - oj + vs.h > 1 - 1e-4
                 val dx = di * step * (if (rightOnEdge) -1 else 1)

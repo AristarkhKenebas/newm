@@ -403,7 +403,7 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
         if (Screens.on()) {
             val placed = runCatching { wm.placeOnScreen(this, ws, wsState.copy()) }.getOrNull()
             if (placed != null) {
-                val result = reducerTiled(up, wm.state, ViewState(i = placed.i, j = placed.j, w = placed.w, h = placed.h), ws, wsState.focusingScreen(placed.page), ignoreMinSize = true)
+                val result = reducerTiled(up, wm.state, ViewState(i = placed.i, j = placed.j, w = placed.w, h = placed.h), ws, wsState.focusingScreen(placed.screen ?: Cell(0, 0)), ignoreMinSize = true)
                 result.box = Box.ZERO
                 result.floating = false
                 return result
@@ -619,7 +619,7 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
         val wsState2 = referenceWsState.focusingView(this)
         val state1 = state.settingWorkspaceState(ws, wsState1)
         val state2 = referenceState.settingWorkspaceState(ws, wsState2)
-        log.info { "$appId on screen ${placed.page + 1}, place ${placed.slot + 1}" }
+        log.info { "$appId on the screen at ${placed.screen}, place ${placed.slot + 1}" }
         focus()
         wm.focusBorders.updateFocus(this, state1 to state2)
         return state1 to state2

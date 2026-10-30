@@ -196,7 +196,7 @@ class LayoutBehaviourTest {
     // --- screens (screens { })
 
     private fun screens(vararg extra: Pair<String, Any?>, windows: Map<String, Any?> = emptyMap()): Map<String, Any?> =
-        mapOf("screens" to mapOf("enabled" to true, *extra), "windows" to windows)
+        mapOf("screens" to mapOf("enabled" to true, "overflow" to "right", *extra), "windows" to windows) // (one line of screens here; the grid: ScreensGridTest)
 
     @Test
     fun `screens - two windows share a screen, the third opens on the next one`() = withNewm(screens()) { t ->

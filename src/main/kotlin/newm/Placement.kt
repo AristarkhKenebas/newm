@@ -19,8 +19,8 @@ private val confPullBackMode = configuredValue("screens.pull_back_mode", "compac
  * compact around what you are looking at — the free place next to the focused window that
  * keeps all windows' box small and near a square, with the smallest move of the view; nothing
  * moves aside unless no place next to the focused window is free (then as few windows as can be).
- * On screens the same along the screens: the focused one's screen, a neighbour with room, a new
- * screen right after it.
+ * On screens the same over the screens: the focused one's screen, a neighbour with room, a new
+ * screen next to it where the whole stays nearest a square.
  */
 internal object Placement {
     const val COMPACT = "compact"
@@ -187,56 +187,109 @@ internal object Placement {
     }
 
     /**
-     * On screens: the new window [handle] onto [screens] by "compact", next to [anchor] (the
-     * focused window) on its screen [k]: there if it has room, else at the near end of a
-     * neighbouring screen with room (the next, then the one before), else on a new screen
-     * right after it (the fewest screens move on). Null [k]: the screen in view, [page].
+     * [added] as a new screen of [screens], near [at]. In a line of screens right after it (the
+     * screens after it move on; [before]: right before it). In a grid at the free place next
+     * to it that keeps the screens' box nearest a square; none free next to it: the free place
+     * nearest it that does.
      */
-    fun placeOnScreens(screens: MutableList<Screen>, k: Int?, anchor: Int?, handle: Int, page: Int) {
-        fun room(s: Screen) = s.windows.size < Screens.capacity(s.layout ?: Screens.defaultLayout())
-        if (screens.isEmpty()) {
-            screens += Screen(null, mutableListOf(handle))
-            return
+    fun addScreen(screens: MutableList<Screen>, at: Screen, added: Screen, before: Boolean = false) {
+        if (Screens.inLine()) {
+            val (dc, dr) = Screens.directions()[0]
+            if (before) {
+                added.cell = at.cell.moved(-dc, -dr)
+                for (s in screens) if (Screens.READING.compare(s.cell, at.cell) < 0) s.cell = s.cell.moved(-dc, -dr)
+            } else {
+                added.cell = at.cell.moved(dc, dr)
+                for (s in screens) if (Screens.READING.compare(s.cell, at.cell) > 0) s.cell = s.cell.moved(dc, dr)
+            }
+        } else {
+            added.cell = freeCellNear(screens.map { it.cell }, at.cell)
         }
-        val at = k ?: page.coerceIn(0, screens.size - 1)
-        val s = screens[at]
-        when {
-            room(s) -> {
-                val after = anchor?.let { s.windows.indexOf(it) }?.takeIf { it >= 0 }
-                s.windows.add(if (after != null) after + 1 else s.windows.size, handle)
-                log.info { "Compact: the new window on screen ${at + 1}, with the focused one" }
+        screens.add(added)
+    }
+
+    /** The place for a new screen near [at] among the screens at [taken], as [addScreen] says. */
+    fun freeCellNear(taken: Collection<Cell>, at: Cell): Cell {
+        val used = taken.toSet()
+        val order = listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1)
+        var distance = 1
+        while (true) {
+            // The free cells [distance] steps from [at], in the order the sides are tried.
+            val free = ArrayList<Cell>()
+            for ((side, d) in order.withIndex()) {
+                val (nextC, nextR) = order[(side + 1) % order.size]
+                for (k in 0 until distance) {
+                    val c = at.moved(d.first * (distance - k) + nextC * k, d.second * (distance - k) + nextR * k)
+                    if (c !in used) free += c
+                }
             }
-            at + 1 < screens.size && room(screens[at + 1]) -> {
-                screens[at + 1].windows.add(0, handle)
-                log.info { "Compact: screen ${at + 1} full, the new window on the next one (${at + 2}), which had room" }
+            if (free.isNotEmpty()) {
+                val i0 = used.minOf { it.col }; val i1 = used.maxOf { it.col }
+                val j0 = used.minOf { it.row }; val j1 = used.maxOf { it.row }
+                fun width(c: Cell) = max(i1, c.col) - min(i0, c.col) + 1
+                fun height(c: Cell) = max(j1, c.row) - min(j0, c.row) + 1
+                // Smallest square around all, smallest box, nearest a square; ties in the sides' order.
+                return free.minWith(compareBy({ max(width(it), height(it)) }, { width(it) * height(it) }, { abs(width(it) - height(it)) }))
             }
-            at > 0 && room(screens[at - 1]) -> {
-                screens[at - 1].windows.add(handle)
-                log.info { "Compact: screen ${at + 1} full, the new window on the one before (${at}), which had room" }
-            }
-            else -> {
-                screens.add(at + 1, Screen(null, mutableListOf(handle)))
-                log.info { "Compact: no room next to screen ${at + 1}: a new screen after it (${screens.size - at - 2} screens move on)" }
-            }
+            distance++
         }
     }
 
     /**
+     * On screens: the new window [handle] onto [screens] by "compact", next to [anchor] (the
+     * focused window) on its screen [k]: there if it has room, else at the near end of a
+     * neighbouring screen with room (right, below, left, above), else on a new screen next to it
+     * ([addScreen]). Null [k]: the screen in view, at [viewCell] (none there: a new one there).
+     */
+    fun placeOnScreens(screens: MutableList<Screen>, k: Int?, anchor: Int?, handle: Int, viewCell: Cell) {
+        fun room(s: Screen) = s.windows.size < Screens.capacity(Screens.layoutOf(s))
+        if (screens.isEmpty()) {
+            screens += Screen(null, mutableListOf(handle), if (Screens.inLine()) Screens.cellOfPage(0) else viewCell)
+            return
+        }
+        val s = if (k != null) screens[k] else screens.firstOrNull { it.cell == viewCell } ?: run {
+            if (Screens.inLine()) screens.last() else {
+                screens += Screen(null, mutableListOf(handle), viewCell)
+                log.info { "Compact: no screen in view: a new one there ($viewCell)" }
+                return
+            }
+        }
+        if (room(s)) {
+            val after = anchor?.let { s.windows.indexOf(it) }?.takeIf { it >= 0 }
+            s.windows.add(if (after != null) after + 1 else s.windows.size, handle)
+            log.info { "Compact: the new window on the screen at ${s.cell}, with the focused one" }
+            return
+        }
+        for ((dc, dr) in Screens.directions()) {
+            val n = screens.firstOrNull { it.cell == s.cell.moved(dc, dr) } ?: continue
+            if (!room(n)) continue
+            // (The end near the screen it came from: going on the first place, going back the last.)
+            if (dc + dr > 0) n.windows.add(0, handle) else n.windows.add(handle)
+            log.info { "Compact: the screen at ${s.cell} full, the new window on the one at ${n.cell}, which had room" }
+            return
+        }
+        addScreen(screens, s, Screen(null, mutableListOf(handle)))
+        log.info { "Compact: no room around the screen at ${s.cell}: a new screen at ${screens.last().cell}" }
+    }
+
+    /**
      * A child window [child] of [parent] on screen [k]: right after its window there; on a
-     * full screen at the start of the next one if that has room, else on a new screen right
-     * after it.
+     * full screen at the start of the next one that way if that has room, else on a new
+     * screen near it.
      */
     fun placeChildOnScreens(screens: MutableList<Screen>, k: Int, parent: Int, child: Int) {
-        fun room(s: Screen) = s.windows.size < Screens.capacity(s.layout ?: Screens.defaultLayout())
+        fun room(s: Screen) = s.windows.size < Screens.capacity(Screens.layoutOf(s))
         val s = screens[k]
-        val next = screens.getOrNull(k + 1)
-        when {
-            room(s) -> s.windows.add(s.windows.indexOf(parent) + 1, child)
-            next != null && room(next) -> {
-                next.windows.add(0, child)
-                log.info { "Child window: screen ${k + 1} full, onto the next one (it had room)" }
-            }
-            else -> screens.add(k + 1, Screen(null, mutableListOf(child)))
+        if (room(s)) {
+            s.windows.add(s.windows.indexOf(parent) + 1, child)
+            return
+        }
+        val next = Screens.directions().filter { (dc, dr) -> dc + dr > 0 }.firstNotNullOfOrNull { (dc, dr) -> screens.firstOrNull { it.cell == s.cell.moved(dc, dr) && room(it) } }
+        if (next != null) {
+            next.windows.add(0, child)
+            log.info { "Child window: the screen at ${s.cell} full, onto the one at ${next.cell} (it had room)" }
+        } else {
+            addScreen(screens, s, Screen(null, mutableListOf(child)))
         }
     }
 
@@ -249,21 +302,20 @@ internal object Placement {
     private val warned = HashSet<String>()
 
     /**
-     * After a window of screen [k] of [screens] went (screens { pullBack }, "compact"): a
-     * neighbouring screen whose windows all fit into its room moves in (the next one first),
-     * so one screen fewer; else nothing moves. True if anything changed.
+     * After a window of the screen [here] of [screens] went (screens { pullBack }, "compact"): a
+     * neighbouring screen whose windows all fit into its room moves in (right, below, left,
+     * above; the one earlier in reading order stays), so one screen fewer; else nothing moves.
+     * True if anything changed.
      */
-    fun closeGap(screens: MutableList<Screen>, k: Int): Boolean {
-        fun cap(s: Screen) = Screens.capacity(s.layout ?: Screens.defaultLayout())
-        val here = screens.getOrNull(k) ?: return false
+    fun closeGap(screens: List<Screen>, here: Screen): Boolean {
         if (here.windows.isEmpty()) return false
-        for (a in listOf(k, k - 1)) {
-            val left = screens.getOrNull(a) ?: continue
-            val right = screens.getOrNull(a + 1) ?: continue
-            if (right.windows.isEmpty() || left.windows.size + right.windows.size > cap(left)) continue
-            left.windows += right.windows
-            right.windows.clear()
-            log.info { "Screens: a window closed; screens ${a + 1} and ${a + 2} fit on one: put together" }
+        for ((dc, dr) in Screens.directions()) {
+            val other = screens.firstOrNull { it.cell == here.cell.moved(dc, dr) } ?: continue
+            val (first, second) = if (Screens.READING.compare(here.cell, other.cell) < 0) here to other else other to here
+            if (second.windows.isEmpty() || first.windows.size + second.windows.size > Screens.capacity(Screens.layoutOf(first))) continue
+            first.windows += second.windows
+            second.windows.clear()
+            log.info { "Screens: a window closed; the screens at ${first.cell} and ${second.cell} fit on one: put together" }
             return true
         }
         return false
