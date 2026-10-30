@@ -153,7 +153,8 @@ does nothing (the rest works):
 
 ## Memory and the processor
 
-- **How much memory newm uses.** Idle with a few windows newm's Java takes about 400 MB
+- **How much memory newm uses.** Idle, without windows, on a real GPU newm's Java takes about 250 MB
+  (`light`: about 230, `bare`: about 200), some 60 MB more once every menu was opened, 60 MB more under software rendering
   (`grep VmRSS /proc/$(pgrep -f newm.MainKt)/status`). Its heap is kept small (G1, aiming at under
   96 MB, at most 1 GB); different memory options: `NEWM_GC_OPTS="-XX:+UseZGC -Xmx1g" newm`
   (they replace newm's own), more options: `JAVA_OPTS`.

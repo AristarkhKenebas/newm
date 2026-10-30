@@ -28,8 +28,8 @@ internal val WARMUP_MENUS = listOf("card", "quick", "volume", "network", "blueto
 
 // Those drawn ahead unless told otherwise (a card first: a program may send one right after the
 // start). Every menu cost 3-8 MB for good, all of them ~50 MB (classes, compiled code, fonts) of
-// which the launcher, by far the slowest the first time (0.3-0.7 s against ~50), takes little:
-// measured, the other menus open only some 60-80 ms slower the first time.
+// which the launcher, by far the slowest the first time (0.25-0.5 s, ~1 s without a bar), takes
+// little: measured, the other menus open only some 20-80 ms slower the first time.
 private val confMenus = configuredValue("warmup.menus", listOf("card", "launcher"))
 
 /**

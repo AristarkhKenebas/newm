@@ -24,9 +24,9 @@ screenshots, the lock screen. For small machines and long battery life.
 ## bare: only windows
 
 No bar and no panels, no menus drawn ahead, no clipboard history, a small still picture. newm at its
-smallest: about 190 MB idle. Notifications, the lock screen, the launcher (`Super+D`) and the keys'
+smallest: about 200 MB idle. Notifications, the lock screen, the launcher (`Super+D`) and the keys'
 help (`Super+/`) still work; each is a little slower the first time it opens (the launcher about
-0.6 s instead of 50 ms).
+1 s instead of a quarter of a second).
 
 ## showcase: the dragon's eye
 

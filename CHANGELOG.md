@@ -54,7 +54,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
   `focus { hideWhileMoving = true }` to hide it as before.
 - Java's young part of the heap is at most 16 MB (was 24): ~25 MB less at the highest when many menus open in a row.
 - The package holds Skia's native code only for the processor it was built on, 12 MB less on disk (`-Pnewm.allProcessors=true`: both).
-- Only the launcher and a notification card are drawn ahead after the start, not all twelve menus (`warmup { menus }` chooses; all of them as before: list them): ~50 MB less at idle for good, the other menus open some 60-80 ms slower the first time.
+- Only the launcher and a notification card are drawn ahead after the start, not all twelve menus (`warmup { menus }` chooses; all of them as before: list them): ~50 MB less at idle for good, the other menus open some 20-80 ms slower the first time.
 - With nothing drawn ahead (`warmup { enabled = false }`) the start's garbage is still given back.
 - A big wallpaper picture keeps only the pixels your monitors need (half again the biggest one's long side; `background { maxSide }`: another number, `-1` all of them), and is decoded without a second copy: less memory at the start and in the GPU. Read again when a bigger monitor comes.
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows
