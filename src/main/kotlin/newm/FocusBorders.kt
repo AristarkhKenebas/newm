@@ -32,6 +32,9 @@ private val confGlowColor = configuredValue("focus.glow_color", "auto")
 private val confScaleWithZoom = configuredValue("focus.scale_with_zoom", true)
 private val confMinZoomScale = configuredValue("focus.min_zoom_scale", 0.4)
 
+// No border while a window is moved or resized.
+private val confHideWhileMoving = configuredValue("focus.hide_while_moving", false)
+
 private val log = dev.caulis.log.Logger("focus")
 
 /**
@@ -148,8 +151,8 @@ class FocusBorders(private val wm: Layout) : Animatable {
         if (!confEnabled()) return
         // A menu of newm's has the keys (the launcher, the clipboard): no window looks chosen.
         if (wm.caulis.desktop.keyboardWidget != null) return
-        // A window being moved or resized: it is chosen plainly, no border (it lagged behind it).
-        if (wm.overlay is MoveResizeOverlay || wm.overlay is MoveResizeFloatingOverlay) return
+        // A window being moved or resized: the border goes along, unless focus { hideWhileMoving } says none.
+        if (confHideWhileMoving() && (wm.overlay is MoveResizeOverlay || wm.overlay is MoveResizeFloatingOverlay)) return
         setBox()
         if (current === Current.NONE || place.alpha <= 0f) {
             glide = null

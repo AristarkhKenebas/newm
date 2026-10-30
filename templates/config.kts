@@ -127,6 +127,7 @@ focus {
     // glowColor = "auto"                    // "auto": the colours' accent; or "#RRGGBB"
     // scaleWithZoom = true                  // zoomed out, border and glow shrink with the windows
     // minZoomScale = 0.4                    // to at most this share of them
+    // hideWhileMoving = false               // no border while a window is moved or resized
 }
 
 // --- Animations -----------------------------------------------------------------------------

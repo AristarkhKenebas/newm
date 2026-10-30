@@ -1018,6 +1018,9 @@ class FocusSection internal constructor(values: MutableMap<String, Any?>) : Sect
 
     /** The smallest share of them that leaves, 0..1 (0.4); the border stays at least 1 pixel wide. */
     var minZoomScale by setting<Double>("min_zoom_scale")
+
+    /** No border while a window is moved or resized (false: the border goes along). */
+    var hideWhileMoving by setting<Boolean>("hide_while_moving")
 }
 
 class SpecialWorkspaceSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {

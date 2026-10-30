@@ -97,4 +97,34 @@ class BorderFollowsTest {
             assertTrue(abs((last.box.w - last.place.width) / 2 - 4.0) < 0.01, "off: as set")
         }
     }
+
+    @Test
+    fun `the border follows a window being moved, and may stay hidden as before`() {
+        fun moved(settings: Map<String, Any?>) = run {
+            var frames = emptyList<Frame>()
+            withNewm(settings + mapOf("gesture_bindings" to mapOf("move_resize" to listOf(null, "move-1", "swipe-2")))) { t ->
+                t.open("w1")
+                t.open("w2")
+                Thread.sleep(1200)
+                val g = NewmGesture("move-1")
+                frames = record(t, 0.0) { assertTrue(t.layout.gesture(g), "the drag is taken") }
+                val all = java.util.Collections.synchronizedList(ArrayList<Frame>())
+                t.onLoop { t.layout.focusBorders.onDrawn = { p, b -> all += Frame(p, b, null, System.nanoTime()) } }
+                for (n in 1..40) {
+                    t.onLoop { g.update(mapOf("delta_x" to n * 0.005, "delta_y" to n * 0.005, "delta2_s" to 0.0)) }
+                    Thread.sleep(16)
+                }
+                t.onLoop { t.layout.focusBorders.onDrawn = null }
+                frames = all.toList()
+                t.onLoop { g.terminate() }
+                t.settle()
+            }
+            frames
+        }
+        val follows = moved(slow(false))
+        assertTrue(follows.map { it.place.x }.distinct().size > 3, "it moves, its border drawn: ${follows.size} frames")
+        assertTrue(follows.maxOf { off(it) } < 0.01, "on it at each frame")
+        val hidden = moved(mapOf("focus" to mapOf("hide_while_moving" to true)))
+        assertTrue(hidden.size <= 2, "hidden once the drag runs: ${hidden.size} frames") // (the drag starts with the next frame)
+    }
 }

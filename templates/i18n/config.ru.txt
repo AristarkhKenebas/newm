@@ -997,3 +997,6 @@ ru: при отдалении рамка и свечение уменьшают�
 
 en: to at most this share of them
 ru: не меньше этой доли от них
+
+en: no border while a window is moved or resized
+ru: без рамки, пока окно перемещают или меняют его размер

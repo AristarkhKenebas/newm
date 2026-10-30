@@ -46,6 +46,8 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ### Changed
 - The focus border and glow shrink with the windows when zoomed out (the overview):
   `focus { scaleWithZoom = true; minZoomScale = 0.4 }`. Set `scaleWithZoom = false` for the old look.
+- The focus border now goes along with a window being moved or resized instead of disappearing. Set
+  `focus { hideWhileMoving = true }` to hide it as before.
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows
   (focus) and Super+Shift+arrows (move the window) besides Super+H/J/K/L.
 - The "scales" wallpaper is drawn as the dragon-eye's scales now: overlapping, of many shapes,
