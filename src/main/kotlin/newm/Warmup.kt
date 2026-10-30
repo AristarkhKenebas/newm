@@ -17,11 +17,20 @@ import newm.bar.PopupKind
 
 private val log = Logger("warmup")
 
-// warmup { enabled = true; restMillis = 800; compose = true; collect = true }
+// warmup { enabled = true; menus = listOf("card", "launcher"); restMillis = 800; compose = true; collect = true }
 private val confEnabled = configuredValue("warmup.enabled", true)
 private val confRestMillis = configuredValue("warmup.rest_ms", 800)
 private val confCollect = configuredValue("warmup.collect", true)
 private val confOwnThread = configuredValue("warmup.own_thread", true)
+
+/** All that can be drawn ahead (warmup { menus }). */
+internal val WARMUP_MENUS = listOf("card", "quick", "volume", "network", "bluetooth", "battery", "power", "calendar", "colors", "launcher", "keys", "clipboard")
+
+// Those drawn ahead unless told otherwise (a card first: a program may send one right after the
+// start). Every menu cost 3-8 MB for good, all of them ~50 MB (classes, compiled code, fonts) of
+// which the launcher, by far the slowest the first time (0.3-0.7 s against ~50), takes little:
+// measured, the other menus open only some 60-80 ms slower the first time.
+private val confMenus = configuredValue("warmup.menus", listOf("card", "launcher"))
 
 /**
  * True inside a menu drawn ahead (Warmup): what a menu does when it opens (a Wi-Fi scan, asking
@@ -51,18 +60,30 @@ internal class Warmup(private val wm: Layout) {
 
     private val items: List<Pair<Pair<Int, Int>, @Composable () -> Unit>> by lazy {
         val bar = wm.barsNow().firstOrNull()
-        val popups = if (bar == null) emptyList() else listOf(
-            PopupKind.QUICK, PopupKind.VOLUME, PopupKind.NETWORK, PopupKind.BLUETOOTH, PopupKind.BATTERY, PopupKind.POWER, PopupKind.CALENDAR, PopupKind.COLORS,
-        ).map { kind ->
-            val popup = Popup(kind, bar, 0.0)
+        fun popup(kind: PopupKind): Pair<Pair<Int, Int>, @Composable () -> Unit>? = bar?.let {
+            val popup = Popup(kind, it, 0.0)
             (POPUP_WIDEST + 2 * POPUP_SHADOW to POPUP_TALLEST + 2 * POPUP_SHADOW) to @Composable { PopupContent(wm.barModel, popup) }
         }
-        // (A card first: a program may send one right after the start.)
-        listOf((480 to 260) to @Composable { newm.bar.WarmNotificationCard(wm.barModel) }) + popups + listOf(
-            (720 to 560) to @Composable { LauncherPanel(wm, emptyList(), 0) },
-            (1060 to 700) to @Composable { KeyHelpPanel(wm) },
-            (980 to 620) to @Composable { wm.clipboardHistory.WarmPanel() },
-        )
+        confMenus().mapNotNull { name ->
+            when (name) {
+                "card" -> (480 to 260) to @Composable { newm.bar.WarmNotificationCard(wm.barModel) }
+                "quick" -> popup(PopupKind.QUICK)
+                "volume" -> popup(PopupKind.VOLUME)
+                "network" -> popup(PopupKind.NETWORK)
+                "bluetooth" -> popup(PopupKind.BLUETOOTH)
+                "battery" -> popup(PopupKind.BATTERY)
+                "power" -> popup(PopupKind.POWER)
+                "calendar" -> popup(PopupKind.CALENDAR)
+                "colors" -> popup(PopupKind.COLORS)
+                "launcher" -> (720 to 560) to @Composable { LauncherPanel(wm, emptyList(), 0) }
+                "keys" -> (1060 to 700) to @Composable { KeyHelpPanel(wm) }
+                "clipboard" -> (980 to 620) to @Composable { wm.clipboardHistory.WarmPanel() }
+                else -> {
+                    log.warn("warmup.menus: there is no \"$name\" (there are ${WARMUP_MENUS.joinToString()})")
+                    null
+                }
+            }
+        }
     }
 
     private val widget: ComposeWidget by lazy {
@@ -72,7 +93,12 @@ internal class Warmup(private val wm: Layout) {
     }
 
     fun start() {
-        if (!confEnabled()) return log.info { "Menus are not drawn ahead (warmup.enabled = false)" }
+        if (!confEnabled() || confMenus().isEmpty()) {
+            log.info { "Menus are not drawn ahead (warmup { enabled, menus })" }
+            // (The start's garbage still goes, once its other work is over.)
+            wm.caulis.after(AFTER_THE_START_MILLIS) { freeAfterwards() }
+            return
+        }
         wm.caulis.after(2500) { if (confOwnThread()) startOnThread() else step(0, again = false) }
     }
 
@@ -145,6 +171,11 @@ internal class Warmup(private val wm: Layout) {
             .onFailure { log.warn("Drawing ahead failed: $it") }
         log.trace { "Drawn ahead #$index${if (again) " again" else ""} in ${(System.nanoTime() - started) / 1_000_000} ms" }
         wm.caulis.after(120) { if (again) step(index + 1, again = false) else step(index, again = true) }
+    }
+
+    private companion object {
+        // With nothing drawn ahead: when the start's garbage is given back.
+        const val AFTER_THE_START_MILLIS = 8000L
     }
 
     // The start's garbage given back (Java grew its heap to 100-230 MB for the start and gave it

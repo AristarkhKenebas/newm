@@ -360,8 +360,15 @@ class NewmConfig(
 }
 
 class WarmupSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
-    /** newm's menus drawn once, off screen, a moment after the start: their first opening is quick (true). */
+    /** Menus drawn once, off screen, a moment after the start: their first opening is quick ([menus]) (true). */
     var enabled by setting<Boolean>("enabled")
+
+    /**
+     * Which are drawn ahead: "card", "quick", "volume", "network", "bluetooth", "battery", "power",
+     * "calendar", "colors", "launcher", "keys", "clipboard" (default: "card", "launcher"); the
+     * others are a little slower the first time. Each one stays in memory: classes, compiled code, fonts.
+     */
+    var menus by setting<List<String>>("menus")
 
     /** Each is drawn only once the pointer rested this long, in milliseconds (800): the start's other work goes first. */
     var restMillis by setting<Int>("rest_ms")

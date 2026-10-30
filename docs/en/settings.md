@@ -53,6 +53,7 @@ what they change: each costs a little at the start and saves a stutter later.)
 | Setting | Default | What |
 |---|---|---|
 | `enabled` | `true` | newm's menus drawn once, off screen, a moment after the start: their first opening is quick |
+| `menus` | `listOf("card", "launcher")` | which are drawn ahead: `"card"`, `"quick"`, `"volume"`, `"network"`, `"bluetooth"`, `"battery"`, `"power"`, `"calendar"`, `"colors"`, `"launcher"`, `"keys"`, `"clipboard"`. All of them keep ~50 MB more for good; the ones left out open some 60-80 ms slower the first time |
 | `restMillis` | `800` | each menu is drawn ahead only once the pointer rested this long (ms): the start's other work goes first |
 | `ownThread` | `true` | the menus (and the bars, before newm shows) are drawn ahead on a thread of their own, never holding the compositor (nothing they do when opened — a Wi-Fi scan, Bluetooth, sound, commands — happens then); `false`: on the compositor's thread, one a frame, as before (each holds the pointer ~0.1–0.3 s) |
 | `compose` | `true` | Compose (the bar, the menus) made ready on a thread of its own while newm starts (else the bar's first frame holds the compositor ~0.7 s) |
