@@ -1,7 +1,6 @@
 package newm
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,9 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,17 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
@@ -50,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.caulis.compose.ComposeWidget
 import dev.caulis.compose.SceneSize
 import dev.caulis.core.DrawingLevel
@@ -63,9 +53,9 @@ import kotlinx.coroutines.withContext
 import newm.bar.BarColors
 import newm.bar.Glyph
 import newm.bar.GlyphIcon
-import newm.ui.kit.softShadow
 import newm.bar.tr
 import newm.bar.verbatim
+import newm.ui.kit.*
 
 private val log = Logger("taskmanager")
 
@@ -201,7 +191,7 @@ internal class TaskManager(private val wm: Layout) {
     @Composable
     private fun TaskManagerPanel() {
         val colors = wm.barModel.colorsNow()
-        val text = remember(colors) { TextStyle(color = colors.text, fontSize = 13.sp) }
+        val text = remember(colors, ui().body) { TextStyle(color = colors.text, fontSize = ui().body) }
         var snapshot by remember { mutableStateOf<ProcessSnapshot?>(null) }
         val historyCpu = remember { History(confHistory()) }
         val historyMemory = remember { History(confHistory()) }
@@ -271,58 +261,53 @@ internal class TaskManager(private val wm: Layout) {
             }
         }
 
-        val shape = RoundedCornerShape(16.dp)
-        Box(Modifier.fillMaxSize().padding(14.dp).softShadow(16.dp, 12.dp).background(colors.island.copy(alpha = 0.98f), shape).border(1.dp, colors.edge, shape).clip(shape)) {
-            Column(Modifier.fillMaxSize().padding(12.dp)) {
+        val shape = ui().shapeLg
+        Box(Modifier.fillMaxSize().padding(14.dp).kitSurface(colors, shape, ui().lg, ui().elevationHigh).clip(shape)) {
+            Column(Modifier.fillMaxSize().padding(ui().spaceMd.dp)) {
                 // The top: moves it.
                 Row(Modifier.fillMaxWidth().height(34.dp).pointerInput(Unit) {
                     awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Press) startDrag(false) }
                 }, verticalAlignment = Alignment.CenterVertically) {
                     GlyphIcon(Glyph.GAUGE, colors.accent, 18.dp)
-                    Spacer(Modifier.width(8.dp))
-                    BasicText(tr("Task manager"), style = text.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
+                    Spacer(Modifier.width(ui().spaceSm.dp))
+                    BasicText(tr("Task manager"), style = text.copy(fontSize = ui().title, fontWeight = FontWeight.SemiBold))
                     Spacer(Modifier.weight(1f))
-                    IconButton(if (pinned) Glyph.UNPIN else Glyph.PIN, if (pinned) colors.accent else colors.dim) { pinned = !pinned }
-                    Spacer(Modifier.width(4.dp))
-                    IconButton(Glyph.CLOSE, colors.dim) { close() }
+                    IconButton(if (pinned) Glyph.UNPIN else Glyph.PIN, colors, 28.dp, tint = if (pinned) colors.accent else colors.dim, quiet = true) { pinned = !pinned }
+                    Spacer(Modifier.width(ui().spaceXs.dp))
+                    IconButton(Glyph.CLOSE, colors, 28.dp, tint = colors.dim, quiet = true) { close() }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(ui().spaceSm.dp))
                 // The whole machine.
                 val s = snapshot
                 Row(Modifier.fillMaxWidth().height(92.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Overview(tr("Processor"), if (s == null) "" else "${Math.round(s.cpu)} %", tr("%s cores").replace("%s", (s?.cores ?: 0).toString()), historyCpu, tick, colors.accent, colors, text, Modifier.weight(1f))
                     Overview(tr("Memory"), if (s == null) "" else LauncherDetails.sizeWords(s.memoryUsed), if (s == null) "" else tr("of %s").replace("%s", LauncherDetails.sizeWords(s.memoryTotal)), historyMemory, tick, colors.warning, colors, text, Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(ui().spaceSm.dp))
                 // The search (the keys are here while it shows).
-                Row(Modifier.fillMaxWidth().height(34.dp).background(colors.text.copy(alpha = 0.06f), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GlyphIcon(Glyph.SEARCH, colors.dim, 16.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        if (search.isEmpty()) BasicText(tr("Search processes"), style = text.copy(color = colors.dim))
-                        BasicTextField(search, { search = it }, Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { e ->
-                            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                            val q = asking
-                            if (q != null) return@onPreviewKeyEvent when (e.key) {
-                                Key.Enter, Key.NumPadEnter -> { end(false, q); true }
-                                Key.Escape -> { asking = null; true }
-                                else -> true
-                            }
-                            when (e.key) {
-                                Key.DirectionDown -> { step(1); true }
-                                Key.DirectionUp -> { step(-1); true }
-                                Key.Delete -> { ask(); true }
-                                Key.Escape -> {
-                                    if (search.isNotEmpty()) search = "" else close()
-                                    true
-                                }
-                                else -> false
-                            }
-                        }, singleLine = true, textStyle = text,
-                            // (No caret until something is typed: its blinking redrew the whole table twice a second.)
-                            cursorBrush = SolidColor(if (search.isEmpty()) Color.Unspecified else colors.accent))
+                Field(
+                    search, { search = it }, colors, text, height = 34.dp, ring = false, focus = focus,
+                    placeholder = tr("Search processes"),
+                    // (No caret until something is typed: its blinking redrew the whole table twice a second.)
+                    caretWhenEmpty = false,
+                    leading = { GlyphIcon(Glyph.SEARCH, colors.dim, 16.dp) },
+                    trailing = { BasicText(shownRows.size.toString(), style = text.copy(color = colors.dim, fontSize = ui().label)) },
+                ) { key ->
+                    val q = asking
+                    if (q != null) when (key) {
+                        Key.Enter, Key.NumPadEnter -> { end(false, q); true }
+                        Key.Escape -> { asking = null; true }
+                        else -> true
+                    } else when (key) {
+                        Key.DirectionDown -> { step(1); true }
+                        Key.DirectionUp -> { step(-1); true }
+                        Key.Delete -> { ask(); true }
+                        Key.Escape -> {
+                            if (search.isNotEmpty()) search = "" else close()
+                            true
+                        }
+                        else -> false
                     }
-                    BasicText(shownRows.size.toString(), style = text.copy(color = colors.dim, fontSize = 12.sp))
                 }
                 Spacer(Modifier.height(6.dp))
                 // The table.
@@ -344,7 +329,7 @@ internal class TaskManager(private val wm: Layout) {
                         val on = r.pid == chosen
                         Row(
                             Modifier.fillMaxWidth().height(28.dp)
-                                .background(if (on) colors.accent.copy(alpha = 0.2f) else Color.Transparent, RoundedCornerShape(7.dp))
+                                .background(if (on) colors.selected else Color.Transparent, ui().shapeXs)
                                 .pointerInput(r.pid) {
                                     awaitPointerEventScope {
                                         while (true) if (awaitPointerEvent().type == PointerEventType.Press) {
@@ -365,14 +350,10 @@ internal class TaskManager(private val wm: Layout) {
                 Spacer(Modifier.height(6.dp))
                 // The bottom: what is said, end task, the corner to resize by.
                 Row(Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                    BasicText(said, style = text.copy(color = colors.warning, fontSize = 12.sp), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    BasicText(said, style = text.copy(color = colors.warning, fontSize = ui().label), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val can = row() != null
-                    Box(Modifier.height(30.dp).background(if (can) colors.danger.copy(alpha = 0.85f) else colors.text.copy(alpha = 0.06f), RoundedCornerShape(9.dp)).pointerInput(can) {
-                        awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release && can) ask() }
-                    }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                        BasicText(tr("End task"), style = text.copy(color = if (can) Color.White else colors.dim))
-                    }
-                    Spacer(Modifier.width(8.dp))
+                    Button("End task", colors, text, PillKind.DANGER_SOLID, enabled = can) { ask() }
+                    Spacer(Modifier.width(ui().spaceSm.dp))
                     Box(Modifier.size(20.dp).pointerInput(Unit) {
                         awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Press) startDrag(true) }
                     }.drawBehind {
@@ -384,16 +365,16 @@ internal class TaskManager(private val wm: Layout) {
             // The question before ending anything.
             asking?.let { r ->
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)), contentAlignment = Alignment.Center) {
-                    Column(Modifier.width(380.dp).background(colors.island, RoundedCornerShape(14.dp)).border(1.dp, colors.edge, RoundedCornerShape(14.dp)).padding(16.dp)) {
-                        BasicText(tr("End “%s”?").replace("%s", verbatim(r.name)).let(::tr), style = text.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Column(Modifier.width(380.dp).kitSurface(colors, ui().shapeMd, ui().md).padding(ui().spaceLg.dp)) {
+                        BasicText(tr("End “%s”?").replace("%s", verbatim(r.name)).let(::tr), style = text.copy(fontSize = ui().title, fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(6.dp))
                         BasicText(tr("What it has not saved may be lost."), style = text.copy(color = colors.dim))
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(ui().spaceMd.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Spacer(Modifier.weight(1f))
-                            DialogButton(tr("Cancel"), colors.text.copy(alpha = 0.1f), colors.text) { asking = null }
-                            DialogButton(tr("Force"), colors.text.copy(alpha = 0.1f), colors.danger) { end(true, r) }
-                            DialogButton(tr("End task"), colors.danger, Color.White) { end(false, r) }
+                            Button("Cancel", colors, text) { asking = null }
+                            Button("Force", colors, text, PillKind.DANGER) { end(true, r) }
+                            Button("End task", colors, text, PillKind.DANGER_SOLID) { end(false, r) }
                         }
                     }
                 }
@@ -402,27 +383,11 @@ internal class TaskManager(private val wm: Layout) {
     }
 
     @Composable
-    private fun IconButton(glyph: Glyph, tint: Color, action: () -> Unit) {
-        Box(Modifier.size(28.dp).pointerInput(action) {
-            awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) action() }
-        }, contentAlignment = Alignment.Center) { GlyphIcon(glyph, tint, 16.dp) }
-    }
-
-    @Composable
-    private fun DialogButton(words: String, fill: Color, ink: Color, action: () -> Unit) {
-        Box(Modifier.height(30.dp).background(fill, RoundedCornerShape(9.dp)).pointerInput(action) {
-            awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) action() }
-        }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-            BasicText(words, style = TextStyle(color = ink, fontSize = 13.sp))
-        }
-    }
-
-    @Composable
     private fun Heading(words: String, colors: BarColors, text: TextStyle, modifier: Modifier, align: TextAlign, action: () -> Unit) {
         Box(modifier.fillMaxHeight().pointerInput(action) {
             awaitPointerEventScope { while (true) if (awaitPointerEvent().type == PointerEventType.Release) action() }
         }, contentAlignment = Alignment.CenterStart) {
-            BasicText(words, style = text.copy(color = colors.dim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, textAlign = align), modifier = Modifier.fillMaxWidth(), maxLines = 1)
+            BasicText(words, style = text.copy(color = colors.dim, fontSize = ui().caption, fontWeight = FontWeight.SemiBold, textAlign = align), modifier = Modifier.fillMaxWidth(), maxLines = 1)
         }
     }
 
@@ -430,7 +395,7 @@ internal class TaskManager(private val wm: Layout) {
     @Composable
     private fun Overview(name: String, value: String, note: String, history: History, tick: Int, tint: Color, colors: BarColors, text: TextStyle, modifier: Modifier) {
         val path = remember { Path() }
-        Box(modifier.fillMaxHeight().background(colors.text.copy(alpha = 0.05f), RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).drawBehind {
+        Box(modifier.fillMaxHeight().kitPanel(colors).clip(ui().shapeMd).drawBehind {
             @Suppress("UNUSED_EXPRESSION") tick
             val n = history.size
             if (n < 2) return@drawBehind
@@ -449,9 +414,9 @@ internal class TaskManager(private val wm: Layout) {
             drawPath(path, tint.copy(alpha = 0.14f))
         }.padding(10.dp)) {
             Column {
-                BasicText(name, style = text.copy(color = colors.dim, fontSize = 11.sp, fontWeight = FontWeight.SemiBold))
-                BasicText(value, style = text.copy(fontSize = 19.sp, fontWeight = FontWeight.SemiBold))
-                BasicText(note, style = text.copy(color = colors.dim, fontSize = 11.sp))
+                BasicText(name, style = text.copy(color = colors.dim, fontSize = ui().caption, fontWeight = FontWeight.SemiBold))
+                BasicText(value, style = text.copy(fontSize = ui().headline, fontWeight = FontWeight.SemiBold))
+                BasicText(note, style = text.copy(color = colors.dim, fontSize = ui().caption))
             }
         }
     }

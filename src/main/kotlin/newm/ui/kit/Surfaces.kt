@@ -102,7 +102,8 @@ fun Dot(colors: UiColors, size: Dp = 7.dp) = Box(Modifier.size(size).background(
 
 /**
  * A text field: [placeholder] while empty, [mask] hiding the letters, [ring] drawn when the keys
- * are in it; [leading] before the text; [onKey] sees keys first (true: taken).
+ * are in it; [leading] before the text, [trailing] after it; [onKey] sees keys first (true: taken).
+ * Without [caretWhenEmpty] no caret until something is typed (its blinking redraws all around it).
  */
 @Composable
 fun Field(
@@ -117,6 +118,8 @@ fun Field(
     ring: Boolean = true,
     focus: FocusRequester? = null,
     leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    caretWhenEmpty: Boolean = true,
     onKey: (Key) -> Boolean = { false },
 ) {
     val shape = ui().shapeSm
@@ -132,11 +135,12 @@ fun Field(
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty() && placeholder.isNotEmpty()) BasicText(placeholder, style = text.copy(color = colors.dim))
             BasicTextField(
-                value, onChange, singleLine = true, textStyle = text, cursorBrush = SolidColor(colors.accent),
+                value, onChange, singleLine = true, textStyle = text, cursorBrush = SolidColor(if (value.isEmpty() && !caretWhenEmpty) Color.Unspecified else colors.accent),
                 visualTransformation = if (mask) PasswordVisualTransformation() else VisualTransformation.None,
                 keyboardActions = KeyboardActions(),
                 modifier = Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier).onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && onKey(e.key) },
             )
         }
+        trailing?.invoke()
     }
 }

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +25,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asComposeImageBitmap
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -35,7 +35,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -45,6 +44,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import newm.bar.BarColors
 import java.nio.file.Path
+import newm.ui.kit.*
 
 // launcher { previewSize = 1024; previewMaxMegabytes = 256; previewMaxPixels = 40_000_000; detailWidth = 0.56 }
 private val confPreviewSize = configuredValue("panels.launcher.preview_size", 1024)
@@ -111,44 +111,43 @@ internal fun LauncherDetailSide(extras: LauncherExtras, colors: BarColors, text:
 @Composable
 private fun DetailContent(extras: LauncherExtras, colors: BarColors, text: TextStyle, wm: Layout) {
     val detail = extras.detail
-    val shape = RoundedCornerShape(14.dp)
-    Column(Modifier.padding(start = 10.dp).fillMaxSize().background(colors.text.copy(alpha = 0.05f), shape).clip(shape).padding(12.dp)) {
+    Column(Modifier.padding(start = 10.dp).fillMaxSize().kitPanel(colors).clip(ui().shapeMd).padding(ui().spaceMd.dp)) {
         if (detail == null) {
             if (extras.detailOf != null) BasicText(newm.bar.tr("Nothing more about this"), style = text.copy(color = colors.dim))
             return@Column
         }
         val preview = extras.preview
         if (preview != null) {
-            Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 80.dp).background(colors.text.copy(alpha = 0.04f), RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().weight(1f).heightIn(min = 80.dp).kitPanel(colors, ui().shapeSm).clip(ui().shapeSm), contentAlignment = Alignment.Center) {
                 Image(preview, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, filterQuality = FilterQuality.Medium)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(ui().spaceSm.dp))
         } else if (detail.picture != null) {
-            Box(Modifier.fillMaxWidth().weight(1f).background(colors.text.copy(alpha = 0.04f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().weight(1f).kitPanel(colors, ui().shapeSm), contentAlignment = Alignment.Center) {
                 newm.bar.GlyphIcon(newm.bar.Glyph.PICTURE, colors.dim, 32.dp)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(ui().spaceSm.dp))
         }
-        BasicText(detail.title, style = text.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        BasicText(detail.title, style = text.copy(fontSize = ui().title, fontWeight = FontWeight.SemiBold), maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (detail.subtitle.isNotBlank() && detail.facts.none { it.second == detail.subtitle }) {
-            BasicText(detail.subtitle, style = text.copy(color = colors.dim, fontSize = 12.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            BasicText(detail.subtitle, style = text.copy(color = colors.dim, fontSize = ui().label), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(ui().spaceSm.dp))
         val size = extras.previewSize
         for ((name, value) in detail.facts + listOfNotNull(size?.let { newm.bar.tr("Picture") to "${it.first} × ${it.second}" })) {
             Row(Modifier.fillMaxWidth().padding(vertical = 1.5.dp)) {
-                BasicText(name, style = text.copy(color = colors.dim, fontSize = 12.sp), modifier = Modifier.width(84.dp), maxLines = 1)
-                BasicText(value, style = text.copy(fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                BasicText(name, style = text.copy(color = colors.dim, fontSize = ui().label), modifier = Modifier.width(84.dp), maxLines = 1)
+                BasicText(value, style = text.copy(fontSize = ui().label), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(ui().spaceSm.dp))
         val actions = detail.actions
         LazyColumn(if (preview == null && detail.picture == null) Modifier.weight(1f).fillMaxWidth() else Modifier.heightIn(max = 170.dp).fillMaxWidth()) {
             itemsIndexed(actions) { i, action ->
                 val lit = extras.actionAt == i
                 Box(
                     Modifier.fillMaxWidth().height(32.dp)
-                        .background(if (lit) colors.accent.copy(alpha = 0.22f) else colors.text.copy(alpha = 0f), RoundedCornerShape(8.dp))
+                        .background(if (lit) colors.selected else Color.Transparent, ui().shapeSm)
                         .pointerInput(action) {
                             awaitPointerEventScope {
                                 while (true) when (awaitPointerEvent().type) {
@@ -162,7 +161,12 @@ private fun DetailContent(extras: LauncherExtras, colors: BarColors, text: TextS
                             }
                         }.padding(horizontal = 8.dp),
                     contentAlignment = Alignment.CenterStart,
-                ) { BasicText(newm.bar.tr(action.name), style = text.copy(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (lit) Marker(colors, 16.dp)
+                        BasicText(newm.bar.tr(action.name), style = text.copy(fontSize = ui().body), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
             }
         }
     }

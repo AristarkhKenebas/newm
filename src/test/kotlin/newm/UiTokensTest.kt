@@ -29,4 +29,14 @@ class UiTokensTest {
         assertEquals(UiTokens.JADEFIRE, NewmThemes.JADEFIRE.ui)
         assertTrue(UiTokens.JADEFIRE.marker && !UiTokens.DEFAULT.marker)
     }
+
+    @Test
+    fun `the launcher's panels, graphs and the task manager take corners and type sizes from the tokens`() {
+        val fixed = Regex("""RoundedCornerShape\(\d|\b\d+(\.\d+)?\.sp\b""")
+        for (name in listOf("LauncherDetailPanel", "LauncherGraphs", "TaskManager")) {
+            val code = java.io.File("src/main/kotlin/newm/$name.kt").readText()
+            assertEquals(emptyList(), fixed.findAll(code).map { it.value }.toList(), "$name.kt")
+            assertTrue("ui()" in code, "$name.kt uses the tokens")
+        }
+    }
 }

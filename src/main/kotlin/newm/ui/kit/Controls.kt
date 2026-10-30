@@ -416,22 +416,23 @@ internal fun TileRow(
     }
 }
 
-/** How a [Button] looks: the main one (filled), a quiet one (tinted), a warning one, a bare one. */
-internal enum class PillKind { PRIMARY, TONAL, DANGER, GHOST }
+/** How a [Button] looks: the main one (filled), a quiet one (tinted), a warning one, a filled warning one (what ends something), a bare one. */
+internal enum class PillKind { PRIMARY, TONAL, DANGER, DANGER_SOLID, GHOST }
 
-/** A rounded button with words (and a picture before them); [small]: a little lower; [ringed]: the keyboard is on it. */
+/** A rounded button with words (and a picture before them); [small]: a little lower; [ringed]: the keyboard is on it; not [enabled]: faint, a click does nothing. */
 @Composable
-internal fun Button(label: String, colors: UiColors, text: TextStyle, kind: PillKind = PillKind.TONAL, glyph: Glyph? = null, modifier: Modifier = Modifier, small: Boolean = false, ringed: Boolean = false, onClick: () -> Unit) {
+internal fun Button(label: String, colors: UiColors, text: TextStyle, kind: PillKind = PillKind.TONAL, glyph: Glyph? = null, modifier: Modifier = Modifier, small: Boolean = false, ringed: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
-    val (bg, fg) = when (kind) {
+    val (bg, fg) = if (!enabled) colors.fill to colors.dim else when (kind) {
         PillKind.PRIMARY -> (if (hovered) colors.accent.copy(alpha = 0.88f) else colors.accent) to onAccent(colors)
         PillKind.TONAL -> colors.accent.copy(alpha = if (hovered) ui().selected + 0.08f else ui().selected) to colors.text
         PillKind.DANGER -> colors.danger.copy(alpha = if (hovered) ui().selected + 0.08f else ui().selected) to colors.danger
+        PillKind.DANGER_SOLID -> (if (hovered) colors.danger.copy(alpha = 0.88f) else colors.danger) to Color.White
         PillKind.GHOST -> (if (hovered) colors.hover else Color.Transparent) to colors.text
     }
     Row(
-        modifier.height(if (small) 26.dp else 30.dp).then(if (ringed) Modifier.border(2.dp, colors.accent, ui().pill) else Modifier).clip(ui().pill).background(bg).hoverable(source).onClick(onClick = onClick).padding(horizontal = if (small) 10.dp else 14.dp),
+        modifier.height(if (small) 26.dp else 30.dp).then(if (ringed) Modifier.border(2.dp, colors.accent, ui().pill) else Modifier).clip(ui().pill).background(bg).hoverable(source).onClick(enabled, onClick).padding(horizontal = if (small) 10.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glyph != null) {

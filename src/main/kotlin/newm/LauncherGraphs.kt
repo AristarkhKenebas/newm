@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,13 +48,13 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.caulis.log.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import newm.bar.BarColors
 import kotlin.math.exp
+import newm.ui.kit.*
 
 private val log = Logger("launcher")
 
@@ -179,7 +178,7 @@ internal fun GraphPanel(session: GraphSession, colors: BarColors, text: TextStyl
     }
     Row(modifier) {
         GraphSide(session, palette, colors, text, onAppend, onRemove, Modifier.width(290.dp).fillMaxHeight())
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(ui().spaceSm.dp))
         GraphCanvas(session, palette, colors, Modifier.weight(1f).fillMaxHeight())
     }
 }
@@ -191,36 +190,36 @@ private fun GraphSide(session: GraphSession, palette: List<Color>, colors: BarCo
         // The calculators: each adds a curve of its kind.
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((label, more) in listOf("y(x)" to "sin(x)", "Parametric" to "(cos(3t), sin(2t))", "Polar" to "r = 1 + cos(t)")) {
-                Chip(newm.bar.tr(label), colors, text) { onAppend(more) }
+                Chip(label, false, colors, text) { onAppend(more) }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(ui().spaceSm.dp))
         var color = 0
         query.items.forEachIndexed { i, item ->
             val curve = item.curve
             val tint = if (curve != null) palette[color++ % palette.size] else colors.warning
             Row(Modifier.fillMaxWidth().height(if (curve == null) 44.dp else 32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).background(tint, CircleShape))
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(ui().spaceSm.dp))
                 Column(Modifier.weight(1f)) {
-                    BasicText(item.source, style = text.copy(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (item.error != null) BasicText(newm.bar.tr(item.error), style = text.copy(color = colors.warning, fontSize = 11.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    BasicText(item.source, style = text.copy(fontSize = ui().body), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (item.error != null) BasicText(newm.bar.tr(item.error), style = text.copy(color = colors.warning, fontSize = ui().caption), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Box(Modifier.size(24.dp).clicks { onRemove(i) }, contentAlignment = Alignment.Center) { newm.bar.GlyphIcon(newm.bar.Glyph.CLOSE, colors.dim, 14.dp) }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(ui().spaceSm.dp))
         val variables = query.variables
         if (variables.isNotEmpty()) {
-            BasicText(newm.bar.tr("Variables").uppercase(), style = text.copy(color = colors.dim, fontSize = 10.sp))
-            Spacer(Modifier.height(4.dp))
+            BasicText(newm.bar.tr("Variables").uppercase(), style = text.copy(color = colors.dim, fontSize = ui().caption))
+            Spacer(Modifier.height(ui().spaceXs.dp))
             // (Few, and scrolled away from nothing: more than fit are not drawn.)
             for (letter in variables.take(8)) VariableSlider(session, letter, colors, text)
         }
         Spacer(Modifier.weight(1f))
-        BasicText(newm.bar.tr("The wheel or fingers zoom, a drag moves, Esc goes back"), style = text.copy(color = colors.dim, fontSize = 11.sp))
+        BasicText(newm.bar.tr("The wheel or fingers zoom, a drag moves, Esc goes back"), style = text.copy(color = colors.dim, fontSize = ui().caption))
         Spacer(Modifier.height(6.dp))
-        Chip(newm.bar.tr("Back to the start"), colors, text) {
+        Chip("Back to the start", false, colors, text) {
             session.moved = false
             session.start(session.size.width)
         }
@@ -232,21 +231,14 @@ private fun Modifier.clicks(action: () -> Unit): Modifier = this.pointerInput(ac
 }
 
 @Composable
-private fun Chip(label: String, colors: BarColors, text: TextStyle, action: () -> Unit) {
-    Box(Modifier.height(26.dp).background(colors.text.copy(alpha = 0.08f), RoundedCornerShape(8.dp)).clicks(action).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
-        BasicText(label, style = text.copy(fontSize = 12.sp), maxLines = 1)
-    }
-}
-
-@Composable
 private fun VariableSlider(session: GraphSession, letter: Char, colors: BarColors, text: TextStyle) {
     val low = confSliderMin()
     val high = confSliderMax().let { if (it > low) it else low + 1 }
     val value = session.values[letter] ?: 1.0
     Row(Modifier.fillMaxWidth().height(28.dp), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(letter.toString(), style = text.copy(fontSize = 13.sp), modifier = Modifier.width(16.dp))
+        BasicText(letter.toString(), style = text.copy(fontSize = ui().body), modifier = Modifier.width(16.dp))
         val part = ((value - low) / (high - low)).toFloat().coerceIn(0f, 1f)
-        val track = colors.text.copy(alpha = 0.16f)
+        val track = colors.fillHover
         val accent = colors.accent
         Box(Modifier.weight(1f).fillMaxHeight().pointerInput(letter, low, high) {
             fun set(x: Float) {
@@ -273,7 +265,7 @@ private fun VariableSlider(session: GraphSession, letter: Char, colors: BarColor
             drawRoundRect(accent, Offset(0f, y - 2.dp.toPx()), Size(size.width * part, 4.dp.toPx()), CornerRadius(r))
             drawCircle(accent, 6.dp.toPx(), Offset(size.width * part, y))
         })
-        BasicText(graphLabel(value), style = text.copy(fontSize = 12.sp, color = colors.dim), modifier = Modifier.width(44.dp).padding(start = 8.dp), maxLines = 1)
+        BasicText(graphLabel(value), style = text.copy(fontSize = ui().label, color = colors.dim), modifier = Modifier.width(44.dp).padding(start = 8.dp), maxLines = 1)
     }
 }
 
@@ -310,12 +302,12 @@ private fun GraphCanvas(session: GraphSession, palette: List<Color>, colors: Bar
     }
     val paths = remember { ArrayList<Path>() }
     val latest by rememberUpdatedState(lines)
-    val shape = RoundedCornerShape(14.dp)
+    val shape = ui().shapeMd
     val zoomSpeed = confZoomSpeed()
     val spacing = confSpacing().coerceIn(30, 400).toDouble()
-    val labelStyle = TextStyle(color = colors.dim, fontSize = 10.sp)
+    val labelStyle = TextStyle(color = colors.dim, fontSize = ui().caption)
     Box(
-        modifier.clip(shape).background(colors.text.copy(alpha = 0.04f), shape)
+        modifier.clip(shape).kitPanel(colors, shape)
             .onSizeChanged { s ->
                 session.size = s
                 // (It grows: the first view keeps fitting until someone moves it.)
