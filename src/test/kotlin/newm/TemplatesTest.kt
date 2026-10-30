@@ -26,7 +26,7 @@ class TemplatesTest {
 
     @Test
     fun `each compiles and its notes have their words in every language`() {
-        for (name in listOf("light", "calm", "classic")) {
+        for (name in listOf("light", "bare", "calm", "classic")) {
             val source = text(name)
             run(source)
             for (language in TemplateText.LANGUAGES) {
@@ -48,6 +48,17 @@ class TemplatesTest {
         @Suppress("UNCHECKED_CAST") val focus = values["focus"] as Map<String, Any?>
         assertEquals(false, focus["animate_on_change"])
         assertTrue("theme" !in values)
+    }
+
+    @Test
+    fun `the bare one has no bar and nothing drawn ahead`() {
+        val values = run(text("bare"))
+        @Suppress("UNCHECKED_CAST") val panels = values["panels"] as Map<String, Any?>
+        @Suppress("UNCHECKED_CAST") val bar = (panels["top_bar"] as Map<String, Any?>)["native"] as Map<String, Any?>
+        assertEquals(false, bar["enabled"])
+        @Suppress("UNCHECKED_CAST") val warmup = values["warmup"] as Map<String, Any?>
+        assertEquals(false, warmup["enabled"])
+        assertEquals(false, warmup["compose"])
     }
 
     @Test

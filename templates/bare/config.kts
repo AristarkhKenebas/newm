@@ -1,0 +1,99 @@
+// newm — the bare one: only windows on the wall, as little memory as newm can take.
+//
+// No bar, no panels, no menus drawn ahead, no clipboard history; a small still picture. Notifications,
+// the lock screen, the launcher and the keys' help still work, each a moment slower the first
+// time. To use it: move this file to ~/.config/newm/config.kts (keep your own as config.kts.bak)
+// and save. The other ready ones: docs/en/templates.md.
+
+// A still picture: drawn once, no work per frame.
+background {
+    path = "resource:wallpaper-small.jpg"    // a small copy: fewer pixels in memory
+    mode = "static"                          // not moving with the view
+}
+
+// Nothing drawn ahead, Compose not loaded until something of it first shows.
+warmup {
+    enabled = false
+    compose = false
+}
+
+colors { source = "wallpaper"; style = "neutral" }   // colours from the picture
+
+// Plain windows: no see-through, no blur, a thin border that does not move by itself.
+view {
+    cornerRadius = 0.0
+    padding = 4.0
+}
+focus {
+    width = 2.0
+    animateOnChange = false                  // the border is there at once
+}
+
+// Only the view gliding; nothing else moves.
+animations {
+    preset = "newm"
+    millis = 120
+    curve = "ease-out"
+    animation("windows", enabled = false)
+    animation("overview", millis = 160)
+    animation("notifications", enabled = false)
+    animation("specialWorkspace", enabled = false)
+    animation("backgroundIn", enabled = false)
+}
+
+panels {
+    topBar { enabled = false }               // no bar: Super+D finds programs, Super+Slash shows the keys
+    lock { preset = "minimal"; backdrop = "color"; backdropColor = "#101418" }   // no picture on the lock
+}
+
+// Less kept in memory: menus not shown give theirs back after 10 seconds, and often.
+compositor {
+    keepHiddenMenusSeconds = 10
+    trimMemoryEveryMinutes = 1
+}
+clipboard { enabled = false }                // no history kept
+
+input {
+    tapToClick = true
+    naturalScroll = true
+    focusFollowsMouse = true
+}
+
+val terminal = defaultTerminal()
+
+keys {
+    bind("Super+Return",          "launch", terminal, description = "Open a terminal")
+    bind("Super+D",               "launcher")
+    bind("Super+H",               "focus-left")
+    bind("Super+J",               "focus-down")
+    bind("Super+K",               "focus-up")
+    bind("Super+L",               "focus-right")
+    bind("Super+Left",            "focus-left")
+    bind("Super+Down",            "focus-down")
+    bind("Super+Up",              "focus-up")
+    bind("Super+Right",           "focus-right")
+    bind("Super+Shift+H",         "move-window-left")
+    bind("Super+Shift+J",         "move-window-down")
+    bind("Super+Shift+K",         "move-window-up")
+    bind("Super+Shift+L",         "move-window-right")
+    bind("Super+Shift+Left",      "move-window-left")
+    bind("Super+Shift+Down",      "move-window-down")
+    bind("Super+Shift+Up",        "move-window-up")
+    bind("Super+Shift+Right",     "move-window-right")
+    bind("Super",                 "overview")
+    bind("Super+Q",               "close-window")
+    bind("Super+F",               "fullscreen")
+    bind("Super+M",               "special-workspace")
+    bind("Super+Shift+M",         "to-special-workspace")
+    bind("Super+Slash",           "key-help")
+    bind("Super+P",               "lock")
+    bind("Super+Shift+S",         "screenshot")
+    bind("Print",                 "screenshot")
+    bind("Super+Shift+C",         "reload")
+    bind("Super+Shift+Escape",    "logout")
+    bind("BrightnessUp",          "caulis", "brightness +5", description = "Brighter")
+    bind("BrightnessDown",        "caulis", "brightness -5", description = "Darker")
+    bind("VolumeUp",              "caulis", "volume +5", description = "Louder")
+    bind("VolumeDown",            "caulis", "volume -5", description = "Quieter")
+    bind("Mute",                  "caulis", "volume mute", description = "Sound off, and on")
+}

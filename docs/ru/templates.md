@@ -2,13 +2,13 @@
 
 [English](../en/templates.md) · **Русский**
 
-newm пишет четыре готовые конфигурации рядом с вашей, в `~/.config/newm/` (существующие остаются).
+newm пишет пять готовых конфигураций рядом с вашей, в `~/.config/newm/` (существующие остаются).
 Каждая — полный `config.kts` с заметкой на каждой строке. Чтобы переключиться, сохраните свою и скопируйте:
 
 ```sh
 cd ~/.config/newm
 mv config.kts config.kts.bak
-cp light/config.kts config.kts      # или calm/, classic/, showcase/
+cp light/config.kts config.kts      # или bare/, calm/, classic/, showcase/
 ```
 
 После сохранения применяется сразу. Назад: `mv config.kts.bak config.kts`.
@@ -20,6 +20,12 @@ cp light/config.kts config.kts      # или calm/, classic/, showcase/
 машин и долгой батареи.
 
 ![light](../assets/templates/light.png)
+
+## bare: только окна
+
+Без панели, без заранее нарисованных меню, без истории буфера, маленькая неподвижная картинка. Самый
+маленький newm: около 190 МБ в простое. Уведомления, блокировка, лаунчер (`Super+D`) и справка по клавишам
+(`Super+/`) работают; каждый в первый раз открывается чуть дольше (лаунчер около 0,6 с вместо 50 мс).
 
 ## showcase: глаз дракона
 

@@ -2,13 +2,13 @@
 
 **English** · [Русский](../ru/templates.md)
 
-newm writes four ready configurations next to your own, in `~/.config/newm/` (existing ones stay).
+newm writes five ready configurations next to your own, in `~/.config/newm/` (existing ones stay).
 Each is a complete `config.kts` with a note on every line. To switch, keep your own and copy one:
 
 ```sh
 cd ~/.config/newm
 mv config.kts config.kts.bak
-cp light/config.kts config.kts      # or calm/, classic/, showcase/
+cp light/config.kts config.kts      # or bare/, calm/, classic/, showcase/
 ```
 
 Saved, it applies at once. Back: `mv config.kts.bak config.kts`.
@@ -20,6 +20,13 @@ memory back after 10 seconds. Everything still works: the launcher, notification
 screenshots, the lock screen. For small machines and long battery life.
 
 ![light](../assets/templates/light.png)
+
+## bare: only windows
+
+No bar and no panels, no menus drawn ahead, no clipboard history, a small still picture. newm at its
+smallest: about 190 MB idle. Notifications, the lock screen, the launcher (`Super+D`) and the keys'
+help (`Super+/`) still work; each is a little slower the first time it opens (the launcher about
+0.6 s instead of 50 ms).
 
 ## showcase: the dragon's eye
 

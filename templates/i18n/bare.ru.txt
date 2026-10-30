@@ -1,0 +1,52 @@
+# The notes of bare/config.kts in Russian (see config.ru.txt).
+
+en: newm — the bare one: only windows on the wall, as little memory as newm can take.
+ru: newm — голая: только окна на стене, как можно меньше памяти.
+
+en: No bar, no panels, no menus drawn ahead, no clipboard history; a small still picture. Notifications,
+ru: Без панели, без заранее нарисованных меню, без истории буфера обмена; маленькая неподвижная картинка. Уведомления,
+
+en: the lock screen, the launcher and the keys' help still work, each a moment slower the first
+ru: экран блокировки, лаунчер и справка по клавишам работают, каждый в первый раз чуть дольше
+
+en: time. To use it: move this file to ~/.config/newm/config.kts (keep your own as config.kts.bak)
+ru: открывается. Как включить: переместите этот файл в ~/.config/newm/config.kts (свой сохраните как config.kts.bak)
+
+en: and save. The other ready ones: docs/en/templates.md.
+ru: и сохраните. Другие готовые: docs/ru/templates.md.
+
+en: A still picture: drawn once, no work per frame.
+ru: Неподвижная картинка: нарисована один раз, без работы на каждый кадр.
+
+en: a small copy: fewer pixels in memory
+ru: маленькая копия: меньше пикселей в памяти
+
+en: not moving with the view
+ru: не движется вместе с видом
+
+en: Nothing drawn ahead, Compose not loaded until something of it first shows.
+ru: Ничего не рисуется заранее, Compose не загружается, пока что-то из него не покажется.
+
+en: colours from the picture
+ru: цвета из картинки
+
+en: Plain windows: no see-through, no blur, a thin border that does not move by itself.
+ru: Простые окна: без прозрачности и размытия, тонкая рамка, которая сама не движется.
+
+en: the border is there at once
+ru: рамка появляется сразу
+
+en: Only the view gliding; nothing else moves.
+ru: Плавно движется только вид; больше ничего.
+
+en: no bar: Super+D finds programs, Super+Slash shows the keys
+ru: панели нет: Super+D ищет программы, Super+Slash показывает клавиши
+
+en: no picture on the lock
+ru: без картинки на блокировке
+
+en: Less kept in memory: menus not shown give theirs back after 10 seconds, and often.
+ru: Меньше в памяти: меню, которые не показаны, отдают свою через 10 секунд, и часто.
+
+en: no history kept
+ru: история не хранится
