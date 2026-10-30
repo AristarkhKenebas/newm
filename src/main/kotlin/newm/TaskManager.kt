@@ -318,7 +318,9 @@ internal class TaskManager(private val wm: Layout) {
                                 }
                                 else -> false
                             }
-                        }, singleLine = true, textStyle = text, cursorBrush = SolidColor(colors.accent))
+                        }, singleLine = true, textStyle = text,
+                            // (No caret until something is typed: its blinking redrew the whole table twice a second.)
+                            cursorBrush = SolidColor(if (search.isEmpty()) Color.Unspecified else colors.accent))
                     }
                     BasicText(shownRows.size.toString(), style = text.copy(color = colors.dim, fontSize = 12.sp))
                 }
