@@ -22,6 +22,13 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ### Changed
 - The showcase configuration: four windows a screen in a grid (was two in columns), and Super+arrows
   (focus) and Super+Shift+arrows (move the window) besides Super+H/J/K/L.
+- The "dragon-eye" wallpaper is now a dragon's face, not an eye floating in the dark. The iris
+  and the pupil stay as they were (they still follow the pointer); around them there are heavy
+  scaled lids with a wet rim, a brow ridge throwing its shadow, iridescent overlapping scales
+  flowing round the eye, horns, the snout and a mouth with a little fire inside. The lids breathe
+  and blink, the third eyelid sliding across first. It costs more than before, about 7 ms a frame
+  at 1080p on an integrated Ryzen GPU by estimate; `background { resolution = 0.75 }` makes that
+  a little over half (`eyeSize` and `blink` work as before).
 
 ### Fixed
 - Tests: the headless compositor tests are skipped, with the reason in the report, on machines with

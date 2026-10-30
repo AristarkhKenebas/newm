@@ -19,8 +19,8 @@ Saved, it applies at once. Every line has a note saying what it does and what el
 
 - **`theme = "jadefire"`**: jade and amber on near-black green — the bar's islands, its menus,
   the notification cards, the lock screen and the launcher in the same colours.
-- **A wallpaper that watches you**: `background { shader = "dragon-eye" }` — a breathing iris
-  whose slit pupil follows the pointer and narrows when it moves fast. It moves and zooms with
+- **A wallpaper that watches you**: `background { shader = "dragon-eye" }` — a dragon's face close
+  up, whose slit pupil follows the pointer and narrows when it moves fast. It moves and zooms with
   the view like a picture, is drawn 30 times a second only while it is seen (15 on battery),
   and stands still after two minutes without input.
 - **A glowing focus border**: the shader `"jadefire"`, jade flowing into amber with a spark

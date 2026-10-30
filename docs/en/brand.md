@@ -14,7 +14,7 @@ It sets, wherever your configuration says nothing itself:
   colours menu offers it too);
 - **the focus border**: the shader `"jadefire"` — jade flowing into amber along the border, a
   spark going round, an urgent window pulsing ember (`focus { shader = "jadefire"; fps = 30 }`: its flow drawn 30 times a second);
-- **the wallpaper**: `"dragon-eye"`, a breathing iris whose slit pupil follows the pointer
+- **the wallpaper**: `"dragon-eye"`, a dragon's face close up, whose slit pupil follows the pointer
   (`background { shader = "dragon-eye" }`). A picture of your own (`background { path }`) keeps
   its place.
 
@@ -65,7 +65,7 @@ newm's moving wallpapers are drawn in these colours (each takes `shaderColors` o
 
 | Name | What |
 |---|---|
-| `dragon-eye` | a breathing reptile iris; the slit pupil follows the pointer and narrows when it moves fast; blinks now and then |
+| `dragon-eye` | close up on a dragon's head: heavy scaled lids with a wet rim, a brow ridge throwing its shadow, iridescent overlapping scales flowing round the eye, horns, the snout and a mouth with fire inside; the iris breathes, the slit pupil follows the pointer and narrows when it moves fast; the lids breathe too and blink now and then, the third eyelid sliding across first |
 | `ember-sky` | jade and amber curtains of light over a night sky; embers rise and gather round the pointer |
 | `scales` | iridescent dragon scales in the dark; ripples run out from each click |
 | `deep-forest` | a calm, misty dark green; glowing spores drift along slow currents and step aside for the pointer |
