@@ -71,6 +71,16 @@ class DataConfigTest {
     }
 
     @Test
+    fun `the wallpaper's size and the menus drawn ahead, from data`() {
+        val (settings, problems) = DataConfig.settings(
+            mapOf("background" to mapOf("max_side" to 1920), "warmup" to mapOf("menus" to listOf("launcher"))), Caulis(), "config.json",
+        )
+        assertEquals(emptyList(), problems)
+        assertEquals(1920, (settings["background"] as Map<*, *>)["max_side"])
+        assertEquals(listOf("launcher"), (settings["warmup"] as Map<*, *>)["menus"])
+    }
+
+    @Test
     fun `the JSON template, and a mistake named`() {
         val file = template("config.json")
         try {
