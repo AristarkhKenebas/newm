@@ -1006,3 +1006,18 @@ ru: без рамки, пока окно перемещают или меняю�
 
 en: a glow around its focused window, pixels (-1: nearly to the screen's edge; 0: as focus { })
 ru: свечение вокруг окна в фокусе, пиксели (-1: почти до края экрана; 0: как в focus { })
+
+en: the keys' help (Super+/)
+ru: подсказка по клавишам (Super+/)
+
+en: Enter does what the chosen line says
+ru: Enter делает то, что сказано в выбранной строке
+
+en: Super + a key finds that key's line, and does nothing else
+ru: Super + клавиша находит строку этой клавиши и больше ничего не делает
+
+en: groups left out
+ru: скрытые группы
+
+en: a line of your own
+ru: своя строка

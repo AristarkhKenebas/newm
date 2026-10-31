@@ -10,6 +10,12 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Changed
+- The keys' help (Super+/) is new, made for a hundred keys and more: groups with their counts beside the list, one
+  line per thing with its keys at the right, a search that ranks what it finds and understands the other keyboard
+  layout, the arrows, Tab and Enter (which does what the line says). Hold Super and press a key to see what it does:
+  nothing happens, its line is found. It fits any screen and scale. `keysHelp { }` has its settings, and lines of your own.
+
 ### Added
 - A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
   blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the

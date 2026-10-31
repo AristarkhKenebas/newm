@@ -415,6 +415,25 @@ newm's own launcher:
 The launcher's keys without `keys { }`: ↓, Tab, Ctrl+N and Ctrl+J choose the next program;
 ↑, Shift+Tab, Ctrl+P and Ctrl+K the one before; → its details, ← back; Enter starts it; Escape closes.
 
+## keysHelp { }
+
+The keys' help (Logo+/): the groups beside the list, a search, and every key that does something now, the mouse's and the touchpad's too. Type to search (keys, words, groups; on the other keyboard layout too), or hold Super and press a key to see what it does: nothing happens, the help finds its line, or says nothing does it. ↑ ↓ PageUp PageDown Home End choose a line, Tab and Shift+Tab (← → with nothing typed) go through the groups, Enter does what the line says, Escape clears the search and then closes. It lays itself out for its size: on a narrow screen no side list, then each line's keys under its words. Nothing of it is composed while it is closed. In `config.json` and `config.lua`: `keys_help` with these names in snake_case (`lines = [ { section, what, keys } ]`).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `width`, `height` | `900`, `820` | its size at most, desktop units |
+| `margin` | `24` | never closer to the screen's edges than this (less on a tiny screen) |
+| `sideListFrom` | `620` | from this width on the groups stand beside the list |
+| `stackBelow` | `440` | with a list narrower than this, a line's keys stand under its words |
+| `pressToFind` | `true` | a key with Super finds its line; `false`: it closes the help |
+| `enterRuns` | `true` | Enter (or the small arrow on the chosen line) does what the line says; lines of the mouse, of menus and of Caulis's own keys only tell |
+| `neverRun` | `listOf("logout")` | actions Enter never does, by name |
+| `hide` | none | groups left out, by name (`"launcher"`, `"chooser"`, `"clipboard_history"`, `"mouse"`, ...) or title |
+| `releaseSeconds` | `5` | seconds after closing until its scene goes and its memory is given back (`0`: as any menu, `keepHiddenMenusSeconds`) |
+| `line("tmux", "New tab", "Ctrl+B C")` | | a line of your own, under a group of that name |
+
+A plugin or module adds lines with `KeyHelpRegistry.add("name") { listOf(KeyHelpLine("Group", listOf("Ctrl+B C"), "New tab")) }`: asked each time the help opens, never otherwise.
+
 ## keyboard { }
 
 | Setting | Default | What |

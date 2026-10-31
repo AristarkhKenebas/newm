@@ -14,7 +14,7 @@ import newm.ui.kit.*
 private val log = Logger("keys")
 
 /** The groups of the keys' help, in their order (the titles in English: [tr] translates them). */
-enum class KeyHelpGroup(val title: String) {
+enum class KeyHelpGroup(val title: String, internal val inside: Boolean = false) {
     PROGRAMS("Programs"),
     WINDOWS("Windows"),
     SCREENS("Screens & layouts"),
@@ -27,13 +27,17 @@ enum class KeyHelpGroup(val title: String) {
     SYSTEM("System keys"),
     SESSION("Lock & session"),
     OWN("Your own keys"),
-    LAUNCHER("In the launcher"),
-    CLIPBOARD_HISTORY("In the clipboard's history"),
-    CHOOSER("In the screenshot chooser"),
+    LAUNCHER("In the launcher", inside = true),
+    CLIPBOARD_HISTORY("In the clipboard's history", inside = true),
+    CHOOSER("In the screenshot chooser", inside = true),
 }
 
-/** One line of the help: its [group], its [keys] (each a combination in words: "Super+Shift+H") and [what] it does, in English. */
-data class KeyHelpEntry(val group: KeyHelpGroup, val keys: List<String>, val what: String)
+/**
+ * One line of the help: its [group], its [keys] (each a combination in words: "Super+Shift+H") and
+ * [what] it does, in English; [section]: a group of its own instead (a plugin's, the
+ * configuration's); [run]: what Enter does on it (null: nothing, or not allowed).
+ */
+data class KeyHelpEntry(val group: KeyHelpGroup, val keys: List<String>, val what: String, val section: String? = null, val run: (() -> Unit)? = null)
 
 /** What the help is made of (each read when it opens). */
 internal class KeyHelpSources(
@@ -54,6 +58,8 @@ internal class KeyHelpSources(
     /** Its key that pins (clipboard { pinKey }), and whether Enter pastes (clipboard { onChoose = "paste" }). */
     val clipboardPinKey: String = "C-p",
     val clipboardPastes: Boolean = false,
+    /** What each bound key does (by its combination), when Enter may do it from the help. */
+    val runs: Map<String, () -> Unit> = emptyMap(),
 )
 
 // Each named action's group.
@@ -141,7 +147,7 @@ internal fun keyHelpEntries(sources: KeyHelpSources): List<KeyHelpEntry> {
                 words == "These keys" || words == "Lock the screen" || words == "Log out" -> KeyHelpGroup.SESSION
                 else -> KeyHelpGroup.OWN
             }
-        add(group, words.ifBlank { NO_WORDS }, keyHelpWords(combo))
+        out += KeyHelpEntry(group, listOf(keyHelpWords(combo)), words.ifBlank { NO_WORDS }, run = sources.runs[combo])
     }
 
     // Caulis's keys newm keeps (those newm binds itself win).
@@ -228,7 +234,7 @@ internal fun keyHelpEntries(sources: KeyHelpSources): List<KeyHelpEntry> {
     val merged = LinkedHashMap<Any, KeyHelpEntry>()
     for (e in out) {
         val id: Any = if (e.what == NO_WORDS) e else e.group to e.what
-        merged[id] = merged[id]?.let { it.copy(keys = (it.keys + e.keys).distinct()) } ?: e
+        merged[id] = merged[id]?.let { it.copy(keys = (it.keys + e.keys).distinct(), run = it.run ?: e.run) } ?: e
     }
     return merged.values.sortedBy { it.group.ordinal }
 }
@@ -245,17 +251,6 @@ private fun launcherActionWords(action: String?): String = when (action?.trim()?
     "run_typed", "runtyped", "run" -> "Run what was typed as a command"
     "close", "exit" -> "Close"
     else -> NO_WORDS
-}
-
-/** True when [entry] has [query] in its keys, its words (English or the user's) or its group's title. */
-internal fun keyHelpMatches(entry: KeyHelpEntry, query: String): Boolean {
-    val q = query.trim()
-    if (q.isEmpty()) return true
-    return q.split(Regex("\\s+")).all { word ->
-        entry.keys.any { it.contains(word, ignoreCase = true) || keyHelpKeyText(it).contains(word, ignoreCase = true) } || entry.what.contains(word, ignoreCase = true) ||
-            tr(entry.what).contains(word, ignoreCase = true) || tr(entry.group.title).contains(word, ignoreCase = true) ||
-            entry.group.title.contains(word, ignoreCase = true)
-    }
 }
 
 /** Keys that do the same (the same words) in one row: their combinations, and the words. */
@@ -364,11 +359,18 @@ internal fun Layout.keyHelpSources(): KeyHelpSources {
     val combos = LinkedHashSet<String>()
     confKeyHelpWords().forEach { combos += it.first }
     // (Every key that is bound: also those of a configuration that gave no words, config.py's.)
-    runCatching { confKeyBindingsHelp()(this).forEach { combos += it.first } }.onFailure { log.warn("The keys' help could not list the bindings: $it") }
+    val bound = runCatching { confKeyBindingsHelp()(this) }.onFailure { log.warn("The keys' help could not list the bindings: $it") }.getOrDefault(emptyList())
+    bound.forEach { combos += it.first }
+    val named = confKeyActions()
+    val byWords = KeyActions.ALL.associateBy { it.description }
+    // (What Enter may do from the help: not what keysHelp { neverRun } names, not the help itself.)
+    val runs = if (!confKeyHelpEnterRuns()) emptyMap() else bound.filter { (combo, _) ->
+        keyHelpMayRun(named[combo]?.substringBefore(' ') ?: byWords[words[combo]]?.name)
+    }.associate { it }
     val launcherKeys = confLauncherKeysHelp().mapValues { (_, v) -> v as? String }
     return KeyHelpSources(
         bindings = combos.map { it to words[it].orEmpty() },
-        actions = confKeyActions(),
+        actions = named,
         caulisKeys = caulis.keys.all().filterKeys { it in CAULIS_WORDS || it == "consoles" },
         chooser = if (confScreenshotsHelp()) screenshotChooserKeys() else null,
         launcherKeys = launcherKeys,
@@ -376,6 +378,7 @@ internal fun Layout.keyHelpSources(): KeyHelpSources {
         clipboard = confClipboardHelp(),
         clipboardPinKey = confClipboardPinHelp(),
         clipboardPastes = confClipboardChooseHelp().trim().lowercase() == "paste",
+        runs = runs,
     )
 }
 
@@ -396,7 +399,8 @@ private val confClipboardPinHelp = configuredValue("clipboard.pin_key", "C-p")
 private val confClipboardChooseHelp = configuredValue("clipboard.on_choose", "copy")
 
 /** The help's lines now (read when it opens: the configuration may have changed). */
-internal fun Layout.keyHelpEntriesNow(): List<KeyHelpEntry> = keyHelpEntries(keyHelpSources()).also { log.info { "The keys' help: ${it.size} lines" } }
+internal fun Layout.keyHelpEntriesNow(): List<KeyHelpEntry> =
+    keyHelpVisible((keyHelpEntries(keyHelpSources()) + keyHelpOwnLines()).sortedBy { it.group.ordinal }).also { log.info { "The keys' help: ${it.size} lines" } }
 
 /**
  * A combination as newm writes it ("L-S-h", "L-", "L-a L-b") in words: a list of steps, each

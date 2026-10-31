@@ -67,5 +67,7 @@ interface Shell {
     // The keys' help.
     var keyHelpShown: Boolean
     val keyHelpOpened: Int
+    /** A key just pressed with Super while the help is open (newm's notation): the help finds its line, then sets this to null. */
+    var keyHelpPressed: String?
     fun keyHelpEntries(): List<KeyHelpEntry>
 }

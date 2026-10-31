@@ -310,6 +310,12 @@ mouse {
     // moveButton = "left"; resizeButton = "right"
 }
 
+// keysHelp {                              // the keys' help (Super+/)
+//     enterRuns = true                     // Enter does what the chosen line says
+//     pressToFind = true                   // Super + a key finds that key's line, and does nothing else
+//     hide = listOf("chooser")             // groups left out
+//     line("tmux", "New tab", "Ctrl+B C")  // a line of your own
+// }
 // cursor { theme = "Adwaita"; size = 24; hideAfter = 5 }   // hideAfter: seconds the mouse is still
 
 // --- Gestures (touchpads) ----------------------------------------------------------------------

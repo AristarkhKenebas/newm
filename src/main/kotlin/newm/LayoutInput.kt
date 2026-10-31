@@ -35,12 +35,15 @@ fun Layout.onKey(timeMillis: Int, keycode: Int, pressed: Boolean, keysyms: Strin
     // These are processed via onModifiers.
     if (keysyms in listOf("Super_L", "Super_R", "Alt_L", "Alt_R", "Logo_L", "Logo_R")) return false
     // The keys' help open: typing goes to its search (it has the keyboard), a laptop's keys
-    // still work; another key with Super closes it and does nothing else (but its own, Super+/).
+    // still work; another key with Super finds its line and does nothing else (keysHelp { pressToFind };
+    // false: closes it. Its own, Super+/, closes it either way).
     if (keyHelpShown && !keysyms.startsWith("XF86")) {
         val logo = modifiers and Mod.LOGO != 0
         if (!logo) return false
         if (keysyms != "slash") {
-            if (pressed) keyHelpShown = false
+            if (pressed) {
+                if (confKeyHelpPressToFind()) keyHelpComboOf(keysyms, modifiers)?.let { keyHelpPressed = it } else keyHelpShown = false
+            }
             return true
         }
     }
@@ -58,6 +61,8 @@ fun Layout.onModifiers(modifiers: Int, lastModifiers: Int): Boolean {
         resetGesture()
     }
     if (isLocked()) return false
+    // (Super held to find a key in the help, and let go: no "Super alone" behind it.)
+    if (keyHelpShown) return false
     overlay?.takeIf { it.ready }?.let { if (it.onModifiers(modifiers, lastModifiers)) return false }
     keyProcessor.onModifiers(modifiers, lastModifiers, isLocked())
     // Never taken: modifiers always reach programs.

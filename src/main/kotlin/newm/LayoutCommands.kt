@@ -31,8 +31,8 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
         // Every key as the help (Super+/) has it, by group ("Super+Shift+H  Move the window left").
         "keys" -> keyHelpEntries().let { all ->
             val width = all.maxOfOrNull { e -> e.keys.joinToString(" / ") { keyHelpKeyText(it) }.length } ?: 0
-            all.groupBy { it.group }.entries.joinToString("\n\n") { (group, lines) ->
-                newm.bar.tr(group.title) + "\n" + lines.joinToString("\n") { e -> "  " + e.keys.joinToString(" / ") { keyHelpKeyText(it) }.padEnd(width + 2) + newm.bar.tr(e.what) }
+            all.groupBy { it.sectionTitle }.entries.joinToString("\n\n") { (title, lines) ->
+                newm.bar.tr(title) + "\n" + lines.joinToString("\n") { e -> "  " + e.keys.joinToString(" / ") { keyHelpKeyText(it) }.padEnd(width + 2) + newm.bar.tr(e.what) }
             }.ifEmpty { "no keys" }
         }
         "inhibit-idle" -> {

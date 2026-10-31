@@ -76,7 +76,7 @@ internal class Warmup(private val wm: Shell) {
                 "calendar" -> popup(PopupKind.CALENDAR)
                 "colors" -> popup(PopupKind.COLORS)
                 "launcher" -> (720 to 560) to @Composable { LauncherPanel(wm, emptyList(), 0) }
-                "keys" -> (1060 to 700) to @Composable { KeyHelpPanel(wm) }
+                "keys" -> (900 to 700) to @Composable { KeyHelpPanel(wm) }
                 "clipboard" -> (980 to 620) to @Composable { wm.clipboardHistory.WarmPanel() }
                 else -> {
                     log.warn("warmup.menus: there is no \"$name\" (there are ${WARMUP_MENUS.joinToString()})")

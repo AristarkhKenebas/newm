@@ -69,6 +69,9 @@ class NewmConfig(
      */
     fun animations(configure: AnimationsSection.() -> Unit) = section("animations", ::AnimationsSection, configure)
 
+    /** The keys' help (Logo+/): its size, what Enter does in it, lines of your own. */
+    fun keysHelp(configure: KeyHelpSection.() -> Unit) = section("keys_help", ::KeyHelpSection, configure)
+
     /**
      * A look of newm's own, all of it at once: "jadefire" (jade and amber on near-black green,
      * ember for what is urgent) sets the colours of the bar, the menus, the cards and the lock
