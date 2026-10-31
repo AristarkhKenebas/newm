@@ -77,6 +77,7 @@ fun applyPywmSettings(caulis: Caulis, pywm: Map<String, Any?>) {
             "malloc_map_above_kb" -> number { caulis.mallocMapAboveKb = if (it in 1..15) 16 else it.coerceIn(0, 65_536) }
             "gl_vendor_by_driver" -> flag { caulis.glVendorByDriver = it }
             "keep_hidden_menus_seconds" -> number { dev.caulis.compose.ComposeScenes.keepHiddenSeconds = it.coerceIn(0, 86_400) }
+            "keep_pixels_seconds" -> number { dev.caulis.compose.ComposeScenes.keepPixelsSeconds = it.coerceIn(0, 86_400) }
             // newm's own: compositor { configCompilerJvmOptions, configCompilerTimeoutSeconds } (the next compilation of config.kts).
             "config_compiler_jvm_options" -> text { KtsConfig.jvmOptions = it.trim().split(Regex("\\s+")).filter(String::isNotEmpty).ifEmpty { KtsConfig.DEFAULT_JVM_OPTIONS } }
             "config_compiler_timeout_seconds" -> number { KtsConfig.timeoutSeconds = it.toLong().coerceIn(5, 3600) }

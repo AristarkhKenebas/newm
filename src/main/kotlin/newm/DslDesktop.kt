@@ -205,6 +205,9 @@ class CompositorSection internal constructor(values: MutableMap<String, Any?>) :
 
     /** A menu, the launcher or cards not shown for this many seconds give their memory back; made anew when shown (60; 0: kept). */
     var keepHiddenMenusSeconds by setting<Int>("keep_hidden_menus_seconds")
+
+    /** Bars, menus and cards at rest keep their picture on the GPU only after this many seconds (2; 0: also in memory). */
+    var keepPixelsSeconds by setting<Int>("keep_pixels_seconds")
 }
 
 class CursorSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
