@@ -6,13 +6,23 @@ newm написан на Kotlin, на основе библиотеки для �
 [Caulis](https://github.com/AristarkhKenebas/caulis).
 
 ```
-src/main/kotlin/newm/   сам newm: раскладка, жесты, оверлеи, панель, экран блокировки, лаунчер
+src/main/kotlin/newm/   сам композитор: раскладка (Layout*.kt), окна (View*.kt), жесты, оверлеи,
+                        панель, экран блокировки, лаунчер, DSL для config.kts (NewmDsl.kt, Dsl*.kt)
+api/newm-config/        настройки по пути с точками, JSON, запись клавиш
+api/newm-util/          мелкие помощники: слова, текст шаблона, запуск команды
+services/newm-system/   батарея, сеть, Wi-Fi, Bluetooth, звук, профили питания, медиа (D-Bus)
+services/newm-tray/     наблюдатель и значки трея (D-Bus)
+ui/newm-ui-kit/         значки, общие для видов и сервисов
 templates/              что newm кладёт в ~/.config/newm (config.kts, examples, bars)
 nix/                    пакет (package.nix, deps.json), модули NixOS и home-manager
 docs/                   эта документация (en, ru)
 dev/newm-dev            newm из исходников, для работы над newm внутри newm
 legacy/                 оригинальный newm на Python, для справки
 ```
+
+Панели и сервисы обращаются к оконному менеджеру через интерфейс `Shell` (`Shell.kt`), а не к
+`Layout`: config.kts по-прежнему получает `Layout`, и `forConfigured()` — единственное место, где
+они встречаются. Модуль ничего не знает о тех, что выше него; в каждом есть README.md.
 
 ## Сборка и тесты
 
