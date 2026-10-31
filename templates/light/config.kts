@@ -105,6 +105,13 @@ keys {
     bind("Super+Shift+Ctrl+Right", "window-to-monitor-right")
     bind("Super+Shift+Ctrl+Up",   "window-to-monitor-up")
     bind("Super+Shift+Ctrl+Down", "window-to-monitor-down")
+    // Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
+    for (n in 1..10) {
+        val digit = n % 10
+        bind("Super+$digit",       "go-to-digit", "$n")
+        bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
+    }
     bind("Super",                 "overview")
     bind("Super+Q",               "close-window")
     bind("Super+F",               "fullscreen")

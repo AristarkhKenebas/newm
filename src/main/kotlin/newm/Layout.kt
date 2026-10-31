@@ -54,6 +54,9 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
 
     override val focusBorders = FocusBorders(this)
 
+    // The numbered walls (Super+digit): those shown are [workspaces].
+    internal val walls = Walls(this)
+
     // Hyprland's special workspaces (Caulis's), above the wall.
     internal val specials = NewmSpecialWorkspaces(this)
     internal var backgrounds: List<Background> = emptyList()
@@ -149,6 +152,7 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
             // (A window not shown yet — Caulis focuses a new one at once — is not where the next one opens beside.)
             focusedView?.takeIf { state.findViewOrNull(it) != null }?.let { lastShownFocused = it }
             for (v in views.values.toList()) v.onFocusChange()
+            walls.focusCame(window, before, beforeWindow)
         }
         caulis.onMonitorAdded { onLayoutChange() }
         caulis.onMonitorRemoved { onLayoutChange() }
@@ -323,9 +327,10 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     internal val toldFullscreen = LinkedHashSet<View>()
     internal val fullscreenComing = LinkedHashSet<View>()
 
-    internal fun allAnimates(): List<Animatable> = listOf(this) + views.values + backgrounds + topBars + bottomBars + focusBorders
+    // (Only what can be seen: the windows of hidden walls have nothing to animate.)
+    internal fun allAnimates(): List<Animatable> = listOf(this) + views.values.filter(walls::shows) + backgrounds + topBars + bottomBars + focusBorders
 
-    fun doFlushAnimation() = allAnimates().forEach(Animatable::flushAnimation)
+    fun doFlushAnimation() = (allAnimates() + views.values).forEach(Animatable::flushAnimation)
 
     /** Every animated part starts towards [newState]. */
     internal fun animateAll(newState: LayoutState, duration: Double, curve: dev.caulis.core.Curve = dev.caulis.core.Curve.LINEAR) {
@@ -403,6 +408,7 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     override fun screenshot() = shotsNow().choose()
 
     override fun focusView(view: View) {
+        if (walls.reveal(view)) return
         animateTo({ s ->
             view.focus()
             null to s.focusingView(view)
@@ -469,6 +475,14 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     // --- the API for the configuration: 1. getters ---------------------------------------------------
 
     override fun activeWorkspace(): Workspace = activeWorkspacePair.second ?: activeWorkspacePair.first
+
+    override fun wallChips(monitor: Monitor): List<WallChip> = walls.chips(monitor)
+
+    override fun wallMapShown(): Boolean = walls.barShowsMap()
+
+    override fun goToWall(number: Int) = walls.goTo(number)
+
+    override fun stepWall(by: Int) = walls.step(by)
 
     fun tiles(workspace: Workspace? = null): List<View> = views.values.filter { it.isTiled(state) && isViewOnWorkspace(it, workspace) }
 

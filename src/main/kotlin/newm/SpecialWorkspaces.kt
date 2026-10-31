@@ -164,6 +164,12 @@ internal class NewmSpecialWorkspaces(private val wm: Layout) {
         }
     }
 
+    /** The one shown on the focused monitor goes away (walls { hideSpecial }: changing walls takes it along). */
+    fun hideShownHere() {
+        val desktop = wm.caulis.desktop
+        desktop.shownSpecialOn(desktop.focusedMonitor)?.let { desktop.hideSpecialWorkspace(it.name) }
+    }
+
     /** The special workspace [name] is shown on the focused monitor now. */
     fun shownHere(name: String): Boolean {
         val desktop = wm.caulis.desktop

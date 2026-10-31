@@ -975,3 +975,34 @@ panels { lock { preset = "left"; backdrop = "wallpaper"; blur = 12; dim = 0.4; f
 // Просто и темно, никакой картинки.
 panels { lock { preset = "minimal"; backdrop = "color"; backdropColor = "#0b110e" } }
 ```
+
+## Стены (Super+цифра)
+
+На каждую цифру своя стена, как воркспейсы Hyprland: `Super+1`..`Super+9`, `Super+0` (стена 10). `Super+Shift+цифра` отправляет окно туда и переходит вместе с ним; `Super+Alt+цифра` приводит ту стену на этот монитор. Пустая стена забывается; скрытые не рисуются, а их программам сообщается, что их не видно (`xdg_toplevel.suspended`).
+
+`fit-window` переехал с `Super+0` на `Super+Shift+F`.
+
+```kotlin
+walls {
+    digits = "walls"                // "screens": цифра это экран текущей стены
+    onOtherMonitor = "focus-monitor" // стена другого монитора: "bring-here", "swap"
+    backAndForth = false            // цифра этой стены: назад на предыдущую
+    followWindow = true             // Super+Shift+цифра идёт вместе с окном
+    forgetEmpty = true
+    keep = listOf(1, 2)             // не забывать никогда
+    style = "slide"                 // "slide-vertical", "fade", "slide-fade", "none"
+    gap = 0                         // пикселей между едущими стенами
+    slideFade = 0.0                 // прозрачность в конце затухания
+    suspendAfter = 1.0              // секунд, пока программы скрытой стены узнают об этом; меньше 0: никогда
+    onMonitorGone = "keep-wall"     // или "merge"
+    hideSpecial = false             // смена стены прячет спец-воркспейс
+    order = "numbers"               // "stack": список на монитор, как в niri
+    emptyBelow = true               // в стопке внизу пустая стена
+    barShows = "both"               // модуль "wall" на баре: "numbers", "map"
+    warpPointer = false             // указатель в середину новой стены
+}
+animations { animation("walls", millis = 250) } // длительность смены
+```
+
+Действия: `go-to-digit n`, `window-to-digit n`, `go-to-wall n`, `window-to-wall n`, `window-to-wall-silent n`, `wall-here n`, `next-wall`, `previous-wall`, `go-to-screen n`, `window-to-screen n`.
+

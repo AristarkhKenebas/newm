@@ -209,7 +209,7 @@ class BackgroundState(layoutState: LayoutState, wsState: WorkspaceState, wallpap
 class Background(
     private val wm: Shell,
     val monitor: Monitor,
-    private val workspace: Workspace,
+    workspace: Workspace,
     private val picture: Wallpaper?,
     private val shader: dev.caulis.core.WallpaperShader? = null,
 ) : Animatable {
@@ -238,7 +238,8 @@ class Background(
         if (preventAnim) current.setMax(size, output)
     }
 
-    private fun state(s: LayoutState) = BackgroundState(s, s.workspaceState(workspace), size, output, monitor.scale)
+    // (The wall its monitor shows now; while walls change, the wallpaper goes on behind them.)
+    private fun state(s: LayoutState) = BackgroundState(s, s.workspaceState(wm.workspaces.firstOrNull { monitor in it.outputs } ?: wm.workspaces[0]), size, output, monitor.scale)
 
     override fun animate(oldState: LayoutState, newState: LayoutState, dt: Double, curve: dev.caulis.core.Curve) {
         if (preventAnim) return

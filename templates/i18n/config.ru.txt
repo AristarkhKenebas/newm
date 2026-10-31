@@ -702,8 +702,6 @@ ru: выбрать область, окно или экран
 en: A Hyprland-like set, ready to use: remove the // in front of the lines you want.
 ru: Набор как в Hyprland, готовый к использованию: уберите // перед нужными строками.
 
-en: the first window, and so on
-ru: первое окно, и так далее
 
 en: a key of newm's taken away
 ru: клавиша newm убрана
@@ -878,11 +876,7 @@ ru: панели и лаунчеры (layerrule в Hyprland)
 en: --- Workspaces -----------------------------------------------------------------------------
 ru: --- Рабочие столы --------------------------------------------------------------------------
 
-en: newm has one wall per monitor instead of numbered workspaces (Hyprland's workspace rules:
-ru: У newm одна стена на монитор вместо нумерованных рабочих столов (правила рабочих столов Hyprland:
 
-en: docs/en/hyprland.md).
-ru: docs/ru/hyprland.md).
 
 en: --- Permissions ----------------------------------------------------------------------------
 ru: --- Разрешения -----------------------------------------------------------------------------
@@ -1006,3 +1000,24 @@ ru: без рамки, пока окно перемещают или меняю�
 
 en: a glow around its focused window, pixels (-1: nearly to the screen's edge; 0: as focus { })
 ru: свечение вокруг окна в фокусе, пиксели (-1: почти до края экрана; 0: как в focus { })
+
+en: Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
+ru: Стены: на каждую цифру своя, как воркспейсы Hyprland; Super+0 это стена 10 (walls { digits = "screens" } выше: экран этой стены)
+
+en: the window goes there
+ru: окно уходит туда
+
+en: that wall onto this monitor
+ru: та стена на этот монитор
+
+en: Numbered walls, as Hyprland's workspaces (Super+digit). All of it can stay as it is:
+ru: Стены с номерами, как воркспейсы Hyprland (Super+цифра). Всё это можно оставить как есть:
+
+en: "screens": a digit is a screen of the wall you are on
+ru: "screens": цифра это экран стены, на которой вы
+
+en: a wall another monitor has: "bring-here", "swap"
+ru: стена другого монитора: "bring-here", "swap"
+
+en: "slide-vertical", "fade", "slide-fade", "none"
+ru: "slide-vertical", "fade", "slide-fade", "none"

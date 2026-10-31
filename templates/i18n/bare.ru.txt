@@ -50,3 +50,12 @@ ru: Меньше в памяти: меню, которые не показаны
 
 en: no history kept
 ru: история не хранится
+
+en: Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
+ru: Стены: на каждую цифру своя, как воркспейсы Hyprland; Super+0 это стена 10 (walls { digits = "screens" } выше: экран этой стены)
+
+en: the window goes there
+ru: окно уходит туда
+
+en: that wall onto this monitor
+ru: та стена на этот монитор

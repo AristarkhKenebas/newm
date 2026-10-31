@@ -40,7 +40,7 @@ Tick what works; for what does not, write down what happened.
 - [ ] **Logo+H/J/K/L** and **Logo+arrows** go from window to window.
 - [ ] **Logo+Tab**, **Logo+Shift+Tab** go through all windows.
 - [ ] **Logo+−** / **Logo+=** (and Logo+U / Logo+N) zoom out and in; the windows stay usable.
-- [ ] **Logo+0** makes the focused window fill the screen.
+- [ ] **Logo+Shift+F** makes the focused window fill the screen.
 - [ ] **Logo+S** puts two windows side by side; again: back.
 - [ ] **Logo+Shift+H/J/K/L** moves a window on the wall.
 - [ ] **Logo+Ctrl+H/J/K/L** makes a window narrower, taller, shorter, wider, by whole tiles.

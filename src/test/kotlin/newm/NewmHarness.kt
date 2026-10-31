@@ -173,6 +173,13 @@ internal class Client(val connection: Connection) : AutoCloseable {
     }
     private val memory = SharedMemory.create("pictures", 512L * 512 * 4)
 
+    /** The pictures drawn from now on are all of [rgb] (each kept by the compositor once drawn: windows of their own colours). */
+    fun paint(rgb: Int) {
+        memory.write { pixels ->
+            for (k in 0 until 512L * 512) pixels.setAtIndex(java.lang.foreign.ValueLayout.JAVA_INT_UNALIGNED, k, rgb or (0xFF shl 24))
+        }
+    }
+
     inner class Window(private val surface: WlSurface, val toplevel: XdgToplevel, private val xdgSurface: XdgSurface) {
         @Volatile var width = 0
         @Volatile var height = 0

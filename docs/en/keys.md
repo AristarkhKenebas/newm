@@ -66,6 +66,16 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 | `overview` |  | All windows |
 | `zoom-out` |  | Zoom out (see more) |
 | `zoom-in` |  | Zoom in (see fewer) |
+| `go-to-digit` | `number` | Wall number n (or screen, as walls { digits } says) |
+| `window-to-digit` | `number` | Window onto wall number n (or screen) |
+| `go-to-wall` | `number` | Wall number n |
+| `window-to-wall` | `number` | Window onto wall number n, the wall along |
+| `window-to-wall-silent` | `number` | Window onto wall number n, staying here |
+| `wall-here` | `number` | Wall number n onto this monitor |
+| `next-wall` |  | Next wall |
+| `previous-wall` |  | Previous wall |
+| `go-to-screen` | `number` | Screen number n of this wall |
+| `window-to-screen` | `number` | Window onto screen number n of this wall |
 | `fit-window` |  | Fit the window to the screen |
 | `side-by-side` |  | Two windows side by side, and back |
 | `move-window-left` |  | Move the window left |

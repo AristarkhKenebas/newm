@@ -21,6 +21,8 @@ internal fun Layout.focusWorkspace(ws: Workspace) {
     if (view != null) return focusView(view)
     log.info { "Monitor of workspace ${ws.handle}: no windows there, nothing focused" }
     activeWorkspacePair = activeWorkspacePair.first to ws
+    // (No window looks chosen any more: the border goes too, not stays on the other monitor's.)
+    focusBorders.unfocus()
     caulis.desktop.focus(null)
 }
 

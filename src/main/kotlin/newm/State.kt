@@ -36,7 +36,8 @@ class LayoutState(
 
     fun withWorkspaces(layout: Layout): LayoutState {
         // A kept state gets the workspace made anew (its size and monitors now), never the old one.
-        for (w in layout.workspaces) {
+        val walls = layout.walls.all()
+        for (w in walls) {
             val old = workspaceStates[w.handle]
             workspaceStates[w.handle] = when {
                 old == null -> WorkspaceState(w)
@@ -46,7 +47,7 @@ class LayoutState(
         }
 
         val orphans = ArrayList<Pair<Int, ViewState>>()
-        val handles = layout.workspaces.map { it.handle }.toSet()
+        val handles = walls.map { it.handle }.toSet()
         val orphanWs = workspaceStates.getValue(layout.workspaces[0].handle)
         for (k in workspaceStates.keys.toList()) {
             if (k !in handles) {
@@ -135,6 +136,8 @@ class LayoutState(
         val res = copy()
         for ((h, s) in workspaceStates) {
             if (onlyWorkspace != null && h != onlyWorkspace.handle) continue
+            // (Only the walls in sight; a hidden one is as it was left.)
+            if (h in wm.walls.hidden) continue
             res.workspaceStates[h] = s.withOverviewSet(overview, view)
         }
         return res
@@ -166,7 +169,7 @@ class LayoutState(
         return null
     }
 
-    fun allInOverview(): Boolean = workspaceStates.values.all { it.isInOverview() }
+    fun allInOverview(): Boolean = workspaceStates.all { (h, s) -> h in wm.walls.hidden || s.isInOverview() }
 
     override fun toString() = "<LayoutState launcher=$launcherPerc lock=$lockPerc final=$final background=$backgroundOpacity>"
 

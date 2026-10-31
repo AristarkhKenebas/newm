@@ -31,6 +31,18 @@ class TemplateKeysTest {
     }
 
     @Test
+    fun `each has the digits - walls, and the keys that were on them moved`() {
+        for (template in templates) {
+            val source = text(template)
+            for (line in listOf("for (n in 1..10) {", """bind("Super+${'$'}digit",""", """bind("Super+Shift+${'$'}digit",""", """bind("Super+Alt+${'$'}digit",""")) {
+                assertTrue(source.lines().any { !it.trim().startsWith("//") && line in it }, "$template: $line")
+            }
+            assertTrue(Regex("""(?m)^\s*bind\("Super\+0"""").find(source) == null, "$template: Super+0 is wall 10 now")
+            assertTrue(has(source, "Super+Shift+F", "fit-window") || "fit-window" !in source, "$template: fit-window on Super+Shift+F")
+        }
+    }
+
+    @Test
     fun `each has the letters to resize with too`() {
         val letters = mapOf("H" to "window-narrower", "L" to "window-wider", "K" to "window-shorter", "J" to "window-taller")
         for (template in templates) {

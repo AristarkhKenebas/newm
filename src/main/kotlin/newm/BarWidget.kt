@@ -222,7 +222,8 @@ internal fun nativeBarRoom(top: Boolean): Int = barHeightOf(top) + 2 * barMargin
  * original newm's: texts spread over a strip).
  */
 class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Animatable {
-    private val workspace = wm.workspaces.firstOrNull { monitor in it.outputs } ?: wm.workspaces[0]
+    // (The wall its monitor shows now.)
+    private val workspace get() = wm.workspaces.firstOrNull { monitor in it.outputs } ?: wm.workspaces[0]
 
     /** The height of the bar (an island's, in the islands look). */
     val height: Int get() = barHeightOf(top)
@@ -331,6 +332,9 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
 
     /** The wall, small, and the focused window (the islands look). */
     var wall by mutableStateOf(newm.bar.WallMap.EMPTY)
+
+    /** The walls' numbers, as the bar's "wall" module shows them. */
+    var wallChips by mutableStateOf(emptyList<WallChip>())
         private set
     var focused by mutableStateOf(newm.bar.Focused("", ""))
         private set
@@ -387,6 +391,12 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
 
     val animating: Boolean get() = animation.animating
 
+    /** Its monitor shows another wall now (a fullscreen one, without bars, or the other way round): it glides from [before]. */
+    internal fun slideFrom(before: WidgetDown, seconds: Double, curve: dev.caulis.core.Curve) {
+        val to = reducer(wm.state)
+        if (to != before) animation.start(before, to, seconds, curve)
+    }
+
     /** Where it is this frame (null: out of sight). */
     fun place(): Rect? {
         // (Never over the lock screen: what windows are open, the tray, the network are nobody's business there.)
@@ -429,6 +439,7 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
             aspect = workspace.width.toFloat() / workspace.height.coerceAtLeast(1),
         )
         if (map != wall) wall = map
+        wm.wallChips(monitor).let { if (it != wallChips) wallChips = it }
         val f = focusedView?.let { newm.bar.Focused(it.title, it.appId) } ?: newm.bar.Focused("", "")
         if (f != focused) focused = f
         val names = wm.caulis.keyboardLayoutNames

@@ -223,6 +223,65 @@ class ScreensSection internal constructor(values: MutableMap<String, Any?>) : Se
 }
 
 /**
+ * What Super+1..9,0 are and how walls come and go: `walls { digits = "walls"; style = "slide" }`.
+ * A wall is a whole set of screens (Hyprland's workspace): each number has its own, each monitor
+ * shows one. Hidden walls are not drawn and keep nothing but where their windows are.
+ */
+class WallsSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /**
+     * What the digits go to: "walls" (the default: a separate wall per digit, as Hyprland's
+     * workspaces; Super+Shift+digit takes the window along) or "screens" (a screen of the wall
+     * you are on, in reading order).
+     */
+    var digits by setting<String>("digits")
+
+    /** A wall a monitor already shows or holds, asked for on another: "focus-monitor" (the default, as Hyprland: the focus goes there), "bring-here" (it comes here, the other shows an empty one), "swap" (the two monitors change walls). */
+    var onOtherMonitor by setting<String>("on_other_monitor")
+
+    /** The number of the wall you are on goes back to the wall before (false by default; Hyprland's workspace_back_and_forth). */
+    var backAndForth by setting<Boolean>("back_and_forth")
+
+    /** Super+Shift+digit goes along with the window (true, the default); false: the window goes, you stay. */
+    var followWindow by setting<Boolean>("follow_window")
+
+    /** A wall left with nothing on it is forgotten (true, the default), its number free again. */
+    var forgetEmpty by setting<Boolean>("forget_empty")
+
+    /** The numbers of walls never forgotten, even empty. */
+    var keep by setting<List<Int>>("keep")
+
+    /** How walls change: "slide" (the default: sideways, by number), "slide-vertical", "fade", "slide-fade", "none". How long and along what: animations { walls }. */
+    var style by setting<String>("style")
+
+    /** Room between two walls while they slide, in pixels (0 by default). */
+    var gap by setting<Int>("gap")
+
+    /** How strong a wall is at the far end of "fade" and "slide-fade" (0..1, 0 by default). */
+    var slideFade by setting<Double>("slide_fade")
+
+    /** Programs on a hidden wall hear nobody sees them this many seconds after it was left (1 by default; less than 0: never), so they may stop drawing. */
+    var suspendAfter by setting<Double>("suspend_after")
+
+    /** A monitor unplugged: "keep-wall" (the default: its wall lies hidden, shown again when the monitor returns) or "merge" (its windows join the first monitor's wall). */
+    var onMonitorGone by setting<String>("on_monitor_gone")
+
+    /** Changing walls also hides a special workspace shown there (false by default; Hyprland's hide_special_on_workspace_change). */
+    var hideSpecial by setting<Boolean>("hide_special")
+
+    /** "numbers" (the default) or "stack" (niri's: each monitor its own list, a digit its place there, an empty wall below the last). */
+    var order by setting<String>("order")
+
+    /** A stack keeps an empty wall below its last (true, the default). */
+    var emptyBelow by setting<Boolean>("empty_below")
+
+    /** What the bar's "wall" module shows: "both" (the default: the numbers and the small map), "numbers", "map". */
+    var barShows by setting<String>("bar_shows")
+
+    /** The pointer goes to the middle of the wall changed to (false by default). */
+    var warpPointer by setting<Boolean>("warp_pointer")
+}
+
+/**
  * Resizing windows on screens (screens { }): `resize { quarters = true; clampToScreen = true }`.
  * A window grows only within its screen — its neighbours there make way; to give one more room,
  * zoom out and resize there (it still stays within its screen). In the overview nothing is resized.

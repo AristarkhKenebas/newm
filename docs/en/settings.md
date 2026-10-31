@@ -970,3 +970,34 @@ panels { lock { preset = "left"; backdrop = "wallpaper"; blur = 12; dim = 0.4; f
 // Plain and dark, nothing of the picture.
 panels { lock { preset = "minimal"; backdrop = "color"; backdropColor = "#0b110e" } }
 ```
+
+## Walls (Super+digit)
+
+Each digit is a wall of its own, as Hyprland's workspaces: `Super+1`..`Super+9`, `Super+0` (wall 10). `Super+Shift+digit` sends the focused window there and goes along; `Super+Alt+digit` brings that wall onto this monitor. A wall left empty is forgotten; hidden walls are not drawn, and their programs are told nobody sees them (`xdg_toplevel.suspended`).
+
+`fit-window` moved from `Super+0` to `Super+Shift+F`.
+
+```kotlin
+walls {
+    digits = "walls"                // "screens": a digit is a screen of the wall you are on
+    onOtherMonitor = "focus-monitor" // a wall another monitor has: "bring-here", "swap"
+    backAndForth = false            // the digit of this wall: back to the one before
+    followWindow = true             // Super+Shift+digit goes along
+    forgetEmpty = true
+    keep = listOf(1, 2)             // never forgotten
+    style = "slide"                 // "slide-vertical", "fade", "slide-fade", "none"
+    gap = 0                         // pixels between sliding walls
+    slideFade = 0.0                 // how strong at the far end of a fade
+    suspendAfter = 1.0              // seconds until programs on a hidden wall hear it; below 0: never
+    onMonitorGone = "keep-wall"     // or "merge"
+    hideSpecial = false             // a change of wall hides the special workspace
+    order = "numbers"               // "stack": niri's list per monitor
+    emptyBelow = true               // a stack keeps an empty wall below
+    barShows = "both"               // the bar's "wall" module: "numbers", "map"
+    warpPointer = false             // the pointer to the middle of the wall changed to
+}
+animations { animation("walls", millis = 250) } // how long a change takes
+```
+
+Actions: `go-to-digit n`, `window-to-digit n`, `go-to-wall n`, `window-to-wall n`, `window-to-wall-silent n`, `wall-here n`, `next-wall`, `previous-wall`, `go-to-screen n`, `window-to-screen n`.
+

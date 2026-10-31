@@ -56,6 +56,7 @@ object NewmAnimations {
             AnimationNode("fullscreen", "windows", "a window going fullscreen and back"),
             AnimationNode("moveResize", "windows", "a window moved or resized with the mouse or fingers settling on the grid when let go"),
             AnimationNode("camera", null, "the view moving over the windows: to the next window, to the one focused, zooming in and out, making room for a bar that came or went, keeping a dragged window in sight"),
+            AnimationNode("walls", null, "one wall leaving as another comes (Super+digit), or: how long walls { style } takes", curve = Curve.EASE_OUT),
             AnimationNode("overview", null, "the overview opening and closing, also choosing a window in it"),
             AnimationNode("gestures", null, "what fingers start, below"),
             AnimationNode("gestureSnap", "gestures", "after a swipe or pinch, the view or the window gliding on to where it settles; its time comes from how fast the fingers went (the grid's time_scale) unless one is set"),

@@ -287,7 +287,7 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
             return ViewDown(size = up.size)
         }
         val (selfState, wsState, wsHandle) = found
-        val ws = wm.workspaces.first { it.handle == wsHandle }
+        val ws = wm.walls.byHandle(wsHandle) ?: wm.workspaces.first()
         return when {
             panel != null && role != "layer" -> reducerPanel(state, ws)
             selfState.isTiled -> reducerTiled(up, state, selfState, ws, wsState)

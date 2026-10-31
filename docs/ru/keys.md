@@ -66,6 +66,16 @@ bind("Super+A Super+B", "launch", "firefox")   // последовательно
 | `overview` |  | все окна (обзор) |
 | `zoom-out` |  | отдалить (видеть больше) |
 | `zoom-in` |  | приблизить (видеть меньше) |
+| `go-to-digit` | `number` | Wall number n (or screen, as walls { digits } says) |
+| `window-to-digit` | `number` | Window onto wall number n (or screen) |
+| `go-to-wall` | `number` | Wall number n |
+| `window-to-wall` | `number` | Window onto wall number n, the wall along |
+| `window-to-wall-silent` | `number` | Window onto wall number n, staying here |
+| `wall-here` | `number` | Wall number n onto this monitor |
+| `next-wall` |  | Next wall |
+| `previous-wall` |  | Previous wall |
+| `go-to-screen` | `number` | Screen number n of this wall |
+| `window-to-screen` | `number` | Window onto screen number n of this wall |
 | `fit-window` |  | окно во весь экран (масштаб) |
 | `side-by-side` |  | два окна рядом и обратно |
 | `move-window-left` |  | сдвинуть окно влево |

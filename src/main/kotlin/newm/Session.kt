@@ -244,7 +244,7 @@ class SessionKeeper(private val wm: Layout) {
             if (shared) log.info { "Terminal window of a shared process kept on its own: ${command.first()} in $dir" }
             windows += mapOf(
                 "app" to view.appId, "title" to view.title, "command" to command, "start" to start,
-                "dir" to dir, "workspace" to wm.workspaces.indexOfFirst { it.handle == wsHandle },
+                "dir" to dir, "workspace" to wm.workspaces.indexOfFirst { it.handle == wsHandle }, "wall" to wm.walls.byHandle(wsHandle)?.wallNumber,
                 "tiled" to vs.isTiled, "i" to vs.i, "j" to vs.j, "w" to vs.w, "h" to vs.h, "col" to vs.screen?.col, "row" to vs.screen?.row, "slot" to vs.slot,
                 "fx" to vs.floatPos.first, "fy" to vs.floatPos.second, "fw" to vs.floatSize.first, "fh" to vs.floatSize.second,
                 "focused" to view.isFocused(),
@@ -388,7 +388,9 @@ class SessionKeeper(private val wm: Layout) {
                 // On the workspace it was on (when that one is still there).
                 var s = s0
                 var wsState = wsState0
-                val target = (entry["workspace"] as? Number)?.toInt()?.let { wm.workspaces.getOrNull(it) }
+                // (On a wall of its number, hidden or not, when walls have numbers.)
+                val target = (entry["wall"] as? Number)?.toInt()?.takeIf { it > 0 && wm.walls.digitsAreWalls() }?.let { wm.walls.keptWall(it, ws) }
+                    ?: (entry["workspace"] as? Number)?.toInt()?.let { wm.workspaces.getOrNull(it) }
                 if (target != null && target.handle != ws.handle) {
                     log.info { "Kept window back on its workspace ${wm.workspaces.indexOf(target)}: $view" }
                     s = s0.copy()

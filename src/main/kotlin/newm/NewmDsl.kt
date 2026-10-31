@@ -174,6 +174,9 @@ class NewmConfig(
      */
     fun screens(configure: ScreensSection.() -> Unit) = section("screens", ::ScreensSection, configure)
 
+    /** What Super+digit is, and how walls come and go (`walls { digits = "screens" }`). */
+    fun walls(configure: WallsSection.() -> Unit) = section("walls", ::WallsSection, configure)
+
     /**
      * Resizing windows on screens: by the quarter grabbed (as Hyprland), at their borders,
      * within their screen (`resize { quarters = true; onBorder = true; clampToScreen = true }`).

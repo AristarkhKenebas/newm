@@ -12,7 +12,7 @@
 Как читать последний столбец: **так же** — то же самое; **близко** — есть, немного иначе;
 **не подходит** — не вписывается в newm, с причиной; **позже** — пока нет.
 
-Главное отличие: в newm нет нумерованных рабочих столов. Каждый монитор показывает часть
+Нумерованные стены это рабочие столы newm: `Super+цифра`, `walls { }` (docs/ru/settings.md, Стены). Каждый монитор показывает часть
 бесконечной стены окон (отдалите вид, чтобы видеть больше), или — с `screens { }` — стену
 целыми экранами по несколько окон, что ближе всего к тайлингу Hyprland.
 
@@ -29,7 +29,7 @@
 | `monitor = ...` | `output("DP-1") { ... }`, см. «Мониторы» | так же |
 | `bind`, `unbind` | `bind("Super+Q", "close-window")`, `unbind("Super+Q")`, см. «Клавиши» | так же |
 | `windowrule`, `layerrule` | `view { rules { } }`, `windowRule { }`, `layerRule { }`, см. «Правила окон» | близко |
-| `workspace = ...` | см. «Рабочие столы» | не подходит: нет нумерованных рабочих столов |
+| `workspace = ...` | см. «Рабочие столы» | `walls { keep = listOf(1, 2) }` |
 | `permission = ...` | `permissions { rule(...) }`, см. «Разрешения» | так же |
 | `gesture = 3, horizontal, workspace` | `gestures { }`, см. «Жесты» | близко |
 | `device { name = ... }` | `input { device("имя") { ... } }` | так же |
@@ -201,7 +201,7 @@
 | `bindm` (мышь) | `mouse { superMove; moveButton; resizeButton }` | так же |
 | `bindd` (описание) | `bind(..., description = "...")`, показывается по Super+/ | так же |
 | `bindn`, `bindt`, `bindi`, `bindp`, `bindc`, `bindg` | — | позже |
-| `workspace_back_and_forth`, `allow_workspace_cycles`, `workspace_center_on`, `hide_special_on_workspace_change` | — | не подходит: нет нумерованных рабочих столов |
+| `workspace_back_and_forth`, `hide_special_on_workspace_change` | `walls { backAndForth, hideSpecial }` | |
 | `pass_mouse_when_bound`, `scroll_event_delay`, `drag_threshold`, `focus_preferred_method`, `movefocus_cycles_*`, `window_direction_monitor_fallback`, `allow_pin_fullscreen`, `disable_keybind_grabbing`, `ignore_group_lock` | — | не подходит или позже |
 
 ## Диспетчеры (что делает клавиша)

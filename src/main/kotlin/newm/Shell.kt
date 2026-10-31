@@ -17,6 +17,12 @@ interface Shell {
     val layoutDown: LayoutDown
     val overlay: Overlay?
     fun activeWorkspace(): Workspace
+
+    // The numbered walls, for the bar.
+    fun wallChips(monitor: dev.caulis.core.Monitor): List<WallChip>
+    fun wallMapShown(): Boolean
+    fun goToWall(number: Int)
+    fun stepWall(by: Int)
     fun panels(workspace: Workspace? = null): List<View>
     fun viewOf(window: Window): View?
     fun findFocusedView(): View?

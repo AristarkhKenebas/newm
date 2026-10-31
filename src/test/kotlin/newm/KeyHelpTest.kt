@@ -13,10 +13,11 @@ class KeyHelpTest {
     // Every named action on a key of its own (config.json's way), with its arguments.
     private fun allActions(): Pair<KeyHelpSources, Map<String, String>> {
         val keys = (('a'..'z').map { it.toString() } + (0..9).map { it.toString() } + (1..35).map { "F$it" })
+        val more = keys.map { "Shift+$it" }
         val combos = LinkedHashMap<String, String>()
         val data = LinkedHashMap<String, Any?>()
         KeyActions.ALL.forEachIndexed { n, action ->
-            val combo = "Super+Ctrl+Alt+${keys[n]}"
+            val combo = "Super+Ctrl+Alt+${(keys + more)[n]}"
             val args = when (action.name) {
                 "launch" -> " foot"
                 "go-to-window" -> " 1"
@@ -40,7 +41,7 @@ class KeyHelpTest {
         for (action in KeyActions.ALL) {
             val group = assertNotNull(keyHelpGroupOf(action.name), "${action.name} has a group")
             val key = keyHelpWords(combos.getValue(action.name))
-            assertTrue(key.startsWith("Super+Ctrl+Alt+"), key)
+            assertTrue(key.startsWith("Super+") && "+Ctrl+Alt+" in key, key)
             assertTrue(entries.any { key in it.keys && it.what == action.description && it.group == group }, "${action.name} ($key) in the help: $entries")
         }
     }

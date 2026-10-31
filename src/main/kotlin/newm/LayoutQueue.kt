@@ -25,6 +25,7 @@ class Animation(
     private var finish: Double? = null
     // The workspaces it was made for (the monitors may change while it runs).
     private var generation = -1
+    private var wallsVersion = -1
 
     // (0: at once — the animation is off.)
     private val duration = max(0.0, duration)
@@ -45,7 +46,7 @@ class Animation(
             if (state != null) {
                 // Made before the monitors changed: on the workspaces there are now (else a
                 // workspace gone came back with it).
-                if (generation != layout.layoutGeneration) {
+                if (generation != layout.layoutGeneration || wallsVersion != layout.walls.version) {
                     log.info { "Animation made for older workspaces: its final state moved onto the ones now" }
                     state.withWorkspaces(layout)
                 }
@@ -71,6 +72,7 @@ class Animation(
 
     fun start() {
         generation = layout.layoutGeneration
+        wallsVersion = layout.walls.version
         // (What the reducer starts along with it — the focus border — goes as long, along the same curve.)
         layout.runningAnimation = duration to curve
         try {

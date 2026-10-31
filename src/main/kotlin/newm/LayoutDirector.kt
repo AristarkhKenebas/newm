@@ -22,6 +22,13 @@ internal fun Layout.director() = object : WindowDirector {
     // in there (newm placing it first would move the wall's windows and the view for nothing).
     override fun manages(window: Window): Boolean = caulis.desktop.scratchpadOf(window) == null && !specials.opensInSpecial(window)
 
+    // A window of a hidden wall is not asked for: a scene costs what is on screen, however many walls there are.
+    // (No view yet, or not shown yet: it is opening, and placing it is how that goes on.)
+    override fun onScreen(window: Window): Boolean {
+        val view = viewsByWindow[window] ?: return true
+        return !view.mapped || walls.shows(view)
+    }
+
     override fun place(window: Window, now: Long): WindowPlace? {
         val view = viewsByWindow.getOrPut(window) {
             View(this@director, window, nextHandle++).also { views[it.handle] = it }
@@ -45,11 +52,14 @@ internal fun Layout.director() = object : WindowDirector {
         } else if (previous != null && previous.size != up.size && up.size != requestedSize[window]) {
             view.onResized(up.size.first, up.size.second, clientLeading = true)
         }
-        return placeOf(down, up.size, steady = !animating && !view.animating)
+        return placeOf(down, up.size, steady = !animating && !view.animating, wall = walls.placing(view, now))
     }
 
     override fun decorate(window: Window, place: WindowPlace, canvas: OverlayCanvas, above: Boolean) {
         if (above) return
+        // Only on its own monitor, as the window it goes with (clipped there): not on the one next to it.
+        val view = viewsByWindow[window]
+        if (place.clip != null && view != null) walls.wallOf(view)?.outputs?.singleOrNull()?.let(canvas::onlyOn)
         // What is behind it blurred (a see-through terminal), if its rule says so.
         viewsByWindow[window]?.blur?.let { (size, passes) ->
             val area = place.clip?.let { place.rect.intersect(it) } ?: place.rect
@@ -71,6 +81,7 @@ internal fun Layout.director() = object : WindowDirector {
             }
         }
         layoutDown = processFrame(reducer(state))
+        walls.everyFrame(now)
         specials.everyFrame(overviewShown())
         // A monitor got another mode, scale or place (Caulis says nothing of it): workspaces anew.
         val geometry = geometryNow()
@@ -87,7 +98,7 @@ internal fun Layout.director() = object : WindowDirector {
             if (lastUsable != null) animateTo({ s -> null to s.copy() }, "camera")
             lastUsable = usable
         }
-        val moving = constantDamage > 0 || animating || focusBorders.animating || views.values.any { it.animating } ||
+        val moving = constantDamage > 0 || walls.sliding || animating || focusBorders.animating || views.values.any { it.animating } ||
             topBars.any { it.animating } || bottomBars.any { it.animating }
         if (moving) log.trace {
             "Moving: " + listOfNotNull("damage $constantDamage".takeIf { constantDamage > 0 }, "layout".takeIf { animating }, "borders".takeIf { focusBorders.animating },
@@ -113,9 +124,11 @@ internal fun Layout.director() = object : WindowDirector {
 
 // A view's downstream state as Caulis places windows: its box, the part shown (the mask,
 // within its workspace), how strongly, in which order, and whether it takes input.
-internal fun Layout.placeOf(down: ViewDown, drawn: Pair<Int, Int>? = null, steady: Boolean = true): WindowPlace? {
+// [wall]: its wall is on its way now: moved and faded with it, and shown only on its monitor.
+internal fun Layout.placeOf(down: ViewDown, drawn: Pair<Int, Int>? = null, steady: Boolean = true, wall: WallPlacing? = null): WindowPlace? {
     var b = down.box
     if (b.w <= 0.0 || b.h <= 0.0) return null
+    if (wall != null) b = Box(b.x + wall.look.dx, b.y + wall.look.dy, b.w, b.h)
     // The program drew another size than asked: stretched to its place, as newm (pywm) did;
     // with view { fitDrawnSize }: its picture at its own shape (zoomed as the view is) in the
     // middle of its place, made smaller to fit when bigger. (Not while moving: there the
@@ -146,7 +159,7 @@ internal fun Layout.placeOf(down: ViewDown, drawn: Pair<Int, Int>? = null, stead
     }
     // While locked, only the lock screen's views are shown and take input.
     val lockHidden = if (down.lockEnabled) 0.0 else layoutDown.lockPerc
-    val alpha = (down.opacity * (1.0 - lockHidden)).coerceIn(0.0, 1.0)
+    val alpha = (down.opacity * (1.0 - lockHidden) * (wall?.look?.alpha ?: 1.0)).coerceIn(0.0, 1.0)
     if (alpha <= 0.0) return null
     var clip: Rect? = null
     if (down.mask != Box.NO_MASK) {
@@ -157,6 +170,7 @@ internal fun Layout.placeOf(down: ViewDown, drawn: Pair<Int, Int>? = null, stead
         val wsRect = Rect(ws.x.toInt(), ws.y.toInt(), ws.w.toInt(), ws.h.toInt())
         clip = (clip ?: wsRect).intersect(wsRect) ?: return null // (outside its workspace: not shown)
     }
+    wall?.area?.let { a -> clip = (clip ?: a).intersect(a) ?: return null }
     if (cut) {
         val t = Rect(Math.floor(tileBox.x).toInt(), Math.floor(tileBox.y).toInt(), Math.ceil(tileBox.w).toInt(), Math.ceil(tileBox.h).toInt())
         clip = (clip ?: t).intersect(t) ?: return null
@@ -164,7 +178,7 @@ internal fun Layout.placeOf(down: ViewDown, drawn: Pair<Int, Int>? = null, stead
     if (clip?.let { it.width <= 0 || it.height <= 0 } == true) return null
     return WindowPlace(
         b.x, b.y, b.w, b.h, alpha = alpha.toFloat(), cornerRadius = down.cornerRadius.toFloat(), clip = clip,
-        z = down.zIndex, takesInput = down.acceptsInput && lockHidden == 0.0 && (confOverviewInput() || !overviewShown()),
+        z = down.zIndex, takesInput = down.acceptsInput && lockHidden == 0.0 && (confOverviewInput() || !overviewShown()) && wall?.takesInput != false,
     )
 }
 

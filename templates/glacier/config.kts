@@ -218,6 +218,13 @@ keys {
     bind("Super+Shift+Ctrl+Right", "window-to-monitor-right")
     bind("Super+Shift+Ctrl+Up",   "window-to-monitor-up")
     bind("Super+Shift+Ctrl+Down", "window-to-monitor-down")
+    // Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
+    for (n in 1..10) {
+        val digit = n % 10
+        bind("Super+$digit",       "go-to-digit", "$n")
+        bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
+    }
 
     // Seeing more or less of the wall
     bind("Super",                 "overview")                  // Super tapped alone: all windows
@@ -225,7 +232,7 @@ keys {
     bind("Super+Equal",           "zoom-in")                   // see fewer
     bind("Super+U",               "zoom-out")
     bind("Super+N",               "zoom-in")
-    bind("Super+0",               "fit-window")                // the window fills the screen
+    bind("Super+Shift+F",         "fit-window")                // the window fills the screen
     bind("Super+S",               "side-by-side")              // two windows side by side, and back
 
     // Screens: four windows each

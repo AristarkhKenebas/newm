@@ -31,6 +31,7 @@ internal fun Layout.setupWorkspaces() {
             j -= 1
         }
     }
+    val before = workspaces
     for (w in workspaces) {
         var bestScore = 0.1
         var best: Workspace? = null
@@ -44,13 +45,16 @@ internal fun Layout.setupWorkspaces() {
         }
         best?.handle = w.handle
         best?.focusViewHint = w.focusViewHint
+        best?.wallNumber = w.wallNumber
+        best?.home = w.home
     }
     workspaces = ws.ifEmpty { workspaces }
     for (w in workspaces.filter { it.handle < 0 }) {
         var h = 0
-        while (h in workspaces.map { it.handle }) h++
+        while (h in workspaces.map { it.handle } || h in walls.hidden) h++
         w.handle = h
     }
+    walls.monitorsChanged(before)
     log.trace { "Setup of newm workspaces" }
     for (w in workspaces) log.trace { "  $w" }
     layoutGeneration++

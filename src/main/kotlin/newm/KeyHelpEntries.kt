@@ -18,6 +18,7 @@ enum class KeyHelpGroup(val title: String) {
     PROGRAMS("Programs"),
     WINDOWS("Windows"),
     SCREENS("Screens & layouts"),
+    WALLS("Walls"),
     MONITORS("Monitors"),
     SPECIAL("Special workspaces"),
     OVERVIEW("Overview & gestures"),
@@ -74,6 +75,7 @@ private val ACTION_GROUPS: Map<String, KeyHelpGroup> = buildMap {
         "focus-monitor-right", "focus-monitor-up", "focus-monitor-down", "window-to-monitor-left", "window-to-monitor-right", "window-to-monitor-up",
         "window-to-monitor-down",
     )
+    group(KeyHelpGroup.WALLS, "go-to-digit", "window-to-digit", "go-to-wall", "window-to-wall", "window-to-wall-silent", "wall-here", "next-wall", "previous-wall", "go-to-screen", "window-to-screen")
     group(KeyHelpGroup.SPECIAL, "special-workspace", "to-special-workspace", "from-special-workspace")
     group(KeyHelpGroup.OVERVIEW, "overview", "zoom-out", "zoom-in")
     group(KeyHelpGroup.SCREENSHOTS, "screenshot", "screenshot-screen", "screenshot-window")

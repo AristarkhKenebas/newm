@@ -53,6 +53,15 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
         Triple("L-A-Right", "Monitor to the right") { focusMonitor(1, 0) },
         Triple("L-A-Up", "Monitor above") { focusMonitor(0, -1) },
         Triple("L-A-Down", "Monitor below") { focusMonitor(0, 1) },
+        *(1..10).flatMap { n ->
+            val digit = n % 10
+            listOf<Triple<String, String, Layout.() -> Unit>>(
+                Triple("L-$digit", "Wall number $n") { walls.digit(n) },
+                Triple("L-S-$digit", "Window onto wall number $n") { walls.windowToDigit(n) },
+                Triple("L-A-$digit", "Wall number $n onto this monitor") { walls.pullHere(n) },
+            )
+        }.toTypedArray(),
+
         Triple("L-S-C-Left", "Window onto the monitor to the left") { moveFocusedViewToMonitor(-1, 0) },
         Triple("L-S-C-Right", "Window onto the monitor to the right") { moveFocusedViewToMonitor(1, 0) },
         Triple("L-S-C-Up", "Window onto the monitor above") { moveFocusedViewToMonitor(0, -1) },

@@ -425,8 +425,12 @@ view {
 // layerRule { namespace("fuzzel"); blur = true; dimAround = 0.4f }        // panels and launchers (Hyprland's layerrule)
 
 // --- Workspaces -----------------------------------------------------------------------------
-// newm has one wall per monitor instead of numbered workspaces (Hyprland's workspace rules:
-// docs/en/hyprland.md).
+// Numbered walls, as Hyprland's workspaces (Super+digit). All of it can stay as it is:
+// walls {
+//     digits = "walls"                     // "screens": a digit is a screen of the wall you are on
+//     onOtherMonitor = "focus-monitor"     // a wall another monitor has: "bring-here", "swap"
+//     style = "slide"                      // "slide-vertical", "fade", "slide-fade", "none"
+// }
 
 // Special workspaces (Hyprland's "special"): a layer above the wall with windows of its own,
 // shown with the keys below (Logo+grave).
@@ -515,7 +519,7 @@ keys {
     bind("Super+Equal",           "zoom-in")                   // see fewer
     bind("Super+U",               "zoom-out")
     bind("Super+N",               "zoom-in")
-    bind("Super+0",               "fit-window")                // the window fills the screen
+    bind("Super+Shift+F",         "fit-window")                // the window fills the screen
     bind("Super+S",               "side-by-side")              // two windows side by side, and back
 
     // Moving a window on the wall
@@ -564,6 +568,13 @@ keys {
     bind("Super+Shift+Ctrl+Right", "window-to-monitor-right")
     bind("Super+Shift+Ctrl+Up",   "window-to-monitor-up")
     bind("Super+Shift+Ctrl+Down", "window-to-monitor-down")
+    // Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
+    for (n in 1..10) {
+        val digit = n % 10
+        bind("Super+$digit",       "go-to-digit", "$n")
+        bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
+    }
     // bind("Super+Period",       "next-monitor")
     // bind("Super+Shift+Period", "window-to-next-monitor")
 
@@ -598,15 +609,6 @@ keys {
     // bind("Super+C",            "close-window")
     // bind("Super+Backspace",    "close-window")
     // bind("Super+R",            "launcher")
-    // bind("Super+1",            "go-to-window", "1")         // the first window, and so on
-    // bind("Super+2",            "go-to-window", "2")
-    // bind("Super+3",            "go-to-window", "3")
-    // bind("Super+4",            "go-to-window", "4")
-    // bind("Super+5",            "go-to-window", "5")
-    // bind("Super+6",            "go-to-window", "6")
-    // bind("Super+7",            "go-to-window", "7")
-    // bind("Super+8",            "go-to-window", "8")
-    // bind("Super+9",            "go-to-window", "9")
     // bind("Super+M",            "logout")
     // unbind("Super+S")                                       // a key of newm's taken away
 

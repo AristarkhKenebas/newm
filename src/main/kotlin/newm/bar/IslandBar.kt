@@ -74,7 +74,10 @@ fun IslandBar(bar: Bar, model: BarModel) {
 @Composable
 private fun Modules(names: List<String>, bar: Bar, model: BarModel, colors: BarColors, text: TextStyle) {
     for (name in names) when (name) {
-        "wall" -> WallModule(bar, model, colors)
+        "wall" -> {
+            WallNumbers(bar, model, colors)
+            if (model.wm.wallMapShown()) WallModule(bar, model, colors)
+        }
         "window" -> WindowModule(bar, model, colors, text)
         "clock" -> ClockModule(bar, model, colors, text)
         "tray" -> TrayModule(bar, model, colors)
