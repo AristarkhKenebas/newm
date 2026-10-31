@@ -4,6 +4,8 @@ package newm
 
 internal val confViewCornerRadius = configuredValue("view.corner_radius", 12.0)
 internal val confViewPadding = configuredValue("view.padding", 6.0)
+// view { floatShrink }: a window made floating is at most this share of the screen (1.0: as large as it was).
+internal val confFloatShrink = configuredValue("view.float_shrink", 0.8)
 internal val confFullscreenPadding = configuredValue("view.fullscreen_padding", 0.0)
 // Windows without the focus a little see-through (1: not at all; newm issue 139).
 internal val confViewUnfocusedOpacity = configuredValue("view.unfocused_opacity", 1.0)

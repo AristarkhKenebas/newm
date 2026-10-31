@@ -263,7 +263,7 @@ object NewmAnimations {
         return Math.exp(-1000.0 / (f * smoothing.millis)).coerceIn(0.0, 0.999)
     }
 
-    private val GLOBAL_KEYS = setOf("preset", "enabled", "millis", "curve", "curves")
+    private val GLOBAL_KEYS = setOf("preset", "enabled", "millis", "curve", "curves", "retarget")
     private val ENTRY_KEYS = listOf("enabled", "millis", "speed", "curve", "style")
 }
 

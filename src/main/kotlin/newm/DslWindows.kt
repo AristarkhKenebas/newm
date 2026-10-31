@@ -8,6 +8,9 @@ import dev.caulis.wm.Caulis
 class Rule internal constructor(internal val values: Map<String, Any?>)
 
 class ViewSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /** A window made floating is at most this share of the screen, so it stays in sight (0.8; 1.0: as large as it was). */
+    var floatShrink by setting<Double>("float_shrink")
+
     /** How opaque windows without the focus are (1.0: as they are; 0.85: a little see-through). */
     var unfocusedOpacity by setting<Double>("unfocused_opacity")
 
@@ -280,6 +283,9 @@ class AnimationsSection internal constructor(values: MutableMap<String, Any?>) :
 
     /** The global time in milliseconds, for those without their own (else anim_time's, 300). */
     var millis by setting<Int>("millis")
+
+    /** A new animation takes over at once, from where things are on the screen (true); false: it waits for the one running to end. */
+    var retarget by setting<Boolean>("retarget")
 
     /** The global curve by name: "linear" (newm's usual), "ease-out", "ease-in-out", "smooth", "overshoot" or one of yours. */
     var curve by setting<String>("curve")

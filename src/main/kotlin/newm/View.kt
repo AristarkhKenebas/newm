@@ -4,6 +4,7 @@ import dev.caulis.core.Monitor
 import dev.caulis.core.Window
 import dev.caulis.log.Logger
 import kotlin.math.max
+import kotlin.math.min
 
 private val log = Logger("view")
 
@@ -298,7 +299,7 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
 
     override fun animate(oldState: LayoutState, newState: LayoutState, dt: Double, curve: dev.caulis.core.Curve) {
         val up = upState ?: return
-        val cur = reducer(up, oldState)
+        val cur = fromHere(reducer(up, oldState))
         val nxt = reducer(up, newState)
         startAnimation(ViewDownInterpolation(wm, cur, nxt), dt, curve)
     }
@@ -367,8 +368,17 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
     fun toggleFloating(state: ViewState, ws: Workspace, wsState: WorkspaceState): Pair<ViewState, ViewState> {
         val padding = if (!wsState.isFullscreen()) confViewPadding() else 0.0
         if (state.isTiled) {
-            val floatSize = upState?.size ?: (100 to 100)
-            val floatPos = state.i + 0.1 to state.j - 0.1
+            // It stays in sight, around where it was: a window that fills the screen comes out a
+            // little smaller (view { floatShrink }), else it hung half off the screen, under the bar.
+            val up = upState
+            val shrink = confFloatShrink().coerceIn(0.2, 1.0)
+            fun fit(given: Int, room: Double, least: Int) = max(least, min(given.toDouble(), room * shrink).toInt())
+            val floatSize = if (up == null) 100 to 100 else fit(up.size.first, wsState.usableWidth(), up.sizeConstraints[0]) to fit(up.size.second, wsState.usableHeight(), up.sizeConstraints[2])
+            val tilesW = floatSize.first * wsState.size / ws.width
+            val tilesH = floatSize.second * wsState.size / ws.height
+            val ci = state.i + state.w / 2 - tilesW / 2
+            val cj = state.j + state.h / 2 - tilesH / 2
+            val floatPos = ci.coerceIn(wsState.i, max(wsState.i, wsState.i + wsState.size - tilesW)) to cj.coerceIn(wsState.j, max(wsState.j, wsState.j + wsState.size - tilesH))
             return state to state.copy(isTiled = false, floatSize = floatSize, floatPos = floatPos)
         }
         val w = max(1, pyRound((state.floatSize.first + 2 * padding) / wsState.usableWidth() * wsState.size))

@@ -23,7 +23,11 @@ From now on every change people would notice gets a line under [Unreleased] in t
   wake up near the pointer, rings of light from clicks, cracks of light along their edges. Its settings:
   `shaderValues = mapOf("cellSize" to 1.0, "sparkle" to 1.0)`.
 
+### Fixed
+- A window that fills the screen, made floating, no longer hangs half off the screen and under the bar: it stays around where it was, at most 80% of the screen (`view { floatShrink }`).
+
 ### Changed
+- A new animation no longer waits for the one running: pressing keys quickly, the view and the windows turn towards the new place at once from where they are on the screen, without a jump (`animations { retarget = false }`: as before).
 - Every ready configuration has every arrow set: Super+arrows go, Super+Shift+arrows move the window,
   Super+Ctrl+arrows resize it (also Super+Ctrl+H/J/K/L), Super+Alt+arrows go across monitors and
   Super+Shift+Ctrl+arrows take the window along. So do newm's built-in defaults and the

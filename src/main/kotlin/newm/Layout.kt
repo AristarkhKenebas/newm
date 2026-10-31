@@ -271,7 +271,7 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     fun reducer(state: LayoutState): LayoutDown = LayoutDown(state.lockPerc, state.launcherPerc)
 
     override fun animate(oldState: LayoutState, newState: LayoutState, dt: Double, curve: dev.caulis.core.Curve) {
-        startAnimation(LayoutDownInterpolation(reducer(oldState), reducer(newState)), dt, curve)
+        startAnimation(LayoutDownInterpolation(fromHere(reducer(oldState)), reducer(newState)), dt, curve)
     }
 
     /** The layout's own state of this frame (its director asks once a frame). */
@@ -333,6 +333,9 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     internal fun animateAll(newState: LayoutState, duration: Double, curve: dev.caulis.core.Curve = dev.caulis.core.Curve.LINEAR) {
         for (a in allAnimates()) a.animate(state, newState, duration, curve)
     }
+
+    /** Some part is on its way (an animation was replaced and not flushed). */
+    internal fun animatingNow(): Boolean = animating || allAnimates().any { it is Animate<*> && it.animating }
 
     fun finalTimeAll(): Double? = (allAnimates().filterIsInstance<Animate<*>>() + listOf(this)).mapNotNull { it.finalTime() }.maxOrNull()
 

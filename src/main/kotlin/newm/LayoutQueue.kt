@@ -7,6 +7,9 @@ import kotlin.math.max
 
 private val log = Logger("layout")
 
+// animations { retarget = false }: a new animation waits for the one running to end (true: it takes over at once, from where things are).
+private val confRetarget = configuredValue("animations.retarget", true)
+
 /** A layout reducer: the state now → (the animation's first state or null, its last state or null). */
 typealias Reducer = (LayoutState) -> Pair<LayoutState?, LayoutState?>
 
@@ -64,6 +67,20 @@ class Animation(
         return true
     }
 
+    /**
+     * Replaced by the next one while it runs: its final state counts from now on, and what is on
+     * the screen stays where it is, for the next one to start from there. Only one nothing waits for.
+     */
+    fun replacedByNext(): Boolean {
+        if (!started || then != null || overlaySafe) return false
+        val state = finalState
+        if (state != null) {
+            if (generation != layout.layoutGeneration) return false
+            layout.state = state
+        }
+        return true
+    }
+
     /** Given up (it failed): what was to follow it runs all the same. */
     fun abandon() {
         finished(null)
@@ -79,11 +96,14 @@ class Animation(
                 finalState = f
             }
             initialState?.let(layout::update)
+            // (Replacing one under way and going nowhere new: what is on the way still has to get there.)
+            val under = layout.animatingNow()
+            if (finalState == null && under) finalState = layout.state
             val f = finalState
             if (f != null) {
                 // Enforce constraints on the final state.
                 f.constrainAndValidate()
-                if (f == layout.state) {
+                if (f == layout.state && !under) {
                     log.trace { "Skipping moot animation" }
                     finalState = null
                 } else {
@@ -174,6 +194,14 @@ class LayoutQueue(private val layout: Layout) {
     private fun tick() {
         try {
             val first = pending.firstOrNull()
+            // A new animation asked for while one runs: it takes over now, from where things are
+            // on the screen (animations { retarget }), instead of the keys waiting in a line.
+            val running = currentAnimation
+            if (first is Animation && running != null && !first.overlaySafe && currentOverlay == null && confRetarget() && running.replacedByNext()) {
+                log.trace { "Animation replaced by the next one, from where it is" }
+                currentAnimation = null
+                layout.exitConstantDamage()
+            }
             // (Frames held from the start of each, let go when it ends — or fails to start.)
             if (first is Overlay) {
                 if (currentAnimation == null && currentOverlay == null) {

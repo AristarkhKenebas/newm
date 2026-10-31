@@ -35,6 +35,8 @@ animations {
 animations { on("overview") }               // only the overview, the rest stays off
 ```
 
+- `retarget` (`true`): a new animation takes over at once from where things are on the screen, so
+  quick keys never wait in a line and nothing jumps; `false`: it waits for the one running to end.
 - `preset`: `"newm"` (all of newm's usual animations) or `"none"` (the default); `"on"` and
   `"off"` are `enabled = true` and `false`.
 - `enabled`: on or off for all of them; wins over `preset`. One turned on by name (`on("camera")`)
