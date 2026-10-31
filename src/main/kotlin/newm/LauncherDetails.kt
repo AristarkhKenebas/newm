@@ -14,7 +14,6 @@ private val confDetails = configuredValue("panels.launcher.details", true)
 private val confDetailKinds = configuredValue("panels.launcher.detail_kinds", listOf("app", "file"))
 private val confOpenWithMost = configuredValue("panels.launcher.open_with_most", 6)
 private val confPhotoTypes = configuredValue("panels.launcher.photo_types", listOf("jpg", "jpeg", "png", "webp", "gif", "bmp"))
-private val confOpenWith = configuredValue("panels.launcher.open_with", "xdg-open")
 private val confProviders = configuredValue("panels.launcher.detail_providers", emptyMap<String, Any?>())
 
 /** Something the detail panel of a launcher result can do: a line in its list of actions. */
