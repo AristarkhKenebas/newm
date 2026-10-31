@@ -68,13 +68,11 @@ class MouseBindingsTest {
     fun `config lua, with a function and a table`() {
         val file = java.nio.file.Files.createTempFile("config", ".lua")
         java.nio.file.Files.writeString(file, """
-            return {
-              mouse = { bindings = {
-                ["Super+WheelLeft"] = "previous-screen",
-                ["ThumbBack"] = { press = function() end, pass = true },
-              } },
-              radial = { items = { { label = "Go", action = "overview", icon = "grid" } } },
-            }
+            mouse = { bindings = {
+              ["Super+WheelLeft"] = "previous-screen",
+              ["ThumbBack"] = { press = function() end, pass = true },
+            } }
+            radial = { items = { { label = "Go", action = "overview", icon = "grid" } } }
         """.trimIndent())
         val (s, problems) = LuaConfig.load(file, Caulis()) { error("not used") }
         assertEquals(emptyList(), problems)
