@@ -75,7 +75,8 @@ private val ACTION_GROUPS: Map<String, KeyHelpGroup> = buildMap {
         "focus-monitor-right", "focus-monitor-up", "focus-monitor-down", "window-to-monitor-left", "window-to-monitor-right", "window-to-monitor-up",
         "window-to-monitor-down",
     )
-    group(KeyHelpGroup.WALLS, "go-to-digit", "window-to-digit", "go-to-wall", "window-to-wall", "window-to-wall-silent", "wall-here", "next-wall", "previous-wall", "go-to-screen", "window-to-screen")
+    group(KeyHelpGroup.SCREENS, "focus-column-left", "focus-column-right", "focus-column-first", "focus-column-last", "focus-window-up", "focus-window-down", "move-column-left", "move-column-right", "move-column-to-first", "move-column-to-last", "move-window-in-column-up", "move-window-in-column-down", "consume-into-column", "expel-from-column", "consume-or-expel-left", "consume-or-expel-right", "next-column-width", "previous-column-width", "next-window-height", "reset-window-height", "column-width", "window-height", "maximize-column", "expand-column", "center-column", "center-visible-columns", "column-to-wall-down", "column-to-wall-up", "move-wall-down", "move-wall-up")
+    group(KeyHelpGroup.WALLS, "go-to-digit", "window-to-digit", "go-to-wall", "window-to-wall", "window-to-wall-silent", "wall-here", "next-wall", "previous-wall", "go-to-screen", "window-to-screen", "column-to-wall-down", "column-to-wall-up")
     group(KeyHelpGroup.SPECIAL, "special-workspace", "to-special-workspace", "from-special-workspace")
     group(KeyHelpGroup.OVERVIEW, "overview", "zoom-out", "zoom-in")
     group(KeyHelpGroup.SCREENSHOTS, "screenshot", "screenshot-screen", "screenshot-window")

@@ -306,6 +306,8 @@ internal fun Layout.main() {
     dbusEndpoint.start()
     idleInhibit.start()
     barModel.notifications.start()
+    // (spawn-at-startup of a niri configuration taken.)
+    (Config.lookup("niri_startup") as? List<*>)?.forEach { launch(it.toString()) }
     try {
         confOnStartup()()
     } catch (e: Exception) {

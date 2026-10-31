@@ -11,6 +11,7 @@ private val log = Logger("layout")
 
 /** newm's commands (newm-cmd): restart (newm's own), lock, config, update-config, debug, inhibit-idle, finish-inhibit-idle, close-launcher, clean, unlock. */
 internal fun Layout.runCommand(cmd: String, arg: String?): String? {
+    if (cmd == "niri-import") return niriImportReport(arg)
     log.trace { "Received command $cmd" }
     // (Drawn above the lock screen, though they get no input: not while it is locked.)
     if (cmd in SHOWN_ABOVE_THE_LOCK && (isLocked() || desktopOrNull()?.locked == true)) {
@@ -223,4 +224,15 @@ internal fun Layout.testPointer(arg: String): String? {
         else -> caulis.simulatePointer(x, y, when (w[2]) { "right" -> 273; "middle" -> 274; else -> 272 })
     }
     return null
+}
+
+// `newm cmd niri-import [file]`: what would be taken of a config.kdl, changing nothing.
+internal fun Layout.niriImportReport(arg: String?): String {
+    val file = NiriImport.expand(arg?.trim()?.ifEmpty { null } ?: "~/.config/niri/config.kdl")
+    return try {
+        val r = NiriImport.read(java.nio.file.Files.readString(file), file.parent)
+        "Taken from $file:\n  " + r.taken.distinct().joinToString(", ") + "\nLeft out:\n  " + r.left.joinToString("\n  ")
+    } catch (e: Exception) {
+        "$file: ${e.message}"
+    }
 }

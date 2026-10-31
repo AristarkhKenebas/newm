@@ -14,6 +14,9 @@ object KeyActions {
 
     private fun int(args: List<String>, i: Int, default: Int): Int = args.getOrNull(i)?.toIntOrNull() ?: default
 
+    // "-10%", "+10%", "0.1": a part of the room.
+    private fun percent(args: List<String>): Double = args.firstOrNull()?.trim()?.let { t -> if (t.endsWith("%")) t.dropLast(1).toDoubleOrNull()?.div(100) else t.toDoubleOrNull() } ?: 0.0
+
     /** Every action, in the order the guide lists them. */
     val ALL: List<Action> = listOf(
         Action("close-window", "", "Close the window") { closeFocusedView() },
@@ -73,6 +76,36 @@ object KeyActions {
         Action("previous-wall", "", "Previous wall") { walls.step(-1) },
         Action("go-to-screen", "number", "Screen number n of this wall") { a -> walls.goToScreen(int(a, 0, 1)) },
         Action("window-to-screen", "number", "Window onto screen number n of this wall") { a -> walls.windowToScreen(int(a, 0, 1)) },
+        Action("focus-column-left", "", "Column to the left") { focusColumn(-1) },
+        Action("focus-column-right", "", "Column to the right") { focusColumn(1) },
+        Action("focus-column-first", "", "First column") { focusEdgeColumn(false) },
+        Action("focus-column-last", "", "Last column") { focusEdgeColumn(true) },
+        Action("focus-window-up", "", "Window above in the column") { focusInColumn(-1) },
+        Action("focus-window-down", "", "Window below in the column") { focusInColumn(1) },
+        Action("move-column-left", "", "Move the column left") { moveColumn(-1) },
+        Action("move-column-right", "", "Move the column right") { moveColumn(1) },
+        Action("move-column-to-first", "", "Move the column to the start") { moveColumnToEdge(false) },
+        Action("move-column-to-last", "", "Move the column to the end") { moveColumnToEdge(true) },
+        Action("move-window-in-column-up", "", "Move the window up in its column") { moveWindowInColumn(-1) },
+        Action("move-window-in-column-down", "", "Move the window down in its column") { moveWindowInColumn(1) },
+        Action("consume-into-column", "", "The next column's window into this column") { consumeIntoColumn() },
+        Action("expel-from-column", "", "The column's last window into a column of its own") { expelFromColumn() },
+        Action("consume-or-expel-left", "", "The window into the column to the left, or out of its column") { consumeOrExpel(-1) },
+        Action("consume-or-expel-right", "", "The window into the column to the right, or out of its column") { consumeOrExpel(1) },
+        Action("next-column-width", "", "Next width of the column") { nextColumnWidth(1) },
+        Action("previous-column-width", "", "Previous width of the column") { nextColumnWidth(-1) },
+        Action("next-window-height", "", "Next height of the window") { nextWindowHeight() },
+        Action("reset-window-height", "", "The window's usual height") { resetWindowHeight() },
+        Action("column-width", "-10%", "Change the column's width") { a -> changeColumnWidth(percent(a)) },
+        Action("window-height", "-10%", "Change the window's height") { a -> changeWindowHeight(percent(a)) },
+        Action("maximize-column", "", "The column on the whole width, and back") { maximizeColumn() },
+        Action("expand-column", "", "The column takes the free room") { expandColumn() },
+        Action("center-column", "", "The column in the middle") { centerColumn() },
+        Action("center-visible-columns", "", "The columns in view in the middle") { centerVisibleColumns() },
+        Action("column-to-wall-down", "", "The window onto the wall below") { walls.windowStep(1) },
+        Action("column-to-wall-up", "", "The window onto the wall above") { walls.windowStep(-1) },
+        Action("move-wall-down", "", "This wall further down") { walls.moveInStack(1) },
+        Action("move-wall-up", "", "This wall further up") { walls.moveInStack(-1) },
         Action("special-workspace", "[name]", "Special workspace, and back") { a -> toggleSpecialWorkspace(a.firstOrNull() ?: "special") },
         Action("to-special-workspace", "[name]", "Window into the special workspace") { a -> moveToSpecialWorkspace(a.firstOrNull() ?: "special") },
         Action("from-special-workspace", "", "Window back onto the wall") { moveOutOfSpecialWorkspace() },

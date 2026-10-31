@@ -174,6 +174,19 @@ class NewmConfig(
      */
     fun screens(configure: ScreensSection.() -> Unit) = section("screens", ::ScreensSection, configure)
 
+    /**
+     * How newm behaves and which keys it has as a whole: "newm" (the default) or "niri"
+     * (scrolling columns, a stack of walls per monitor, niri's keys and animations). A default
+     * only: everything else in this file goes over it, a key of your own too.
+     */
+    var preset by setting<String>("preset")
+
+    /** The wall as niri's strip of columns (preset = "niri" turns it on): `columns { gaps = 8.0 }`. */
+    fun columns(configure: ColumnsSection.() -> Unit) = section("columns", ::ColumnsSection, configure)
+
+    /** What to take from niri's configuration, with preset = "niri": `niri { configKdl = "~/.config/niri/config.kdl" }`. */
+    fun niri(configure: NiriSection.() -> Unit) = section("niri", ::NiriSection, configure)
+
     /** What Super+digit is, and how walls come and go (`walls { digits = "screens" }`). */
     fun walls(configure: WallsSection.() -> Unit) = section("walls", ::WallsSection, configure)
 

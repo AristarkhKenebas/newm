@@ -50,6 +50,12 @@ data class ViewState(
     var slot: Int = 0,
     // Resized by hand on its screen: its part of the screen (0..1), kept while the screen's windows and layout stay the same.
     var sized: PageRect? = null,
+
+    // - In columns (columns { }): its column (-1: none yet), that column's width (a part of the room; more than 1: pixels), whole room, and its own height (0: a share).
+    var col: Int = -1,
+    var colWidth: Double = 0.0,
+    var colFull: Boolean = false,
+    var rowHeight: Double = 0.0,
 ) {
     fun ijwh(): DoubleArray {
         var i = this.i
@@ -263,6 +269,17 @@ class WorkspaceState(
     }
 
     fun constrain() {
+        if (Columns.on()) {
+            arrangeColumns()
+            // (One screen high and whole: the view scrolls along the row, no zoom. The overview has its own.)
+            if (!isInOverview()) {
+                size = 1.0
+                j = 0.0
+                val last = viewStates.values.filter { it.isTiled }.maxOfOrNull { it.i + it.w } ?: 1.0
+                i = i.coerceIn(minOf(0.0, Columns.gaps() * 0), maxOf(0.0, last - 1 + Columns.gaps() / usableWidth().coerceAtLeast(1.0)))
+            }
+            return
+        }
         // On screens: the windows tiled on theirs (no rows or columns to close: a screen left empty goes).
         if (Screens.on()) tileScreens() else untileScreens()
         // A swallowed window in its swallower's place on the free wall too (moved, pushed aside
@@ -401,6 +418,7 @@ class WorkspaceState(
         // to the window there). None tiled: the view stays.
         val tiled = generateSequence(view) { it.parent }.firstOrNull { viewStates[it.handle]?.isTiled == true } ?: return this
         val state = viewStates[tiled.handle] ?: return this
+        if (Columns.on()) return if (isInOverview()) this else copy(i = scrolledTo(state), j = 0.0, size = 1.0)
         // On screens: the view on its screen, whole (one step to the next screen, none within one).
         if (Screens.on()) state.screen?.let { return focusingScreen(it) }
         var targetSize = max(max(size, state.w), state.h)
@@ -414,6 +432,11 @@ class WorkspaceState(
     fun withFullscreen(view: View): WorkspaceState {
         val state = viewState(view)
         if (Screens.on() && state.screen != null) return withScreenFullscreen(view, state)
+        if (Columns.on()) {
+            val result = copy(stateBeforeFullscreen = BeforeFullscreen(i, j, size, state.i, 0.0, 1.0), i = state.i, j = 0.0, size = 1.0)
+            result.updateViewState(view) { j = 0.0; w = 1.0; h = 1.0 }
+            return result
+        }
         val i = pyRound(state.i)
         val j = pyRound(state.j)
         val w = pyRound(state.w)
@@ -454,6 +477,7 @@ class WorkspaceState(
         result.clearIntermediate()
         // (The window back in its place on its screen.)
         if (Screens.on()) result.tileScreens()
+        if (Columns.on()) result.arrangeColumns()
         return result
     }
 

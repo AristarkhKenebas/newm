@@ -76,6 +76,36 @@ bind("Super+A Super+B", "launch", "firefox")   // последовательно
 | `previous-wall` |  | Previous wall |
 | `go-to-screen` | `number` | Screen number n of this wall |
 | `window-to-screen` | `number` | Window onto screen number n of this wall |
+| `focus-column-left` |  | Column to the left |
+| `focus-column-right` |  | Column to the right |
+| `focus-column-first` |  | First column |
+| `focus-column-last` |  | Last column |
+| `focus-window-up` |  | Window above in the column |
+| `focus-window-down` |  | Window below in the column |
+| `move-column-left` |  | Move the column left |
+| `move-column-right` |  | Move the column right |
+| `move-column-to-first` |  | Move the column to the start |
+| `move-column-to-last` |  | Move the column to the end |
+| `move-window-in-column-up` |  | Move the window up in its column |
+| `move-window-in-column-down` |  | Move the window down in its column |
+| `consume-into-column` |  | The next column's window into this column |
+| `expel-from-column` |  | The column's last window into a column of its own |
+| `consume-or-expel-left` |  | The window into the column to the left, or out of its column |
+| `consume-or-expel-right` |  | The window into the column to the right, or out of its column |
+| `next-column-width` |  | Next width of the column |
+| `previous-column-width` |  | Previous width of the column |
+| `next-window-height` |  | Next height of the window |
+| `reset-window-height` |  | The window's usual height |
+| `column-width` | `-10%` | Change the column's width |
+| `window-height` | `-10%` | Change the window's height |
+| `maximize-column` |  | The column on the whole width, and back |
+| `expand-column` |  | The column takes the free room |
+| `center-column` |  | The column in the middle |
+| `center-visible-columns` |  | The columns in view in the middle |
+| `column-to-wall-down` |  | The window onto the wall below |
+| `column-to-wall-up` |  | The window onto the wall above |
+| `move-wall-down` |  | This wall further down |
+| `move-wall-up` |  | This wall further up |
 | `fit-window` |  | окно во весь экран (масштаб) |
 | `side-by-side` |  | два окна рядом и обратно |
 | `move-window-left` |  | сдвинуть окно влево |

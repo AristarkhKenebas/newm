@@ -14,6 +14,16 @@ private val log = Logger("view")
  */
 internal fun View.initTiled(up: Up, ws: Workspace): ViewDown {
     val wsState = forFirstWindow(wm.state.workspaceState(ws))
+    // In columns: the width it will get, at once.
+    if (Columns.on()) {
+        val placed = runCatching { wm.placeInColumn(this, ws, wsState.copy()) }.getOrNull()
+        if (placed != null) {
+            val result = reducerTiled(up, wm.state, placed, ws, wsState.copy(size = 1.0, j = 0.0), ignoreMinSize = true)
+            result.box = Box.ZERO
+            result.floating = false
+            return result
+        }
+    }
     // On screens: the place it will get, asked for at once (a half, a quarter of the screen).
     if (Screens.on()) {
         val placed = runCatching { wm.placeOnScreen(this, ws, wsState.copy()) }.getOrNull()
@@ -187,6 +197,7 @@ internal fun View.showTiled(ws: Workspace, state: LayoutState, wsState: Workspac
     val referenceWsState = forFirstWindow(referenceState.workspaceState(ws))
 
     // On screens: its place on a screen (the others there make room, gliding).
+    if (Columns.on()) return showInColumn(ws, state, wsState, referenceState, referenceWsState)
     if (Screens.on()) return showOnScreen(ws, state, wsState, referenceState, referenceWsState)
 
     // One tile, or more if the program needs it.
@@ -220,6 +231,25 @@ internal fun View.showTiled(ws: Workspace, state: LayoutState, wsState: Workspac
     return state1 to state2
 }
 
+internal fun View.showInColumn(ws: Workspace, state: LayoutState, wsState: WorkspaceState, referenceState: LayoutState, referenceWsState: WorkspaceState): Pair<LayoutState?, LayoutState?> {
+    val placed = wm.placeInColumn(this, ws, referenceWsState)
+    val start = if (confFade()) 0.5 else 0.0
+    val wsState1 = wsState.withViewState(
+        this,
+        placed.copy(
+            i = placed.i + (1 - start) / 2 * placed.w, j = placed.j + (1 - start) / 2 * placed.h, w = start * placed.w, h = start * placed.h,
+            scaleOrigin = placed.w to placed.h, moveOrigin = MoveOrigin(placed.i, placed.j, ws), stackIdx = handle, appear = 0.0,
+        ),
+    )
+    val wsState2 = referenceWsState.focusingView(this)
+    val state1 = state.settingWorkspaceState(ws, wsState1)
+    val state2 = referenceState.settingWorkspaceState(ws, wsState2)
+    focus()
+    wm.focusBorders.updateFocus(this, state1 to state2)
+    wm.walls.windowArrived()
+    return state1 to state2
+}
+
 internal fun View.showOnScreen(ws: Workspace, state: LayoutState, wsState: WorkspaceState, referenceState: LayoutState, referenceWsState: WorkspaceState): Pair<LayoutState?, LayoutState?> {
     val placed = wm.placeOnScreen(this, ws, referenceWsState)
     val (i1, j1, w, h) = listOf(placed.i, placed.j, placed.w, placed.h)
@@ -242,7 +272,7 @@ internal fun View.showOnScreen(ws: Workspace, state: LayoutState, wsState: Works
 
 // The workspace as the first window sees it: zoomed in on one tile, if it is empty (on screens: always, the first screen).
 internal fun View.forFirstWindow(wsState: WorkspaceState): WorkspaceState {
-    if (!(confFillFirst() || Screens.on()) || wsState.viewStates.values.any { it.isTiled } || wsState.isInOverview() || wsState.isFullscreen()) return wsState
+    if (!(confFillFirst() || Screens.on() || Columns.on()) || wsState.viewStates.values.any { it.isTiled } || wsState.isInOverview() || wsState.isFullscreen()) return wsState
     return wsState.copy(i = 0.0, j = 0.0, size = 1.0, sizeOrigin = null)
 }
 

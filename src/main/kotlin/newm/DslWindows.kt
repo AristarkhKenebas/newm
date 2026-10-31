@@ -222,6 +222,36 @@ class ScreensSection internal constructor(values: MutableMap<String, Any?>) : Se
     }
 }
 
+/** The wall as a strip of columns (see `preset = "niri"`). */
+class ColumnsSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /** On (preset = "niri" turns it on), else screens { } or newm's free wall. */
+    var enabled by setting<Boolean>("enabled")
+
+    /** Room between windows and around them, in pixels (16); keep view { padding } at half of it. */
+    var gaps by setting<Double>("gaps")
+
+    /** A new column's width: a part of the room (0.5), more than 1: pixels. */
+    var defaultWidth by setting<Double>("default_width")
+
+    /** The widths next-column-width goes through. */
+    var presetWidths by setting<List<Double>>("preset_widths")
+
+    /** The heights next-window-height goes through. */
+    var presetHeights by setting<List<Double>>("preset_heights")
+
+    /** "never" (the default: the view moves as little as it can), "always", "on-overflow". */
+    var centerFocused by setting<String>("center_focused")
+
+    /** A column alone on its wall stands in the middle (false). */
+    var alwaysCenterSingle by setting<Boolean>("always_center_single")
+}
+
+/** niri's own configuration, for preset = "niri". */
+class NiriSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /** The main settings of this config.kdl are taken (layout, binds, animations, input, output, spawn-at-startup); what this file sets goes over them. */
+    var configKdl by setting<String>("config_kdl")
+}
+
 /**
  * What Super+1..9,0 are and how walls come and go: `walls { digits = "walls"; style = "slide" }`.
  * A wall is a whole set of screens (Hyprland's workspace): each number has its own, each monitor

@@ -69,6 +69,14 @@ internal object Monitors {
             tws.writeScreens(screens)
             val now = tws.viewState(view)
             log.info { "${view.appId} onto the monitor of workspace ${target.handle}: screen ${now.screen}, place ${now.slot + 1}" }
+        } else if (vs.isTiled && Columns.on()) {
+            // A column of its own right of the one focused there, as wide as it was.
+            val columns = tws.readColumns()
+            val k = target.focusViewHint?.let { a -> columns.indexOfFirst { a in it.windows } } ?: -1
+            columns.add(if (k >= 0) k + 1 else columns.size, Column(vs.colWidth.takeIf { it > 0 } ?: Columns.defaultWidth(), vs.colFull, mutableListOf(h)))
+            tws.viewStates[h] = ViewState(isTiled = true, stackIdx = vs.stackIdx)
+            tws.writeColumns(columns)
+            src.arrangeColumns()
         } else if (vs.isTiled) {
             val w = max(1, pyRound(vs.w))
             val hh = max(1, pyRound(vs.h))

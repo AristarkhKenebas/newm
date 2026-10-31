@@ -82,3 +82,7 @@ Each has these (Super+/ shows every key), and any line can be changed in its `ke
 | Super+Ctrl+arrows, Super+Ctrl+H/J/K/L | the window narrower, wider, shorter, taller |
 | Super+Alt+arrows | go to the monitor that way |
 | Super+Shift+Ctrl+arrows | take the window to the monitor that way (it keeps its size) |
+
+## niri: for people coming from niri
+
+`preset = "niri"`: scrolling columns, a stack of walls per monitor, niri's keys and animations; everything adjustable, and your `config.kdl` taken with `niri { configKdl = "..." }` (docs/en/settings.md).

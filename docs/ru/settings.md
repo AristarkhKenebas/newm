@@ -1006,3 +1006,6 @@ animations { animation("walls", millis = 250) } // длительность см
 
 Действия: `go-to-digit n`, `window-to-digit n`, `go-to-wall n`, `window-to-wall n`, `window-to-wall-silent n`, `wall-here n`, `next-wall`, `previous-wall`, `go-to-screen n`, `window-to-screen n`.
 
+## preset = "niri"
+
+`preset = "niri"` даёт прокручиваемые колонки (`columns { }`), стопку стен на монитор с пустой внизу, клавиши и анимации niri по умолчанию. Это значения ниже вашей конфигурации: всё, что вы задаёте, важнее, ваши клавиши тоже. `niri { configKdl = "~/.config/niri/config.kdl" }` берёт основные настройки конфигурации niri (layout, binds, animations, input, output, spawn-at-startup, environment); `newm cmd niri-import [файл]` покажет, что взято и что нет. Свои шейдеры взять нельзя. Пока нет: колонок-вкладок, экрана снимков niri, жестов тачпада с числами niri, переключателя recent-windows, правил окон из файла.

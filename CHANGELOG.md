@@ -12,6 +12,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ### Added
 - Numbered walls: `Super+1..9,0` each go to a wall of its own (as Hyprland's workspaces), `Super+Shift+digit` sends the window there, `Super+Alt+digit` brings that wall onto this monitor. `walls { digits = "screens" }` makes a digit a screen of the wall you are on instead. Hidden walls are not placed or drawn, their programs hear they are not seen, empty ones are forgotten. The bar's `wall` module shows the numbers.
+- `preset = "niri"`: scrolling columns, a stack of walls per monitor, niri's keys and animations, all adjustable; `niri { configKdl }` and `newm cmd niri-import` take the main settings of a `config.kdl`. New template `niri`.
 
 ### Changed
 - **Breaking for keys:** `fit-window` moved from `Super+0` to `Super+Shift+F` in every template (a config that binds `Super+0` itself keeps working as it says; add the digit keys from the template to have walls).
