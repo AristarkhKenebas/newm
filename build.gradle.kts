@@ -66,6 +66,8 @@ dependencies {
     implementation(project(":newm-config"))
     implementation(project(":newm-util"))
     implementation(project(":newm-system"))
+    implementation(project(":newm-tray"))
+    implementation(project(":newm-ui-kit"))
     implementation(libs.caulis.wm)
     implementation(libs.caulis.compose)
     implementation(libs.caulis.screenshot)

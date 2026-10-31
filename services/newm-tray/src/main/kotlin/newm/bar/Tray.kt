@@ -25,7 +25,7 @@ private const val BUS = "org.freedesktop.DBus"
 private const val INVALID_ARGS = "org.freedesktop.DBus.Error.InvalidArgs"
 
 /** The size tray icons are drawn at (pixels: sharp up to a scale of 2). */
-internal const val TRAY_ICON_PIXELS = 40
+const val TRAY_ICON_PIXELS = 40
 
 // tray { maxItemsPerProgram = 8; maxIconSize = 1024 }: how many icons one program may put in the
 // tray, and the biggest picture (pixels each way) taken from a program; bigger ones are not drawn.
@@ -41,7 +41,7 @@ private const val GETALL_RETRY_MILLIS = 500L
  * D-Bus's rules for names and paths: what a program registers is checked before newm sends
  * anything to it (a message to a malformed name or path makes the bus drop newm's connection).
  */
-internal object DBusNames {
+object DBusNames {
     private val pathPart = Regex("[A-Za-z0-9_]+")
     private val wellKnownPart = Regex("[A-Za-z_-][A-Za-z0-9_-]*")
     private val uniquePart = Regex("[A-Za-z0-9_-]+")
@@ -64,17 +64,17 @@ internal object DBusNames {
 }
 
 /** A program's icon in the tray (a StatusNotifierItem: Telegram, nm-applet, Steam, ...). */
-class TrayItem internal constructor(
+class TrayItem constructor(
     /** Its bus name (":1.42" or "org.kde.StatusNotifierItem-1234-1") and object path. */
     val service: String,
     val path: String,
 ) {
     /** The unique bus name behind [service] (signals come from it). */
-    internal var owner: String = service
+    var owner: String = service
 
     // Its properties were read once (until then a failed reading is tried again: a program may
     // register its icon a moment before it shows the object).
-    internal var read = false
+    var read = false
 
     var title by mutableStateOf("")
         internal set
@@ -92,13 +92,13 @@ class TrayItem internal constructor(
         internal set
 
     /** Its menu's object path (com.canonical.dbusmenu), if it has one. */
-    internal var menu: String? = null
+    var menu: String? = null
 
     /** A click shows the menu rather than activating it. */
-    internal var itemIsMenu = false
+    var itemIsMenu = false
 
     /** The name it was registered with ("service/path"). */
-    internal val key: String get() = "$service$path"
+    val key: String get() = "$service$path"
 
     override fun toString() = "TrayItem($service$path \"$title\")"
 }
