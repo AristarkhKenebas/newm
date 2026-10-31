@@ -109,7 +109,11 @@ class NewmPluginApi(handle: PluginHandle, caulis: () -> Caulis, val layout: Layo
     /** A look, `theme = "name"` and `newm cmd colors name`. Named by the configuration: it is taken on at once. */
     fun theme(theme: NewmTheme): AutoCloseable {
         val closing = into(PluginRegistry.themes, theme.name, theme, "theme")
-        if (newm.Config.lookup("theme") == theme.name) post { layout.updateConfig() }
+        if (newm.Config.lookup("theme") == theme.name) {
+            post { layout.updateConfig() }
+            // (Being in use when it goes: newm's look again, not one nobody can name any more.)
+            scope.onClose { if (newm.Config.lookup("theme") == theme.name) post2 { layout.updateConfig() } }
+        }
         return closing
     }
 
