@@ -22,8 +22,6 @@ private val confPadding = configuredValue("special_workspace.padding", -1.0)
 private val confGlowSize = configuredValue("special_workspace.glow_size", 0.0)
 private val confGlowIntensity = configuredValue("special_workspace.glow_intensity", 1.0)
 private val confGlowColor = configuredValue("special_workspace.glow_color", "auto")
-private val confViewCornerRadius = configuredValue("view.corner_radius", 12.0)
-private val confViewPadding = configuredValue("view.padding", 6.0)
 private val confUnfocusedOpacity = configuredValue("view.unfocused_opacity", 1.0)
 
 /**

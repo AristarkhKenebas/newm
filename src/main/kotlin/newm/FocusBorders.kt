@@ -4,7 +4,6 @@ import dev.caulis.core.OverlayCanvas
 import dev.caulis.geometry.Rect
 import dev.caulis.render.Paint
 
-private val confViewCornerRadius = configuredValue("view.corner_radius", 12.0)
 private val confFocusD = configuredValue("focus.distance", 4.0)
 private val confFocusW = configuredValue("focus.width", 2.0)
 // The border's own glide (the animation "border"): its usual time.
