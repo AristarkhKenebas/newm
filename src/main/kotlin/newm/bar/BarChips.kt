@@ -288,6 +288,20 @@ internal fun NamedIcon(name: String, color: Color, size: androidx.compose.ui.uni
 }
 
 /** The fonts of the bar: the configured one, else the system's sans-serif. */
-internal fun fontFamilyOf(name: String?): FontFamily = name?.let {
-    org.jetbrains.skia.FontMgr.default.matchFamilyStyle(it, org.jetbrains.skia.FontStyle.NORMAL)?.let { face -> FontFamily(androidx.compose.ui.text.platform.Typeface(face)) }
-} ?: FontFamily.SansSerif
+internal fun fontFamilyOf(name: String?): FontFamily = configuredFont(name) ?: FontFamily.SansSerif
+
+/**
+ * The font called [name] (null: there is none). Each asked for once: a new FontFamily each time
+ * looks like another font to Compose, whose every text was laid out anew at each recomposition.
+ */
+internal fun configuredFont(name: String?): FontFamily? {
+    if (name == null) return null
+    return fontsByName.getOrPut(name) {
+        java.util.Optional.ofNullable(org.jetbrains.skia.FontMgr.default.matchFamilyStyle(name, org.jetbrains.skia.FontStyle.NORMAL)?.let { face -> FontFamily(androidx.compose.ui.text.platform.Typeface(face)) })
+    }.orElse(null)
+}
+
+private val fontsByName = java.util.concurrent.ConcurrentHashMap<String, java.util.Optional<FontFamily>>()
+
+/** Fonts may have been installed meanwhile: each asked for anew (a configuration read again). */
+internal fun forgetFonts() = fontsByName.clear()

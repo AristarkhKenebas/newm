@@ -450,9 +450,7 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
 fun BarContent(bar: Bar) {
     val bg = bar.background
     val fg = bar.foreground
-    val family = bar.font?.let { name ->
-        org.jetbrains.skia.FontMgr.default.matchFamilyStyle(name, org.jetbrains.skia.FontStyle.NORMAL)?.let { FontFamily(androidx.compose.ui.text.platform.Typeface(it)) }
-    } ?: FontFamily.Monospace
+    val family = newm.bar.configuredFont(bar.font) ?: FontFamily.Monospace
     // (Rounded where the screen's corners are: they show through.)
     val r = bar.screenCornerRadius.dp
     val shape = if (bar.top) androidx.compose.foundation.shape.RoundedCornerShape(topStart = r, topEnd = r) else androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = r, bottomEnd = r)

@@ -295,6 +295,7 @@ internal fun Layout.main() {
     }
     // The bars follow what they show when it changes (nothing to do on a desktop at rest).
     barsFollow = true
+    caulis.onReload { newm.bar.forgetFonts() }
     caulis.onFocusChanged { barsLookSoon() }
     caulis.onWindowChanged { barsLookSoon() }
     caulis.onWorkspaceChanged { barsLookSoon() }
