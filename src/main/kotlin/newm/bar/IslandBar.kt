@@ -1,5 +1,12 @@
 package newm.bar
 
+import newm.enterLauncherOverlay
+import newm.focusScreen
+import newm.launch
+import newm.closeFocusedView
+import newm.cycleViews
+import newm.toggleOverview
+import newm.move
 import newm.ui.kit.*
 import newm.lockShown
 import androidx.compose.animation.animateColorAsState

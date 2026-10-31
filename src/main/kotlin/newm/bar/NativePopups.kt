@@ -1,5 +1,6 @@
 package newm.bar
 
+import newm.screenshot
 import newm.ui.kit.*
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 

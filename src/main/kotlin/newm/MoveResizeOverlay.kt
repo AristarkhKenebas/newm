@@ -18,7 +18,6 @@ private val confGestureFactor = configuredValue("move_resize.gesture_factor", 2.
 internal fun moveResizeFactor(): Double = confGestureFactor()
 internal val confLpFreq = configuredValue("gestures.lp_freq", 60.0)
 internal val confLpInertia = configuredValue("gestures.lp_inertia", .8)
-private val confGestureBindingMoveResize = configuredValue<List<String?>>("gesture_bindings.move_resize", listOf("L", "move-1", "swipe-2"))
 
 /** Where a move or resize ended: (workspace; i, j, w, h now; i, j, w, h final; how long to get there). */
 internal class MoveResizeResult(

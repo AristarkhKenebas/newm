@@ -1,5 +1,7 @@
 package newm.bar
 
+import newm.terminate
+import newm.ensureLocked
 import dev.caulis.log.Logger
 import newm.Layout
 import newm.LuaCallable
