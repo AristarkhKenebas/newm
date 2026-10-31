@@ -1,0 +1,133 @@
+# Lines: an emoji, then its words: English first (shown), then Russian. launcher { emojiFile } can add more in the same form.
+😀 grinning face, smile happy, улыбка радость
+😂 tears of joy, laugh lol, смех слёзы радости
+🤣 rolling on the floor laughing, rofl, катаюсь от смеха ржу
+😊 smiling face, smile blush, улыбка смущение
+😉 wink, подмигивание
+😍 heart eyes, love, влюблён глаза сердечки
+😘 blowing a kiss, kiss, поцелуй
+😎 sunglasses, cool, крутой очки
+🤔 thinking, hmm, думаю размышление
+😐 neutral face, meh, нейтрально
+🙄 rolling eyes, закатываю глаза
+😴 sleeping, sleep tired, сон сплю
+😭 loudly crying, cry sad, плачу рыдаю
+😢 crying, sad tear, слеза грусть
+😡 angry, rage, злость гнев
+😱 screaming in fear, shock, ужас шок
+🤯 mind blown, exploding head, взрыв мозга
+🥳 party face, celebrate, праздник вечеринка
+🥲 smiling with a tear, улыбка со слезой
+🤗 hug, обнимаю объятия
+🤝 handshake, deal, рукопожатие сделка
+👍 thumbs up, yes ok like, палец вверх да класс
+👎 thumbs down, no dislike, палец вниз нет
+👌 ok hand, окей
+✌️ victory, peace, победа мир
+🙏 folded hands, please thanks, спасибо пожалуйста молитва
+👏 clapping, applause, аплодисменты хлопаю
+👋 waving hand, hello bye, привет пока
+💪 flexed biceps, strong, сила бицепс
+🫡 salute, есть так точно
+👀 eyes, look, глаза смотрю
+🧠 brain, мозг
+❤️ red heart, love, сердце любовь
+💔 broken heart, разбитое сердце
+🔥 fire, hot lit, огонь пламя
+✨ sparkles, блёстки искры
+⭐ star, звезда
+🌟 glowing star, сияющая звезда
+⚡ lightning, zap, молния
+💡 light bulb, idea, лампочка идея
+🎉 party popper, tada celebrate, хлопушка праздник ура
+🎁 gift, present, подарок
+🎂 birthday cake, торт день рождения
+🚀 rocket, ship launch, ракета запуск
+✅ check mark, done yes, галочка готово
+❌ cross mark, no wrong, крестик нет
+⚠️ warning, предупреждение внимание
+❓ question, вопрос
+❗ exclamation, восклицательный
+🚫 prohibited, запрещено
+💯 hundred points, сто
+🔒 locked, замок закрыто
+🔑 key, ключ
+🛠️ tools, инструменты
+🔧 wrench, гаечный ключ
+⚙️ gear, settings, шестерёнка настройки
+🐛 bug, жук баг ошибка
+💻 laptop, ноутбук
+🖥️ desktop computer, компьютер монитор
+⌨️ keyboard, клавиатура
+🖱️ mouse, мышь компьютерная
+📱 phone, телефон смартфон
+🔋 battery, батарея
+🔌 plug, вилка розетка
+📁 folder, папка
+📄 document, page, документ страница
+📝 memo, note write, заметка записка
+📌 pin, кнопка закрепить
+📎 paperclip, скрепка
+📊 bar chart, диаграмма
+📈 chart up, график рост
+📉 chart down, график падение
+📅 calendar, календарь
+⏰ alarm clock, будильник
+⏳ hourglass, wait, песочные часы
+🔍 magnifier, search, лупа поиск
+📧 email, mail, почта письмо
+💬 speech balloon, chat, сообщение чат
+📢 loudspeaker, громкоговоритель объявление
+🔔 bell, колокольчик
+🎵 music note, музыка нота
+🎧 headphones, наушники
+🎮 video game, игра геймпад
+📷 camera, камера фото
+🎬 clapperboard, film, кино хлопушка
+💰 money bag, деньги
+💳 credit card, карта
+🛒 shopping cart, корзина покупки
+🏠 house, home, дом
+🏢 office building, офис
+🚗 car, машина автомобиль
+🚲 bicycle, велосипед
+✈️ airplane, flight, самолёт
+🚆 train, поезд
+🗺️ map, карта местности
+🧭 compass, компас
+☀️ sun, солнце
+🌙 moon, луна
+☁️ cloud, облако
+🌧️ rain, дождь
+❄️ snowflake, снежинка снег холод
+⛄ snowman, снеговик
+🌈 rainbow, радуга
+🌊 wave, волна море
+🏔️ snow mountain, гора
+🌲 evergreen tree, ёлка дерево
+🌸 cherry blossom, flower, цветок сакура
+🍀 four leaf clover, luck, клевер удача
+🐉 dragon, дракон
+🐱 cat, кот кошка
+🐶 dog, собака пёс
+🐧 penguin, linux, пингвин
+🦊 fox, лиса
+🐻 bear, медведь
+🐝 bee, пчела
+🦀 crab, rust, краб
+🐍 snake, python, змея
+☕ coffee, кофе
+🍵 tea, чай
+🍺 beer, пиво
+🍕 pizza, пицца
+🍔 burger, бургер
+🍎 apple, яблоко
+🍰 cake, пирожное
+➡️ right arrow, стрелка вправо
+⬅️ left arrow, стрелка влево
+⬆️ up arrow, стрелка вверх
+⬇️ down arrow, стрелка вниз
+🔄 refresh, repeat, обновить повтор
+♻️ recycle, переработка
+🇷🇺 flag russia, флаг россия
+🇺🇸 flag usa, флаг сша

@@ -164,7 +164,7 @@ internal val DesktopApp.group: String get() = when (kind) {
     "calc" -> "Calculator"
     "graph" -> "Graphs"
     "command" -> "Run"
-    else -> "Programs"
+    else -> LauncherProviders.headingOf(kind) ?: "Programs"
 }
 
 /** [text] quoted for /bin/sh: one word, whatever is in it. */

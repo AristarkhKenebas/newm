@@ -225,9 +225,32 @@ class LauncherPanelSection internal constructor(values: MutableMap<String, Any?>
      * What the search finds: "programs" (and your entries), "actions" (newm's: "Lock the screen",
      * "Screenshot of the window", "Reload this configuration"), "files" (those used lately, by
      * any program: recently-used.xbel), "calculator" (a sum typed: "2+2*3", Enter copies the
-     * result), "command" (typed after [commandPrefix]: "> htop" runs it). All of them by default.
+     * result), "command" (typed after [commandPrefix]: "> htop" runs it), "units" ("10 km to mi"),
+     * "windows" (those open, by title), "emoji", "find" and "settings" (after their prefixes). All of them by default.
      */
     var search by setting<List<String>>("search")
+
+    /** Searches turned off by name: newm's ("units", "windows", "emoji", "find", "settings") or a plugin's. */
+    var searchOff by setting<List<String>>("search_off")
+
+    /** With nothing typed, a line at the bottom says what the search can do (true). */
+    var hints by setting<Boolean>("hints")
+
+    /** What starts a search of emoji (":smile"), of files by name ("/report") and of settings ("?blur"). */
+    var emojiPrefix by setting<String>("emoji_prefix")
+    var findPrefix by setting<String>("find_prefix")
+    var settingsPrefix by setting<String>("settings_prefix")
+
+    /** A file of more emoji, a line each: the emoji, then its words. */
+    var emojiFile by setting<String>("emoji_file")
+
+    /** Enter on an emoji pastes it into the window too, not only copies it (false). */
+    var emojiPaste by setting<Boolean>("emoji_paste")
+
+    /** The file search: where it looks (listOf("~")), folders it does not enter (hidden ones never), how many names it looks at, at most (40000). */
+    var findRoots by setting<List<String>>("find_roots")
+    var findSkip by setting<List<String>>("find_skip")
+    var findMost by setting<Int>("find_most")
 
     /** What starts a command in the search ("> htop"); "" for none. */
     var commandPrefix by setting<String>("command_prefix")
