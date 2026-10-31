@@ -72,6 +72,8 @@ object KeyNotation {
         KEYS[norm(name)]?.let { return it }
         if (Regex("^(XF86|dead_|Cyrillic_|KP_|ISO_)[A-Za-z0-9_]+$").matches(name)) return name
         val near = KEYS.keys.filter { it.length > 1 }.minByOrNull { distance(it, norm(name)) }?.let { KEYS[it] }
+        // (A mouse button among the keys: where it belongs.)
+        if (Regex("(?i)(mouse|wheel|btn_|thumb).*").matches(name)) throw BadKey("\"$whole\": \"$name\" is the mouse's: write it in mouse { bind(\"$whole\", ...) }, not among the keys")
         throw BadKey("\"$whole\": no key is called \"$name\"" + (near?.let { " (did you mean $it?)" } ?: "") +
             " — write keys as \"Super+Backspace\", \"Ctrl+Alt+T\", \"Super+Shift+Q\"")
     }

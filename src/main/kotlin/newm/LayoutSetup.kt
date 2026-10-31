@@ -191,6 +191,11 @@ internal fun Layout.setup(reconfigure: Boolean = true) {
             caulis.animations = NewmAnimations.caulisAnimations(now, on)
         }
     }
+    // The screenshot chooser is drawn by Caulis but named in newm's tree: on with newm's, else it snapped in.
+    NewmAnimations.resolve("screenshot").let { a ->
+        val entry = dev.caulis.core.AnimationEntry(enabled = a.on, millis = a.millis, curve = a.curve)
+        if (caulis.animations.entries["screenshot"] != entry) caulis.animations = caulis.animations.copy(entries = caulis.animations.entries + ("screenshot" to entry))
+    }
     // Its own animation in newm's tree: on with newm's, also when Caulis's others stay off.
     caulis.animations = specials.animations(caulis.animations)
     keyProcessor.clear()

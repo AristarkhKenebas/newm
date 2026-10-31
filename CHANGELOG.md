@@ -24,6 +24,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
   `shaderValues = mapOf("cellSize" to 1.0, "sparkle" to 1.0)`.
 
 ### Fixed
+- The screenshot chooser comes in smoothly with newm's animations on (it snapped in); it is the named animation `screenshot`.
 - A window that fills the screen, made floating, no longer hangs half off the screen and under the bar: it stays around where it was, at most 80% of the screen (`view { floatShrink }`).
 
 ### Changed

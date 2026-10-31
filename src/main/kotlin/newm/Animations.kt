@@ -90,6 +90,7 @@ object NewmAnimations {
             AnimationNode("keyHelp", null, "the keys' help (Logo+/)", styles = FADE_STYLES),
             AnimationNode("keyHelpIn", "keyHelp", "it opening", millis = 260, curve = Curve.EASE_OUT, styles = FADE_STYLES),
             AnimationNode("keyHelpOut", "keyHelp", "it closing", millis = 180, curve = Curve.SMOOTH, styles = FADE_STYLES),
+            AnimationNode("screenshot", null, "the screenshot chooser coming in: the screen darkening, its toolbar rising", millis = 170, curve = Curve.EASE_OUT),
             AnimationNode("radial", null, "the radial menu", styles = FADE_STYLES),
             AnimationNode("radialIn", "radial", "it opening at the pointer", millis = 160, curve = Curve.EASE_OUT, styles = FADE_STYLES),
             AnimationNode("radialOut", "radial", "it closing", millis = 110, curve = Curve.SMOOTH, styles = FADE_STYLES),

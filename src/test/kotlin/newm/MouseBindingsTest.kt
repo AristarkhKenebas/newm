@@ -64,6 +64,29 @@ class MouseBindingsTest {
         assertEquals(3, wrong.size, wrong.toString())
     }
 
+    @Test
+    fun `config lua, with a function and a table`() {
+        val file = java.nio.file.Files.createTempFile("config", ".lua")
+        java.nio.file.Files.writeString(file, """
+            return {
+              mouse = { bindings = {
+                ["Super+WheelLeft"] = "previous-screen",
+                ["ThumbBack"] = { press = function() end, pass = true },
+              } },
+              radial = { items = { { label = "Go", action = "overview", icon = "grid" } } },
+            }
+        """.trimIndent())
+        val (s, problems) = LuaConfig.load(file, Caulis()) { error("not used") }
+        assertEquals(emptyList(), problems)
+        @Suppress("UNCHECKED_CAST")
+        val read = (s["mouse"] as Map<String, Any?>)["bindings"] as Map<String, Map<String, Any?>>
+        assertTrue(read["ThumbBack"]!!["press"] is Function1<*, *>)
+        assertEquals(true, read["ThumbBack"]!!["pass"])
+        @Suppress("UNCHECKED_CAST")
+        assertEquals("Go", ((s["radial"] as Map<String, Any?>)["items"] as List<Map<String, Any?>>).single()["label"])
+        java.nio.file.Files.deleteIfExists(file)
+    }
+
     private fun settings(log: MutableList<String>, vararg more: Pair<String, Any?>): Map<String, Any?> = mapOf(
         "mouse" to mapOf(
             "defaults" to false,
