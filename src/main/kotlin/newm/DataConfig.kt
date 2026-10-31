@@ -67,6 +67,7 @@ object DataConfig {
                 }
                 // autostart { stagger_ms, entries [ { app, shell, script, ... } ] }: Caulis's own (see Startup.kt).
                 "autostart" -> out["autostart"] = autostartOf(value, name, problems)
+                "plugins" -> out["plugins"] = newm.plugins.pluginSettingsOf(value, name, problems)
                 "startup" -> {
                     val commands = (value as? List<*>)?.map { it.toString() } ?: problems.add("$name: startup is a list of commands").let { continue }
                     out["on_startup"] = { commands.forEach(caulis::launch) }

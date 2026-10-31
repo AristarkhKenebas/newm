@@ -1008,3 +1008,7 @@ Actions: `go-to-digit n`, `window-to-digit n`, `go-to-wall n`, `window-to-wall n
 ## preset = "niri"
 
 `preset = "niri"` gives scrolling columns (`columns { }`), a stack of walls per monitor with an empty one below, niri's default keys and animations. It is a default below your configuration: everything you set goes over it, your keys too. `niri { configKdl = "~/.config/niri/config.kdl" }` takes the main settings of a niri configuration (layout, binds, animations, input, output, spawn-at-startup, environment); `newm cmd niri-import [file]` shows what is taken and what is left out. Custom shaders cannot be taken. Not there yet: tabbed columns, the screenshot UI of niri, touchpad gestures with niri's numbers, recent-windows switcher, window rules from the file.
+
+## plugins
+
+Where plugins are, which stay off, what each is told: see [Plugins](plugins.md).

@@ -264,6 +264,19 @@ private fun PowerPopup(model: BarModel, popup: Popup, colors: BarColors, text: T
     val entries = confPowerEntries().mapNotNull { id -> POWER_ENTRIES[id]?.let { (glyph, label) -> Triple(id, glyph, label) } }
         .filter { it.first != "hibernate" || model.canHibernate }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // What plugins add (nothing to do with no plugin), before newm's own.
+        for (item in newm.plugins.PluginRegistry.powerMenu) {
+            MenuRow(colors, onClick = {
+                model.close()
+                item.action(wm.forConfigured())
+            }) {
+                androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                    item.icon?.let { GlyphIcon(it, colors.text, 16.dp) }
+                    Spacer(Modifier.width(12.dp))
+                    BasicText(tr(item.label), style = text)
+                }
+            }
+        }
         for ((id, glyph, label) in entries) {
             val asking = popup.confirming == id
             MenuRow(colors, onClick = {

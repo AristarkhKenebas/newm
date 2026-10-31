@@ -44,6 +44,13 @@ autostart {
     // desktopEntries = true                                  // also the programs of ~/.config/autostart
 }
 
+// Plugins: files in ~/.config/newm/plugins. A jar plugin runs with your rights: only what you trust.
+// plugins {
+//     disabled = listOf("noisy")                             // these stay off
+//     settings("bar-clock", "format" to "HH:mm")             // what a plugin is told
+//     allow("my-launcher", "exec")                           // this Lua plugin may start programs
+// }
+
 // Dark until newm is ready, then it fades in.
 reveal {
     enabled = true

@@ -71,6 +71,7 @@ dependencies {
     implementation(libs.caulis.wm)
     implementation(libs.caulis.compose)
     implementation(libs.caulis.screenshot)
+    implementation(libs.caulis.lua)
     // config.lua.
     implementation(libs.luaj)
     // config.kts, compiled by newm itself.

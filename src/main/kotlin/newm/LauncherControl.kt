@@ -164,4 +164,4 @@ internal fun searchEverything(all: List<DesktopApp>, query: String, sources: Set
         confTypos(), confPerKind(), confCommandPrefix(), confOpenWith(), copy = { l, text ->
             log.info { "The sum's result copied" }
             l.caulis.clipboard.setClipboard(dev.caulis.core.TextOnClipboard(text))
-        })
+        }) + newm.plugins.pluginLauncherResults(query)

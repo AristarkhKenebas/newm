@@ -445,6 +445,7 @@ val RU: Map<String, String> = mapOf(
     "System keys" to "Системные клавиши",
     "Lock & session" to "Блокировка и сеанс",
     "Your own keys" to "Ваши клавиши",
+    "Plugins" to "Плагины",
     "In the launcher" to "В меню программ",
     "In the clipboard's history" to "В истории буфера обмена",
     "In the screenshot chooser" to "При выборе снимка",

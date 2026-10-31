@@ -46,10 +46,11 @@ fun interface LauncherDetailProvider {
 internal object LauncherDetails {
 
     /** Whether a result of [kind] has a panel at all (asked on each key: looks at nothing but the settings). */
-    fun available(kind: String): Boolean = confDetails() && (kind in confDetailKinds() || kind in confProviders())
+    fun available(kind: String): Boolean = confDetails() && (kind in confDetailKinds() || kind in confProviders() || newm.plugins.PluginRegistry.panels.containsKey(kind))
 
     /** The panel of [result]; on any thread but the compositor's. */
     fun of(result: DesktopApp, clipboard: (Layout, String) -> Unit, apps: List<DesktopApp>): LauncherDetail? {
+        newm.plugins.PluginRegistry.panels[result.kind]?.detail(result)?.let { return it }
         val own = confProviders()[result.kind]
         if (own != null) {
             val provider = own as? LauncherDetailProvider
