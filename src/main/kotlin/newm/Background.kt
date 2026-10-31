@@ -55,7 +55,7 @@ private val confTimeScale = configuredValue("background.time_scale", 0.15)
 
 private val confAnimDefault = configuredValue("background.anim", true)
 
-// background { mode = "follow" (moves and zooms with the view, newm's) | "static" (stands still, the whole screen) }
+// background { mode = "follow" (moves and zooms with the view, newm's) | "static" or "fit" (stands still, the whole screen) }
 private val confBackgroundMode = configuredValue<String?>("background.mode", null)
 
 /**
@@ -214,7 +214,7 @@ class Background(
     private val shader: dev.caulis.core.WallpaperShader? = null,
 ) : Animatable {
     private var preventAnim = when (confBackgroundMode()?.lowercase()) {
-        "static", "still", "fixed" -> true
+        "static", "still", "fixed", "fit" -> true
         "follow", "move", "parallax" -> workspace.preventAnim
         else -> !confAnimDefault() || workspace.preventAnim
     }

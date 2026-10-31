@@ -537,7 +537,7 @@ class WallsTest {
     }
 
     @Test
-    fun `the overview goes along - in it another wall opens in the overview`() = withNewm(slow(100)) { t ->
+    fun `the overview goes along - in it another wall opens in the overview`() = withNewm(slow(800)) { t ->
         t.open("a")
         t.digit(2)
         t.settleWalls()
@@ -548,7 +548,11 @@ class WallsTest {
         t.settle()
         t.digit(1)
         t.eventually { assertEquals(1, t.wallShown()) }
+        t.onLoop {
+            if (t.layout.walls.sliding) assertTrue(t.layout.walls.hidden.values.all { t.layout.state.workspaceState(it).isInOverview() }, "the one going away stays small until it is gone")
+        }
         t.settleWalls()
+        t.eventually { assertFalse(t.onLoop { t.layout.walls.hidden.values.any { t.layout.state.workspaceState(it).isInOverview() } }) }
         t.onLoop {
             assertTrue(t.layout.state.workspaceState(t.layout.workspaces[0]).isInOverview(), "this one in the overview")
             assertFalse(t.layout.walls.hidden.values.any { t.layout.state.workspaceState(it).isInOverview() }, "the hidden one as it was")

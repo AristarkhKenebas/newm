@@ -40,6 +40,10 @@ private val confOpenBelow = configuredValue("walls.empty_below", true)
 internal class Walls(internal val wm: Layout) {
     val hidden = LinkedHashMap<Int, Workspace>()
     private val slides = LinkedHashMap<Int, WallSlide>()
+
+    // Walls that left in the overview, sliding away: out of it once out of sight, or their windows
+    // would grow to their full size on the way.
+    private val leftOverview = HashSet<Int>()
     private var nextHandle = 100
     private var lastNumber: Int? = null
 
@@ -125,6 +129,7 @@ internal class Walls(internal val wm: Layout) {
         val done = slides.values.filter { it.over(now) }
         if (done.isEmpty()) return
         for (s in done) slides.remove(s.wall.handle)
+        if (leftOverview.isNotEmpty()) closeLeftOverviews()
         if (slides.isEmpty() && !wm.animating) wm.barsNow().forEach { it.flushAnimation() }
         if (done.any { it.leaving }) {
             forgetEmpty()
@@ -256,16 +261,33 @@ internal class Walls(internal val wm: Layout) {
         wm.animateTo({ s ->
             if (!isCurrent(from.handle) || to.handle !in hidden) return@animateTo null to null
             val inOverview = s.workspaceState(from).isInOverview()
-            val next = if (inOverview) s.copy().also { n ->
-                n.workspaceStates[from.handle] = s.workspaceState(from).withOverviewSet(false)
+            // (The wall going away stays as it looks until it is out of sight: see [leftOverview].)
+            val next = if (inOverview && !s.workspaceState(to).isInOverview()) s.copy().also { n ->
                 n.workspaceStates[to.handle] = s.workspaceState(to).withOverviewSet(true)
             } else s
+            leftOverview -= to.handle
             startSlides(from, to)
+            if (inOverview) {
+                if (slides.containsKey(from.handle)) leftOverview += from.handle
+                else next.workspaceStates[from.handle] = next.workspaceState(from).withOverviewSet(false)
+            }
             lastNumber = from.wallNumber
             wm.state = next
             replaceShown(from, to)
             wakeWindows(to)
             afterChange(to, from, false)
+            null to null
+        }, 0.0)
+    }
+
+    private fun closeLeftOverviews() {
+        val out = leftOverview.filter { it !in slides }
+        if (out.isEmpty()) return
+        leftOverview -= out.toSet()
+        wm.animateTo({ s ->
+            val next = s.copy()
+            for (h in out) next.workspaceStates[h]?.let { if (h in hidden) next.workspaceStates[h] = it.withOverviewSet(false) }
+            wm.state = next
             null to null
         }, 0.0)
     }
