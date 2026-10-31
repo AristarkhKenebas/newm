@@ -23,6 +23,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
   `shaderValues = mapOf("cellSize" to 1.0, "sparkle" to 1.0)`.
 
 ### Changed
+- The battery is read every 30 s instead of every 2 s while UPower runs and tells of its changes (on some laptops each read wakes the embedded controller). Without UPower it is read as often as before.
 - The icon themes take about 5 MB less memory: only the folders with icons are remembered, not a list of every file.
 - A desktop at rest wakes less: the bars follow what they show when it changes instead of looking five times a second (still once a second for what no event tells of), and notification cards' clock runs only while there are cards.
 - Every ready configuration has every arrow set: Super+arrows go, Super+Shift+arrows move the window,

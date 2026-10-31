@@ -213,8 +213,24 @@ class Status constructor(
         volume = (volume ?: Volume(percent, false)).copy(percent = percent, muted = false)
     }
 
+    /**
+     * UPower is running and tells of the battery (see refreshSoon): it need not be read every few
+     * seconds (on some laptops each read wakes the embedded controller), only now and then.
+     */
+    @Volatile
+    var batteryFollowed = false
+
+    private var batteryReadAt = 0L
+    private var batteryLast: Battery? = null
+
     private fun readAll(volumeNow: Boolean = false) {
-        val b = try { readBattery() } catch (e: Exception) { log.trace { "battery: $e" }; null }
+        val now = System.nanoTime()
+        val b = if (batteryDue(batteryFollowed, volumeNow, batteryReadAt, now)) {
+            batteryReadAt = now
+            (try { readBattery() } catch (e: Exception) { log.trace { "battery: $e" }; null }).also { batteryLast = it }
+        } else {
+            batteryLast
+        }
         val n = try { readNetwork() } catch (e: Exception) { log.trace { "network: $e" }; Network(Network.Kind.NONE) }
         // The volume (a program run): when asked for, the first time, and every sound { volumeEverySeconds }
         // (rarely while the sound server says its changes itself).
@@ -377,3 +393,7 @@ fun volumeReason(raw: String): String = raw.split("; ").map { part ->
 fun toolMessage(line: String): String = line.trim()
     .replace(Regex("^[EWIDT] [0-9:.]+\\s+"), "")
     .replace(Regex("^\\S+ \\S+:\\d+:\\w+: "), "")
+
+/** The battery is read each time, unless UPower tells of it ([followed]): then when told ([asked]) or every 30 s. */
+fun batteryDue(followed: Boolean, asked: Boolean, readAt: Long, now: Long): Boolean =
+    !followed || asked || readAt == 0L || now - readAt >= 30_000_000_000L
