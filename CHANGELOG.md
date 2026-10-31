@@ -11,6 +11,8 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Changed
+- A change of wall from the overview: the wall going away stays small until it is out of sight, its windows no longer grow to full size and vanish.
+- `background { mode = "fit" }`, which the ready configurations use, now means what they say: the picture stands still. Before it fell back to moving and zooming with the view, big and blurred.
 - A power mode the system refuses says so in a card, instead of only in the log.
 - The lock screen has `preset = "spread"`: its parts over the whole screen, not in a heap.
 - The keys' help (Super+/) is new, made for a hundred keys and more: groups with their counts beside the list, one
