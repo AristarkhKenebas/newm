@@ -54,8 +54,8 @@ Change `shader` to any of newm's own, or to a `.glsl` file of yours next to the 
 | ![dragon-eye](../assets/wallpapers/dragon-eye.jpg) | ![ember-sky](../assets/wallpapers/ember-sky.jpg) |
 | **`scales`** — ripples from clicks | **`deep-forest`** |
 | ![scales](../assets/wallpapers/scales.jpg) | ![deep-forest](../assets/wallpapers/deep-forest.jpg) |
-| **`molten`** | |
-| ![molten](../assets/wallpapers/molten.jpg) | |
+| **`molten`** | **`ice-lattice`** — from the Glacier look |
+| ![molten](../assets/wallpapers/molten.jpg) | ![ice-lattice](../assets/wallpapers/ice-lattice.jpg) |
 
 They cost little: at 30 frames a second a 1080p screen keeps an integrated GPU (AMD Renoir)
 busy for a few percent, and a screen above 2560×1600 draws them at half the pixels each way

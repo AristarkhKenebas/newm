@@ -73,7 +73,8 @@ class NewmConfig(
      * A look of newm's own, all of it at once: "jadefire" (jade and amber on near-black green,
      * ember for what is urgent) sets the colours of the bar, the menus, the cards and the lock
      * screen, the focus border's shader and a moving wallpaper — what the configuration sets
-     * itself wins (a picture of your own keeps its place). Unset: none.
+     * itself wins (a picture of your own keeps its place). "glacier" does the same in glacier blue
+     * and pale ice on a deep night blue. Unset: none.
      */
     var theme by setting<String>("theme")
 

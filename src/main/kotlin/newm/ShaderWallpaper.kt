@@ -31,7 +31,7 @@ private val log = Logger("wallpaper")
  */
 object ShaderWallpapers {
     /** newm's own, by name: in resources/newm/wallpapers. */
-    val BUILT_IN = listOf("dragon-eye", "ember-sky", "scales", "deep-forest", "molten")
+    val BUILT_IN = listOf("dragon-eye", "ember-sky", "scales", "deep-forest", "molten", "ice-lattice")
 
     // Each built-in's own settings and their defaults (what its code reads besides speed and intensity).
     private val DEFAULTS = mapOf(
@@ -40,6 +40,7 @@ object ShaderWallpapers {
         "scales" to mapOf("scaleSize" to 1.0),
         "deep-forest" to mapOf("spores" to 1.0),
         "molten" to mapOf("blobs" to 7.0),
+        "ice-lattice" to mapOf("cellSize" to 1.0, "sparkle" to 1.0),
     )
 
     /** The colours' seed with a shader wallpaper that names no colours: Jadefire's jade. */

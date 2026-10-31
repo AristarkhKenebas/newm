@@ -162,7 +162,7 @@ class NativeBarSection internal constructor(values: MutableMap<String, Any?>) : 
 
 /** colors { }: where newm's colours come from. */
 class ColorsSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
-    /** "wallpaper" (made from it, as phones do), "nord" (the classic ones), "jadefire" (newm's own look), or a colour of yours ("#5b8cc8"). */
+    /** "wallpaper" (made from it, as phones do), "nord" (the classic ones), "jadefire", "glacier" (newm's own looks), or a colour of yours ("#5b8cc8"). */
     var source by setting<String>("source")
 
     /** "tonal", "vibrant", "expressive", "neutral" or "monochrome". */

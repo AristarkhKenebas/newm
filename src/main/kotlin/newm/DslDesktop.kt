@@ -53,7 +53,7 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
 
     /**
      * A moving wallpaper drawn by the GPU instead of the picture: one of newm's own by name —
-     * "dragon-eye", "ember-sky", "scales", "deep-forest", "molten" — or a GLSL file of yours
+     * "dragon-eye", "ember-sky", "scales", "deep-forest", "molten", "ice-lattice" — or a GLSL file of yours
      * (`vec4 wallpaper(vec2 at)`, Caulis's wallpaper shaders; read again when saved). It moves
      * with the view as the picture does and answers the pointer and clicks. "" (the default): the picture.
      */
@@ -76,7 +76,7 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
     /**
      * Its own settings by name: `shaderValues = mapOf("eyeSize" to 0.6, "blink" to 0.0)` — dragon-eye:
      * eyeSize (0.38), blink (1: on); ember-sky: embers (1); scales: scaleSize (1); deep-forest:
-     * spores (1); molten: blobs (7). A file of yours reads each as a `float` of its name.
+     * spores (1); molten: blobs (7); ice-lattice: cellSize (1), sparkle (1). A file of yours reads each as a `float` of its name.
      */
     var shaderValues by setting<Map<String, Double>>("shader_values")
 

@@ -56,8 +56,8 @@ cp showcase/config.kts config.kts
 | ![dragon-eye](../assets/wallpapers/dragon-eye.jpg) | ![ember-sky](../assets/wallpapers/ember-sky.jpg) |
 | **`scales`** — рябь от щелчков | **`deep-forest`** |
 | ![scales](../assets/wallpapers/scales.jpg) | ![deep-forest](../assets/wallpapers/deep-forest.jpg) |
-| **`molten`** | |
-| ![molten](../assets/wallpapers/molten.jpg) | |
+| **`molten`** | **`ice-lattice`** — из облика Glacier |
+| ![molten](../assets/wallpapers/molten.jpg) | ![ice-lattice](../assets/wallpapers/ice-lattice.jpg) |
 
 Они обходятся недорого: при 30 кадрах в секунду экран 1080p занимает встроенную видеокарту
 (AMD Renoir) на несколько процентов, а экран больше 2560×1600 сам рисует их вдвое меньшими по

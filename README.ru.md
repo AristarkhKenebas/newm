@@ -30,6 +30,15 @@ newm — это композитор Wayland. Обычные оконные ме
 <p align="center"><img src="docs/assets/wallpapers/dragon-eye.webp" alt="Обои dragon-eye следят за указателем" width="560"><br>
 <sub>Живые обои, которые следят за указателем, в собственном облике newm <a href="docs/ru/brand.md">Jadefire</a> — <a href="docs/ru/showcase.md">конфигурация-витрина</a></sub></p>
 
+## Готовые облики
+
+По одному файлу, с заметкой на каждой строке. Скопируйте любой поверх своего `config.kts` и сохраните.
+
+<table>
+<tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/showcase.png" alt="showcase"></a><br><sub><b>showcase</b>: глаз дракона, всё на максимум</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/glacier.png" alt="glacier"></a><br><sub><b>glacier</b>: синий лёд, оживающий под указателем</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/light.png" alt="light"></a><br><sub><b>light</b>: маленькая и быстрая</sub></td></tr>
+<tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/calm.png" alt="calm"></a><br><sub><b>calm</b>: тихие цвета, медленное движение</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/classic.png" alt="classic"></a><br><sub><b>classic</b>: одна сплошная полоса, как всегда</sub></td><td width="33%" align="center"><sub><b>bare</b>: только окна, без панели, около 200 МБ в покое</sub><br><br><a href="docs/ru/templates.md">Все →</a></td></tr>
+</table>
+
 ## Что в нём есть
 
 - **Жесты тачпада**, которые следуют за пальцами: движение, масштаб, обзор, лаунчер.

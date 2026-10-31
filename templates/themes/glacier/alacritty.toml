@@ -1,0 +1,61 @@
+# Glacier, newm's own look, for the Alacritty terminal: glacier blue and pale ice on a deep night blue.
+#
+# To use it, add this to your ~/.config/alacritty/alacritty.toml (what you set there itself wins):
+#
+#     [general]
+#     import = ["~/.cache/newm/themes/glacier/alacritty.toml"]
+#
+# Alacritty applies it at once when you save. The names in the notes are Glacier's colours:
+# see newm's docs, "Ready configurations".
+
+[window]
+# See-through (newm blurs what is behind it in the glacier configuration); 1.0: not at all.
+opacity = 0.88
+
+[colors.primary]
+background = "#0a1122" # night
+foreground = "#e6effa" # snow
+
+[colors.cursor]
+text = "#0a1122"
+cursor = "#7ebae4" # pale
+
+[colors.selection]
+text = "#e6effa"
+background = "#24355a" # ice_slate
+
+[colors.search.matches]
+foreground = "#0a1122"
+background = "#f0c674" # sun
+
+[colors.search.focused_match]
+foreground = "#0a1122"
+background = "#7ebae4"
+
+[colors.hints.start]
+foreground = "#0a1122"
+background = "#f0c674"
+
+[colors.hints.end]
+foreground = "#0a1122"
+background = "#7ebae4"
+
+[colors.normal]
+black = "#17233f"
+red = "#f2777a"
+green = "#8fd3a8"
+yellow = "#f0c674"
+blue = "#5277c3"
+magenta = "#b294d9"
+cyan = "#7ebae4"
+white = "#a2b4ce"
+
+[colors.bright]
+black = "#64769a"
+red = "#f9a3a5"
+green = "#b8e8c9"
+yellow = "#f7dfa6"
+blue = "#7f9fe0"
+magenta = "#d0bbee"
+cyan = "#b7daf3"
+white = "#e6effa"

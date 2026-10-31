@@ -292,6 +292,9 @@ internal fun ColorsPopup(model: BarModel, colors: BarColors, text: TextStyle) {
         ListRow("Jadefire", colors, text, subtitle = "newm's own look: jade, amber, ember", selected = source == "jadefire",
             onClick = { NewmColors.choose("jadefire"); model.refreshPalette() },
             leading = { Swatches(null, NewmThemes.JADEFIRE) })
+        ListRow("Glacier", colors, text, subtitle = "newm's own look: glacier blue, pale ice, frost", selected = source == "glacier",
+            onClick = { NewmColors.choose("glacier"); model.refreshPalette() },
+            leading = { Swatches(null, GLACIER) })
         ListRow("Classic", colors, text, subtitle = "newm's Nord colours", selected = source == "nord" || source == "classic",
             onClick = { NewmColors.choose("nord"); model.refreshPalette() },
             leading = { Swatches(null) })

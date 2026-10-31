@@ -346,7 +346,7 @@ class FocusSection internal constructor(values: MutableMap<String, Any?>) : Sect
      * A GLSL file of one's own, `vec4 paint(vec2 at)`, read again when saved (see Caulis's
      * border shaders: time, progress, focused, urgent, colors[0] = color, colors[1] = urgentColor);
      * or one of newm's by name: "jadefire" (jade flowing into amber, a spark going round, an
-     * urgent window pulsing ember).
+     * urgent window pulsing ember), "glacier" (blue flowing into pale ice, a glint going round).
      */
     var shader by setting<String>("shader")
 
