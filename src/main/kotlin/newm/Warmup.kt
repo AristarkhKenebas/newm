@@ -176,11 +176,26 @@ internal class Warmup(private val wm: Shell) {
     private companion object {
         // With nothing drawn ahead: when the start's garbage is given back.
         const val AFTER_THE_START_MILLIS = 8000L
+
+        // The dark screen begins to fade when the desktop is ready: long gone by then.
+        const val AFTER_THE_REVEAL_MILLIS = 3000L
     }
 
     // The start's garbage given back (Java grew its heap to 100-230 MB for the start and gave it
     // back only minutes later, if at all).
-    private fun freeAfterwards() = wm.giveMemoryBack("after the start")
+    // (Not while the dark screen fades away: a full collection stops everything for tens of ms.)
+    private fun freeAfterwards() {
+        val caulis = wm.caulis
+        if (caulis.reveal.enabled && !caulis.revealed) {
+            var once: AutoCloseable? = null
+            once = caulis.onReveal {
+                once?.close()
+                after(AFTER_THE_REVEAL_MILLIS) { wm.giveMemoryBack("after the start") }
+            }
+        } else {
+            wm.giveMemoryBack("after the start")
+        }
+    }
 }
 
 /**
