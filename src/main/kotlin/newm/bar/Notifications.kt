@@ -22,62 +22,14 @@ private val log = Logger("notifications")
 // notifications { enabled = true }: newm takes org.freedesktop.Notifications (false: it leaves it to another daemon).
 private val confEnabled = configuredValue("notifications.enabled", true)
 
-// notifications { takeOver }: another daemon holding the name — "stale" (the default: one left
-// from another session, started before newm or showing on another display, is closed),
-// "always" (any is closed), "never" (left alone; newm's own stay off until it quits).
-// Only on the screen: nested or headless newm never closes another daemon (see takeOverDecision).
-private val confTakeOver = configuredValue("notifications.take_over", "stale")
-
-/**
- * Whether another notification daemon is closed for newm's own (notifications.takeOver [mode]):
- * only when newm is the session's compositor (on the screen — never nested or headless, nor
- * before it knows), then any with "always", with "stale" one of the same user started before
- * newm or showing on another Wayland display; "never" (or anything else) leaves it alone.
- */
-internal fun takeOverDecision(
-    mode: String,
-    backend: dev.caulis.wm.Caulis.Backend?,
-    alive: Boolean,
-    sameUser: Boolean,
-    startedBefore: Boolean,
-    otherDisplay: String?,
-    ourDisplay: String?,
-): Boolean {
-    if (backend != dev.caulis.wm.Caulis.Backend.SCREEN || !alive) return false
-    return when (mode.trim().lowercase()) {
-        "always" -> true
-        "stale" -> sameUser && (startedBefore || (otherDisplay != null && ourDisplay != null && otherDisplay != ourDisplay))
-        else -> false
-    }
-}
-
 // notifications { seconds = 6 }: how long a card stays when the program does not say.
 private val confSeconds = configuredValue("notifications.seconds", 6)
 
 // notifications { doNotDisturb = false }: no cards at all, the history only (the bell's switch changes it while running).
 private val confDoNotDisturb = configuredValue("notifications.do_not_disturb", false)
 
-// notifications { quietFrom = "22:00"; quietUntil = "07:00" }: do not disturb by itself every day between them ("": never).
-private val confQuietFrom = configuredValue("notifications.quiet_from", "")
-private val confQuietUntil = configuredValue("notifications.quiet_until", "")
-
 // notifications { groupAfter = 3 }: a program's notifications behind the bell shown up to so many, the rest behind "more" (0: all).
 internal val confGroupAfter = configuredValue("notifications.group_after", 3)
-
-/**
- * Whether [now] is in the quiet hours from [from] to [until] ("22:00" to "07:00" goes past
- * midnight; "HH:mm"); false when either is empty or not a time.
- */
-internal fun inQuietHours(from: String, until: String, now: java.time.LocalTime): Boolean {
-    if (from.isBlank() || until.isBlank()) return false
-    val a = runCatching { java.time.LocalTime.parse(from.trim()) }.getOrNull() ?: return false
-    val b = runCatching { java.time.LocalTime.parse(until.trim()) }.getOrNull() ?: return false
-    return when {
-        a == b -> false
-        a < b -> now >= a && now < b
-        else -> now >= a || now < b
-    }
-}
 
 // notifications { readAfterFocusSeconds = 3 }: a program's window focused this long, its notifications are read.
 private val confReadAfterFocus = configuredValue("notifications.read_after_focus_seconds", 3)
@@ -88,12 +40,6 @@ private val confKeep = configuredValue("notifications.keep", 100)
 
 // notifications { remember = true }: the history kept across restarts (~/.local/state/newm/notifications.json).
 private val confRemember = configuredValue("notifications.remember", true)
-
-// notifications { maxCards = 3 }: the most cards on screen at once (the oldest one goes to the history when one more comes).
-private val confMaxCards = configuredValue("notifications.max_cards", 3)
-
-/** The most cards on screen at once (1..10). */
-internal fun mostCards(): Int = confMaxCards().coerceIn(1, 10)
 
 // notifications { criticalSeconds = 0 }: how long a critical one's card stays (0: until closed).
 private val confCriticalSeconds = configuredValue("notifications.critical_seconds", 0)
@@ -605,29 +551,3 @@ class NotificationCenter(private val model: BarModel) {
         const val IFACE = "org.freedesktop.Notifications"
     }
 }
-
-// image-data (iiibiiay): width, height, bytes a row, alpha, bits, channels, the pixels (RGB or RGBA).
-private fun pictureOf(data: Any?): ImageBitmap? {
-    val v = (data as? dev.caulis.core.dbus.Variant)?.value ?: data
-    val parts = v as? List<*> ?: return null
-    if (parts.size < 7) return null
-    return try {
-        val w = (parts[0] as Number).toInt()
-        val h = (parts[1] as Number).toInt()
-        val stride = (parts[2] as Number).toInt()
-        val channels = (parts[5] as Number).toInt()
-        val bytes = parts[6] as List<*>
-        // (Checked before anything is made of it: a picture of a sensible size, its bytes all there.)
-        if (w <= 0 || h <= 0 || w.toLong() * h > MAX_NOTIFICATION_PIXELS || bytes.size.toLong() > MAX_NOTIFICATION_PIXELS * 4) return null
-        IconTheme.fromRgba(w, h, stride, channels, ByteArray(bytes.size) { (bytes[it] as Number).toByte() }, NOTIFICATION_PICTURE)
-    } catch (e: Exception) {
-        log.trace { "A notification's picture cannot be read: $e" }
-        null
-    }
-}
-
-/** The biggest picture a notification may send along (image-data, pixels): an avatar or a screenshot, drawn at 96 pixels anyway. */
-internal const val MAX_NOTIFICATION_PIXELS = 2048L * 2048
-
-/** A notification's picture, in pixels (drawn smaller, sharp on scaled screens). */
-internal const val NOTIFICATION_PICTURE = 96
