@@ -970,3 +970,7 @@ panels { lock { preset = "left"; backdrop = "wallpaper"; blur = 12; dim = 0.4; f
 // Plain and dark, nothing of the picture.
 panels { lock { preset = "minimal"; backdrop = "color"; backdropColor = "#0b110e" } }
 ```
+
+## plugins
+
+Where plugins are, which stay off, what each is told: see [Plugins](plugins.md).

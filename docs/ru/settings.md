@@ -975,3 +975,7 @@ panels { lock { preset = "left"; backdrop = "wallpaper"; blur = 12; dim = 0.4; f
 // Просто и темно, никакой картинки.
 panels { lock { preset = "minimal"; backdrop = "color"; backdropColor = "#0b110e" } }
 ```
+
+## plugins
+
+Где лежат плагины, какие остаются выключенными, что сообщается каждому: см. [Плагины](plugins.md).

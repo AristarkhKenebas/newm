@@ -73,6 +73,8 @@ fun main(args: Array<String>) {
         // What the one who started newm has to say (dev/newm-dev: "the new build crashed, the one before runs").
         onStart { System.getenv("NEWM_NOTICE")?.takeIf { it.isNotBlank() }?.let { notify(it, title = "newm") } }
         layout = Layout(this)
+        // Plugins: Caulis's, and newm's parts on top (see newm.plugins).
+        newm.plugins.setUpPlugins(this) { layout }
         // Permission rules that say "ask" (permissions { }): asked with a card of newm's.
         askPermission = permissionAsker(layout)
 
@@ -143,6 +145,8 @@ private fun dev.caulis.wm.Caulis.applyHostSettingsNow(settings: Map<String, Any?
     applyMiscSettings(this, settings)
     // autostart { }, reveal { }, startupSound { } (see Startup.kt).
     applyStartupSettings(this, settings, greeter = Users.isGreeter())
+    // plugins { } (see newm.plugins).
+    newm.plugins.applyPluginSettings(this, settings["plugins"] as? Map<String, Any?>)
     // Light or dark: always one of them (never "the programs' own", which left newm light).
     ColorChoice.apply(this)
 }

@@ -29,6 +29,8 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
         }
         "debug" -> debugStr()
         // Every key as the help (Super+/) has it, by group ("Super+Shift+H  Move the window left").
+        // `newm cmd plugin list|enable <id>|disable <id>|reload [id]`: not while locked (a plugin's code runs).
+        "plugin" -> if (isLocked() || desktopOrNull()?.locked == true) "The screen is locked" else caulis.pluginCommand(arg.orEmpty()).ifEmpty { null }
         "keys" -> keyHelpEntries().let { all ->
             val width = all.maxOfOrNull { e -> e.keys.joinToString(" / ") { keyHelpKeyText(it) }.length } ?: 0
             all.groupBy { it.group }.entries.joinToString("\n\n") { (group, lines) ->
@@ -177,7 +179,8 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
         } else {
             "Disabled"
         }
-        else -> "Unknown command $cmd"
+        // A command of a plugin (not while locked), or none.
+        else -> if (cmd in caulis.pluginCommands && !isLocked() && desktopOrNull()?.locked != true) caulis.pluginCommand("cmd $cmd ${arg.orEmpty()}").ifEmpty { null } else "Unknown command $cmd"
     }
 }
 

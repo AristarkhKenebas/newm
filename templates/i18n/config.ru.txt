@@ -744,6 +744,18 @@ ru: Программы, запускаемые с сеансом: одна за 
 en: (saving this file starts only what you added). `newm cmd autostart` lists them.
 ru: (сохранение этого файла запускает только добавленное). `newm cmd autostart` их перечисляет.
 
+en: Plugins: files in ~/.config/newm/plugins. A jar plugin runs with your rights: only what you trust.
+ru: Плагины: файлы в ~/.config/newm/plugins. Jar-плагин работает с вашими правами: только то, чему доверяете.
+
+en: these stay off
+ru: эти остаются выключенными
+
+en: what a plugin is told
+ru: что сообщается плагину
+
+en: this Lua plugin may start programs
+ru: этому Lua-плагину можно запускать программы
+
 en: a bar of your own
 ru: своя панель
 

@@ -27,6 +27,7 @@ enum class KeyHelpGroup(val title: String) {
     SYSTEM("System keys"),
     SESSION("Lock & session"),
     OWN("Your own keys"),
+    PLUGINS("Plugins"),
     LAUNCHER("In the launcher"),
     CLIPBOARD_HISTORY("In the clipboard's history"),
     CHOOSER("In the screenshot chooser"),
@@ -396,7 +397,7 @@ private val confClipboardPinHelp = configuredValue("clipboard.pin_key", "C-p")
 private val confClipboardChooseHelp = configuredValue("clipboard.on_choose", "copy")
 
 /** The help's lines now (read when it opens: the configuration may have changed). */
-internal fun Layout.keyHelpEntriesNow(): List<KeyHelpEntry> = keyHelpEntries(keyHelpSources()).also { log.info { "The keys' help: ${it.size} lines" } }
+internal fun Layout.keyHelpEntriesNow(): List<KeyHelpEntry> = (keyHelpEntries(keyHelpSources()) + newm.plugins.PluginRegistry.keyHelp).also { log.info { "The keys' help: ${it.size} lines" } }
 
 /**
  * A combination as newm writes it ("L-S-h", "L-", "L-a L-b") in words: a list of steps, each

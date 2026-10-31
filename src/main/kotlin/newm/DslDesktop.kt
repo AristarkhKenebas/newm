@@ -308,6 +308,61 @@ class DeviceSection internal constructor(values: MutableMap<String, Any?>) : Sec
 }
 
 /** session { }: windows opened again. */
+/** plugins { }: where plugins are, which stay off, what each is told. */
+class PluginsSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /** False: no plugin runs, no folder is followed (true; a restart). */
+    var enabled by setting<Boolean>("enabled")
+
+    /** The folders plugins are in (~/.config/newm/plugins; a restart). */
+    var directories by setting<List<String>>("directories")
+
+    /** Plugins that stay off, by id. */
+    var disabled by setting<List<String>>("disabled")
+
+    /** A jar replaced is hot-reloaded, a Lua file reloads on save (true; a restart). */
+    var watch by setting<Boolean>("watch")
+
+    /** A changed file must be quiet this long before it is read (300 ms). */
+    var settleMillis by setting<Int>("settle_ms")
+
+    /** How many failures before a plugin is disabled (1). */
+    var failuresBeforeDisable by setting<Int>("failures_before_disable")
+
+    /** A call into a plugin longer than this is reported, with its stack (2000 ms; 0: never; a restart). */
+    var hangReportMillis by setting<Int>("hang_report_ms")
+
+    /** A call this long has its thread interrupted (5000 ms; 0: never; a restart). */
+    var hangInterruptMillis by setting<Int>("hang_interrupt_ms")
+
+    /** A call this long leaves the plugin off at the next start (10000 ms; 0: never; a restart). */
+    var hangQuarantineMillis by setting<Int>("hang_quarantine_ms")
+
+    /** A plugin that held up the desktop is disabled once its call returns (true). */
+    var disableAfterHang by setting<Boolean>("disable_after_hang")
+
+    /** After an unload: when to look whether its classes went from memory (30000 ms; 0: never). */
+    var leakCheckMillis by setting<Int>("leak_check_ms")
+
+    /** With this many left in memory, hot reloads wait for a restart (8). */
+    var maxLeakedGenerations by setting<Int>("max_leaked_generations")
+
+    /** Run also what others can write to (false: that would run their code as you). */
+    var allowUnsafePermissions by setting<Boolean>("allow_unsafe_permissions")
+
+    /** Where what `plugin disable` and a hang said is kept (~/.local/state/newm/plugins.properties). */
+    var stateFile by setting<String>("state_file")
+
+    /** What the plugin [id] is told: `settings("clock", "format" to "HH:mm")`. */
+    fun settings(id: String, vararg values: Pair<String, Any?>) {
+        nested("settings")[id] = values.toMap()
+    }
+
+    /** What the Lua plugin [id] may do beyond its sandbox: `allow("my-plugin", "exec")` (start programs). */
+    fun allow(id: String, vararg rights: String) {
+        nested("allow")[id] = rights.toList()
+    }
+}
+
 class RevealSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
     /** Dark until ready, then the fade (true, the default); false: newm shows as soon as it draws. */
     var enabled by setting<Boolean>("enabled")

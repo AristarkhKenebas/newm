@@ -11,6 +11,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Added
+- Plugins. A file in `~/.config/newm/plugins/` adds to the running newm: Lua files (sandboxed, reload on save) or jars in Kotlin or Java (full access; **a jar runs with your rights and is not sandboxed**). They can add bar modules, launcher results and preview panels, a line in the power menu, menus, themes, moving wallpapers, swipes, radial menu items and lines in the keys' help, on top of everything Caulis offers (window events, input, keys, actions, commands, timers, drawings, shaders, protocols). A plugin that throws is disabled with a card, one that freezes newm is reported and interrupted and stays off at the next start, a jar that does not work leaves the one before running, and unloading takes away everything it added. `newm cmd plugin list|enable|disable|reload`, the section `plugins { }` (config.kts, config.json, config.lua, config.py), a tutorial in `docs/en/plugins.md` and `docs/ru/plugins.md`, an example of each kind in `examples/plugins/`. With no plugins nothing runs but a thread waiting for the folder to change.
+
+
+### Added
 - A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
   blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the
   colours menu), a focus border of flowing ice (`focus { shader = "glacier" }`), and terminal colours in

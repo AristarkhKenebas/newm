@@ -222,6 +222,9 @@ class NewmConfig(
     /** The start: dark until newm is ready, then it fades in (on by default). */
     fun reveal(configure: RevealSection.() -> Unit) = section("reveal", ::RevealSection, configure)
 
+    /** Plugins: where they are, which stay off, what each is told. See the documentation of plugins. */
+    fun plugins(configure: PluginsSection.() -> Unit) = section("plugins", ::PluginsSection, configure)
+
     /** The sound when newm starts (on by default: "airy"). */
     fun startupSound(configure: StartupSoundSection.() -> Unit) = section("startup_sound", ::StartupSoundSection, configure)
 

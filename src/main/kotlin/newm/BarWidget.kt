@@ -258,15 +258,23 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
      * there — also in a right list of one's own written before they existed — unless placed
      * elsewhere or turned off (topBar { quickButton = false; notificationsButton = false }).
      */
-    val left: List<String> get() = perOutputList(confPerOutput(top), monitor.name, "left") ?: confLeft(top).let { left ->
+    val left: List<String> get() = withPlugins("left", perOutputList(confPerOutput(top), monitor.name, "left") ?: confLeft(top).let { left ->
         // The menu's button (three lines) first, unless it is placed elsewhere or turned off.
         if (confMenuButton(top) && !listWritten(top, "left") && "menu" !in left && "menu" !in confCenter(top) && "menu" !in confRight(top)) listOf("menu") + left else left
+    })
+
+    // [list] with the modules plugins put here (those the configuration places itself stay where it says).
+    private fun withPlugins(where: String, list: List<String>): List<String> {
+        val added = newm.plugins.PluginRegistry.barModules
+        if (added.isEmpty()) return list
+        val placed = confLeft(top) + confCenter(top) + confRight(top)
+        return added.entries.filter { it.value.where == where && it.key !in placed }.map { it.key }.let { names -> if (where == "right") names + list else list + names }
     }
     // (macos: the clock at the right end and nothing in the middle, unless the middle is written.)
     private val macosClock: Boolean get() = style == "macos" && !listWritten(top, "center")
-    val center: List<String> get() = perOutputList(confPerOutput(top), monitor.name, "center") ?: if (macosClock) emptyList() else confCenter(top)
+    val center: List<String> get() = withPlugins("center", perOutputList(confPerOutput(top), monitor.name, "center") ?: if (macosClock) emptyList() else confCenter(top))
     val right: List<String> get() = rightModules(perOutputList(confPerOutput(top), monitor.name, "right") ?: confRight(top), left, center, confQuickButton(top), confNotificationsButton(top)).let { r ->
-        if (macosClock && confCenter(top).any { it == "clock" } && "clock" !in r && "clock" !in left) r + "clock" else r
+        withPlugins("right", if (macosClock && confCenter(top).any { it == "clock" } && "clock" !in r && "clock" !in left) r + "clock" else r)
     }
     val clockPattern: String get() = confClock(top)
     val datePattern: String get() = confDate(top)
@@ -280,7 +288,7 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
     val hintDelayMs: Int get() = confHintDelay(top).coerceAtLeast(0)
 
     /** Modules of the configuration's own, by name: {text | command, every_seconds, icon, on_click, ...}. */
-    val modules: Map<String, Any?> get() = confModules(top)
+    val modules: Map<String, Any?> get() = newm.plugins.withPluginModules(confModules(top))
 
     /** What clicks and the wheel do on a module instead of newm's (module name -> click, middle, right, scroll_up, scroll_down). */
     val clicks: Map<String, Any?> get() = confOn(top)

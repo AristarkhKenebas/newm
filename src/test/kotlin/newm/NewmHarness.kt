@@ -124,6 +124,7 @@ internal class T(val caulis: Caulis, val layout: Layout, val client: Client) {
     }
 }
 
+@Suppress("UNCHECKED_CAST")
 internal fun withNewm(settings: Map<String, Any?>, setup: Caulis.() -> Unit = {}, test: (T) -> Unit) {
     assumeGpu()
     val dir = Files.createTempDirectory("newm-layout-test")
@@ -138,6 +139,12 @@ internal fun withNewm(settings: Map<String, Any?>, setup: Caulis.() -> Unit = {}
         setup()
     }
     val layout = Layout(caulis)
+    // (Plugins only in the tests that say where: no test reads a folder it did not ask for.)
+    caulis.plugins.enabled = false
+    (settings["plugins"] as? Map<String, Any?>)?.let { given ->
+        newm.plugins.setUpPlugins(caulis) { layout }
+        newm.plugins.applyPluginSettings(caulis, given)
+    }
     val started = CompletableFuture<Unit>()
     caulis.onStart { started.complete(Unit) }
     val thread = Thread.ofPlatform().start { caulis.run() }
