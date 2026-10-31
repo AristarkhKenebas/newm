@@ -118,6 +118,7 @@ object KeyActions {
         Action("lock", "", "Lock the screen") { ensureLocked(dim = true) },
         Action("reload", "", "Reload this configuration") { updateConfig() },
         Action("task-manager", "", "Task manager") { taskManager.toggle() },
+        Action("focus-timer", "", "Focus timer: start or stop") { barModel.focusTimer.toggle() },
         Action("logout", "", "Log out") { terminate() },
         Action("caulis", "action", "An action of Caulis (volume +5, brightness -5, mic-mute)") { a -> caulis.run(a.joinToString(" ")) },
     )

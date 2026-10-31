@@ -1057,3 +1057,39 @@ ru: кнопка жестов открывает круговое меню: по
 
 en: the radial menu's items (the first on top, then clockwise; 8 at most)
 ru: пункты кругового меню (первый сверху, дальше по часовой; самое большее 8)
+
+en: the keys' help (Super+/)
+ru: подсказка по клавишам (Super+/)
+
+en: Enter does what the chosen line says
+ru: Enter делает то, что сказано в выбранной строке
+
+en: Super + a key finds that key's line, and does nothing else
+ru: Super + клавиша находит строку этой клавиши и больше ничего не делает
+
+en: groups left out
+ru: скрытые группы
+
+en: a line of your own
+ru: своя строка
+
+en: searches turned off: "units", "windows", "emoji", "find", "settings"
+ru: выключенные поиски: "units", "windows", "emoji", "find", "settings"
+
+en: ":fire" finds emoji
+ru: ":fire" находит эмодзи
+
+en: "/report" finds files by name in your home
+ru: "/report" находит файлы по имени в домашней папке
+
+en: "?blur" finds newm's settings
+ru: "?blur" находит настройки newm
+
+en: no line of what the search can do
+ru: без строки о том, что умеет поиск
+
+en: the module "focus" in a bar: work with do not disturb on, then a break
+ru: модуль "focus" в панели: работа с «не беспокоить», затем перерыв
+
+en: a small graph beside these modules' numbers, when placed
+ru: маленький график рядом с числами этих модулей, если они поставлены

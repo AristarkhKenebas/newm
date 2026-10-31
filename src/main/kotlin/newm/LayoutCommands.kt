@@ -36,8 +36,8 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
         "plugin" -> if (isLocked() || desktopOrNull()?.locked == true) "The screen is locked" else caulis.pluginCommand(arg.orEmpty()).ifEmpty { null }
         "keys" -> keyHelpEntries().let { all ->
             val width = all.maxOfOrNull { e -> e.keys.joinToString(" / ") { keyHelpKeyText(it) }.length } ?: 0
-            all.groupBy { it.group }.entries.joinToString("\n\n") { (group, lines) ->
-                newm.bar.tr(group.title) + "\n" + lines.joinToString("\n") { e -> "  " + e.keys.joinToString(" / ") { keyHelpKeyText(it) }.padEnd(width + 2) + newm.bar.tr(e.what) }
+            all.groupBy { it.sectionTitle }.entries.joinToString("\n\n") { (title, lines) ->
+                newm.bar.tr(title) + "\n" + lines.joinToString("\n") { e -> "  " + e.keys.joinToString(" / ") { keyHelpKeyText(it) }.padEnd(width + 2) + newm.bar.tr(e.what) }
             }.ifEmpty { "no keys" }
         }
         "inhibit-idle" -> {
@@ -87,6 +87,15 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
                 "off" -> caffeine(null)
                 "on" -> caffeine(0)
                 else -> a.toIntOrNull()?.let { caffeine(it) }
+            }
+            null
+        }
+        // focus-timer [minutes | stop]
+        "focus-timer" -> {
+            when (val a = arg?.trim()?.ifEmpty { null }) {
+                null -> barModel.focusTimer.toggle()
+                "stop" -> barModel.focusTimer.stop()
+                else -> a.toIntOrNull()?.let { barModel.focusTimer.start(it) }
             }
             null
         }

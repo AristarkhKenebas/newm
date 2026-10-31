@@ -561,12 +561,15 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
             if (value) keyHelpFade.show() else keyHelpFade.hide()
             // The keyboard to its search while it is open; back to the window after.
             keyHelpHandle?.focus(value)
+            keyHelpOpenedOrClosed(value)
             log.info { "The keys' help ${if (value) "opens" else "closes"}" }
         }
 
     /** How many times the keys' help opened (it reads the keys anew each time). */
     override var keyHelpOpened by androidx.compose.runtime.mutableIntStateOf(0)
         internal set
+
+    override var keyHelpPressed by androidx.compose.runtime.mutableStateOf<String?>(null)
 
     // The keys' help's widget.
     internal var keyHelpHandle: dev.caulis.compose.ComposeHandle? = null

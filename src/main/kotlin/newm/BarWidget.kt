@@ -144,6 +144,12 @@ private val confMediaWidth = BarSetting("media_width", 220)
 
 private val confSystemEvery = BarSetting("system_every_seconds", 2)
 
+private val confSystemGraph = BarSetting("system_graph", emptyList<String>())
+
+private val confSystemGraphLength = BarSetting("system_graph_length", 30)
+
+private val confSystemGraphWidth = BarSetting("system_graph_width", 44)
+
 private val confMemoryAs = BarSetting("memory_as", "percent")
 
 private val confTemperatureSensor = BarSetting("temperature_sensor", "")
@@ -317,6 +323,11 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
 
     /** All its modules (left, center and right). */
     val allModules: List<String> get() = left + center + right
+
+    /** The modules with a small graph beside their number ("cpu", "memory"), of how many readings, how wide. */
+    val systemGraph: List<String> get() = confSystemGraph(top)
+    val systemGraphLength: Int get() = confSystemGraphLength(top).coerceIn(4, 240)
+    val systemGraphWidth: Int get() = confSystemGraphWidth(top).coerceIn(12, 240)
 
     /** This monitor has the bar (topBar { outputs }: empty is all). */
     val shownHere: Boolean get() = confBarOutputs(top).let { it.isEmpty() || monitor.name in it } &&

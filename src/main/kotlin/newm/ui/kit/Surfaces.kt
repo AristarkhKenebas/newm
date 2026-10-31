@@ -86,9 +86,44 @@ fun LevelBar(level: Float, colors: UiColors, modifier: Modifier = Modifier, off:
 
 /** A key's name in a little cap (the keys' help, the clipboard's first look). */
 @Composable
-fun KeyCap(name: String, colors: UiColors) {
+fun KeyCap(name: String, colors: UiColors, maxLines: Int = 1) {
     Box(Modifier.background(colors.fill, ui().shapeXs).border(1.dp, colors.fillHover, ui().shapeXs).padding(horizontal = 7.dp, vertical = 2.dp)) {
-        BasicText(name, style = TextStyle(color = colors.text, fontSize = ui().label, fontWeight = FontWeight.Medium), maxLines = 1)
+        BasicText(name, style = TextStyle(color = colors.text, fontSize = ui().label, fontWeight = FontWeight.Medium), maxLines = maxLines)
+    }
+}
+
+/**
+ * Its children in a row, wrapped onto more rows when they do not fit; [end]: pushed to the right.
+ * (A child wider than the room gets the room: its text wraps inside it, nothing runs out.)
+ */
+@Composable
+fun WrapRow(modifier: Modifier = Modifier, gap: Dp = 4.dp, end: Boolean = false, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier) { children, limits ->
+        val space = gap.roundToPx()
+        val placeables = children.map { it.measure(limits.copy(minWidth = 0, minHeight = 0)) }
+        class Line(val items: MutableList<androidx.compose.ui.layout.Placeable>, var width: Int, var height: Int)
+        val lines = ArrayList<Line>()
+        for (p in placeables) {
+            val line = lines.lastOrNull()
+            if (line != null && line.width + space + p.width <= limits.maxWidth) {
+                line.items += p
+                line.width += space + p.width
+                line.height = maxOf(line.height, p.height)
+            } else lines += Line(mutableListOf(p), p.width, p.height)
+        }
+        val width = (lines.maxOfOrNull { it.width } ?: 0).coerceIn(limits.minWidth, limits.maxWidth)
+        val height = (lines.sumOf { it.height } + space * (lines.size - 1).coerceAtLeast(0)).coerceIn(limits.minHeight, limits.maxHeight)
+        layout(width, height) {
+            var y = 0
+            for (line in lines) {
+                var x = if (end) width - line.width else 0
+                for (p in line.items) {
+                    p.place(x, y + (line.height - p.height) / 2)
+                    x += p.width + space
+                }
+                y += line.height + space
+            }
+        }
     }
 }
 

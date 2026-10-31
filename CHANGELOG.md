@@ -10,6 +10,12 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Changed
+- The keys' help (Super+/) is new, made for a hundred keys and more: groups with their counts beside the list, one
+  line per thing with its keys at the right, a search that ranks what it finds and understands the other keyboard
+  layout, the arrows, Tab and Enter (which does what the line says). Hold Super and press a key to see what it does:
+  nothing happens, its line is found. It fits any screen and scale. `keysHelp { }` has its settings, and lines of your own.
+
 ### Added
 - Numbered walls: `Super+1..9,0` each go to a wall of its own (as Hyprland's workspaces), `Super+Shift+digit` sends the window there, `Super+Alt+digit` brings that wall onto this monitor. `walls { digits = "screens" }` makes a digit a screen of the wall you are on instead. Hidden walls are not placed or drawn, their programs hear they are not seen, empty ones are forgotten. The bar's `wall` module shows the numbers.
 - `preset = "niri"`: scrolling columns, a stack of walls per monitor, niri's keys and animations, all adjustable; `niri { configKdl }` and `newm cmd niri-import` take the main settings of a `config.kdl`. New template `niri`.
@@ -30,6 +36,13 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 
 ### Added
+- The launcher finds more: conversions in place (`10 km to mi`, `5 гб в мб`, `255 to hex`), open windows, emoji (`:fire`),
+  files by name anywhere in your home (`/report`) and newm's settings (`?blur`); → on a result offers what can be done with
+  it. A line at the bottom says all this while nothing is typed (`launcher { hints }`). Plugins add their own searches:
+  `LauncherProviders.register`.
+- The bar: a small graph beside the processor and memory (`topBar { systemGraph = listOf("cpu", "memory") }`), and a focus timer
+  (module `"focus"`, action `focus-timer`, `focusTimer { }`): work with do not disturb on, then a break. Plugins add
+  modules with `BarModules.register` or `BarModules.text`.
 - A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
   blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the
   colours menu), a focus border of flowing ice (`focus { shader = "glacier" }`), and terminal colours in

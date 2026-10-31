@@ -307,3 +307,9 @@ tasks.startScripts {
         script.writeText(withJava.replace(launch, restart))
     }
 }
+
+// The settings pages go along: the launcher searches them ("?blur"), read only when asked.
+tasks.processResources {
+    from("docs/en/settings.md") { into("newm/docs/en") }
+    from("docs/ru/settings.md") { into("newm/docs/ru") }
+}

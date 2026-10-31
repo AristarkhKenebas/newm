@@ -158,10 +158,24 @@ internal object LaunchCounts {
     }
 }
 
-// What the search finds now (launcher { search }): see [universalResults].
-internal fun searchEverything(all: List<DesktopApp>, query: String, sources: Set<String>, files: List<RecentFile>): List<DesktopApp> =
-    universalResults(all, if ("actions" in sources) launcherActions() else emptyList(), files, query, sources,
+// What the search finds now (launcher { search }): see [universalResults] and [LauncherProviders].
+internal fun searchEverything(all: List<DesktopApp>, query: String, sources: Set<String>, files: List<RecentFile>, wm: Shell, slowFound: List<DesktopApp> = emptyList()): List<DesktopApp> {
+    LauncherBuiltins.ensure()
+    val chosen = LauncherProviders.chosen(LauncherProviders.list(), query, providersOff(sources))
+    // After its prefix a provider is alone ("/report": only files).
+    val alone = chosen.singleOrNull()?.takeIf { (p, _) -> !p.prefix().isNullOrEmpty() }
+    val fast = chosen.filter { !it.first.slow }.flatMap { (p, text) -> LauncherProviders.ask(p, LauncherAsk(text, wm)) }
+    if (alone != null) return fast + slowFound
+    val base = universalResults(all, if ("actions" in sources) launcherActions() else emptyList(), files, query, sources,
         confTypos(), confPerKind(), confCommandPrefix(), confOpenWith(), copy = { l, text ->
             log.info { "The sum's result copied" }
-            l.caulis.clipboard.setClipboard(dev.caulis.core.TextOnClipboard(text))
-        }) + newm.plugins.pluginLauncherResults(query)
+            copyText(l, text)
+        })
+    // (A command typed: that alone.)
+    if (base.singleOrNull()?.kind == "command") return base
+    return mergedResults(base, (fast + slowFound).groupBy { it.kind }.values.flatMap { it.take(confPerKind().coerceAtLeast(1)) }) + newm.plugins.pluginLauncherResults(query)
+}
+
+// Those not to ask: named in searchOff, or newm's own left out of launcher { search }.
+internal fun providersOff(sources: Set<String>): Set<String> =
+    confSearchOff().map { it.trim().lowercase() }.toSet() + LauncherBuiltins.NAMES.filter { it !in sources }

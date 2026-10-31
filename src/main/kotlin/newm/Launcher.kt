@@ -72,7 +72,7 @@ private val confKeys = configuredValue("panels.launcher.keys", emptyMap<String, 
 // launcher { typos = 1 }: how many letters a word typed may have wrong and still find (0: none).
 internal val confTypos = configuredValue("panels.launcher.typos", 1)
 // launcher { search = listOf(...) }: what the search finds besides programs.
-internal val LAUNCHER_SOURCES = listOf("programs", "actions", "files", "calculator", "command")
+internal val LAUNCHER_SOURCES = listOf("programs", "actions", "files", "calculator", "command") + LauncherBuiltins.NAMES
 private val confSearch = configuredValue("panels.launcher.search", LAUNCHER_SOURCES)
 internal val confCommandPrefix = configuredValue("panels.launcher.command_prefix", ">")
 private val confRecentFiles = configuredValue("panels.launcher.recent_files", 200)
@@ -157,11 +157,13 @@ internal fun LauncherPanel(wm: Shell, apps: List<DesktopApp>, opened: Int, closi
     // What is typed, read as graphs (launcher { graphs { } }): see LauncherGraphs.
     val graphQuery = remember(query) { LauncherGraphs.read(query) }
     LauncherGraphDriver(extras, query, graphQuery)
-    val shown = remember(all, query, recentFiles, graphQuery) {
+    // What the slow searches found for what is typed (see LauncherProviders).
+    val slowFound = rememberSlowResults(wm, query, sources)
+    val shown = remember(all, query, recentFiles, graphQuery, slowFound) {
         if (query.isBlank()) {
             if (frequentMost > 0) all.sortedWith(compareByDescending<DesktopApp> { it.id == "entry:reopen" }.thenByDescending { LaunchCounts.of(it) }.thenBy { it.name.lowercase() })
             else all.sortedWith(compareByDescending<DesktopApp> { it.id == "entry:reopen" }.thenBy { it.name.lowercase() })
-        } else listOfNotNull(graphQuery?.takeIf { it.curves.isNotEmpty() }?.let { LauncherGraphs.resultFor(query) }) + searchEverything(all, query, sources, recentFiles.orEmpty())
+        } else listOfNotNull(graphQuery?.takeIf { it.curves.isNotEmpty() }?.let { LauncherGraphs.resultFor(query) }) + searchEverything(all, query, sources, recentFiles.orEmpty(), wm, slowFound)
     }
     val kindsShown = remember(shown) { shown.map { it.group }.distinct().size }
     val frequent = if (query.isBlank() && frequentMost > 0 && shown.firstOrNull()?.id != "entry:reopen") shown.takeWhile { LaunchCounts.of(it) > 0 }.take(frequentMost).size else 0
@@ -424,6 +426,7 @@ internal fun LauncherPanel(wm: Shell, apps: List<DesktopApp>, opened: Int, closi
             LauncherDetailSide(extras, colors, text, wm)
             }
             }
+            if (query.isEmpty() && confLauncherHints()) LauncherHints(sources, colors, text)
         }
     }
 }
