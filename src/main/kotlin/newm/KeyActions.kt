@@ -71,6 +71,7 @@ object KeyActions {
         Action("screenshot-screen", "", "Screenshot of the screen") { screenshotScreen() },
         Action("screenshot-window", "", "Screenshot of the window") { screenshotWindow() },
         Action("key-help", "", "These keys") { toggleKeyHelp() },
+        Action("radial-menu", "", "The radial menu, at the pointer") { mouse.radialMenu().toggle(mouse.pressing) },
         Action("lock", "", "Lock the screen") { ensureLocked(dim = true) },
         Action("reload", "", "Reload this configuration") { updateConfig() },
         Action("task-manager", "", "Task manager") { taskManager.toggle() },

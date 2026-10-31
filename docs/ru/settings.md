@@ -527,6 +527,9 @@ keys {
 | `moveButton` | `"left"` | кнопка, которая двигает: `"left"`, `"right"`, `"middle"`, `"side"`, `"extra"` или `"none"` |
 | `resizeButton` | `"right"` | кнопка, которая меняет размер (или `"none"`) |
 | `barWheelLines` | `1.0` | сколько строк колеса (мелкие движения тачпада складываются) дают один шаг на панели |
+| `defaults` | `true` | обычные привязки мыши newm: Super с боковым колесом или кнопками под большим пальцем |
+
+`bind`, `on`, `click`, `longPress`, `release`, `gesture`, `unbind` (`bindings` в config.json и config.lua) и `radial { }`: [страница о мыши](mouse.md).
 
 ## screenshots { }
 

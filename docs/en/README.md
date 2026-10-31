@@ -19,6 +19,7 @@ Start here:
 Then, when you need them:
 
 - [Coming from Hyprland](hyprland.md): every Hyprland setting and what it is in newm.
+- [The mouse](mouse.md): every button and wheel with any keys, gestures with a held button, the radial menu, `newm cmd input watch`.
 - [Key bindings](keys.md): keys written as you say them ("Super+Backspace"), every action by name, ready-made sets.
 - [Every setting](settings.md): all sections and settings with their defaults, everything a
   key can do, and `newm cmd`.

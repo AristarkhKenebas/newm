@@ -12,6 +12,7 @@ fun Layout.enterOverlay(overlay: Overlay) = queue.push(overlay)
 fun Layout.startOverlay(overlay: Overlay) {
     log.trace { "Going to enter $overlay..." }
     keyProcessor.onOtherAction()
+    mouse.cancel()
     this.overlay = overlay
     focusBorders.damage() // (no border while a window is moved or resized)
     overlay.init()

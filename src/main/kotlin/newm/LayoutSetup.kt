@@ -287,6 +287,7 @@ internal fun Layout.main() {
     barModel.showNotificationCards()
     keyHelpHandle?.close()
     keyHelpHandle = showKeyHelp()
+    mouse.apply()
     every(1000) {
         (topBars + bottomBars).forEach(Bar::refresh)
         watchHeldFrames()

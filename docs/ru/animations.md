@@ -95,6 +95,8 @@ animations { on("overview") }               // только обзор, оста
 | `osdOut` | osd | исчезает | 220 мс (надпись 260, карточка 300), ease |
 | `clipboard` / `clipboardIn` / `clipboardOut` | | история буфера обмена (Logo+V) | 260 / 180 мс |
 | `keyHelp` / `keyHelpIn` / `keyHelpOut` | | подсказка по клавишам (Logo+/) | 260 / 180 мс |
+| `radial` / `radialIn` / `radialOut` | | круговое меню | 160 / 110 мс |
+| `radialSelect` | `radial` | подсвеченный сектор плывёт к выбранному пункту | 120 мс |
 | `widgets` | | мелкие движения, ниже | |
 | `hover` | widgets | цвета под указателем, появление полосы прокрутки | 100–150 мс, ease |
 | `toggles` | widgets | переключатели, ползунки, кнопки переходят в новое состояние | 160 мс, ease |

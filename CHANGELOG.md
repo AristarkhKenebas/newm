@@ -11,6 +11,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Added
+- The mouse: every button and wheel can be bound, with any keys held: back, forward, the gesture button, the wheel's click, the side wheel left and right, any `BTN_` code. `mouse { bind("Super+WheelLeft", "previous-screen"); click(...); longPress(...); gesture("MouseTask") { left(...); right(...); click(...) } }`, or `mouse.bindings` in config.json and config.lua. Each binding says whether the program gets the press as well (`pass = true`). See the guide's page on the mouse. Needs a rebuild against the newest Caulis.
+- Usual mouse bindings (`mouse { defaults = false }` turns them off): Super + side wheel goes along the screens, with Shift the window goes along, with Ctrl it gets narrower or wider; Super + the thumb buttons go along the screens too. Without Super the side wheel and the thumb buttons stay the programs'.
+- A radial menu at the pointer: the action `radial-menu` on any button or key, 4 to 8 items (`radial { item("Terminal", "terminal", icon = "terminal") }`, per program with `forApp`, plugins through `RadialItems.add`). Move towards an item and let go; a quick flick does not even draw it; let go in the middle and the wheel, the arrow keys or a click choose. Off until bound; nothing of it exists until it first opens. Animations `radialIn`, `radialOut`, `radialSelect`.
+- `newm cmd input watch`: says which mouse button or wheel was used and what it is called, to bind it, or to see whether a button sends anything. Typing keys are not named, nothing goes to the log, and nothing is listened to while locked.
 - A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
   blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the
   colours menu), a focus border of flowing ice (`focus { shader = "glacier" }`), and terminal colours in

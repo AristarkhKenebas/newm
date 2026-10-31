@@ -524,6 +524,9 @@ screens: that screen; else the window clicked, or the view centred there). Off b
 | `moveButton` | `"left"` | the button that moves: `"left"`, `"right"`, `"middle"`, `"side"`, `"extra"`, or `"none"` |
 | `resizeButton` | `"right"` | the button that resizes (or `"none"`) |
 | `barWheelLines` | `1.0` | lines of the wheel (a touchpad's small moves added up) that make one step on the bar |
+| `defaults` | `true` | newm's usual mouse bindings: Super with the side wheel or the thumb buttons |
+
+`bind`, `on`, `click`, `longPress`, `release`, `gesture`, `unbind` (`bindings` in config.json and config.lua), and `radial { }`: [the mouse's page](mouse.md).
 
 ## screenshots { }
 

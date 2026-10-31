@@ -297,6 +297,9 @@ class NewmConfig(
     /** The mouse with Super: moving and resizing windows. */
     fun mouse(configure: MouseSection.() -> Unit) = section("mouse", ::MouseSection, configure)
 
+    /** The radial menu (the action "radial-menu"): its items, how it opens and acts. */
+    fun radial(configure: RadialSection.() -> Unit) = section("radial", ::RadialSection, configure)
+
     /** The clipboard's history (its key: toggleClipboard() in keys { }). */
     fun clipboard(configure: ClipboardSection.() -> Unit) = section("clipboard", ::ClipboardSection, configure)
 

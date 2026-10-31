@@ -110,6 +110,9 @@ object DataConfig {
                     (i["tablet"] as? Map<*, *>)?.let { pywm["tablet"] = merge(pywm["tablet"], it.entries.associate { (k, v) -> k.toString() to v }) }
                     unknownKeys(name, "input", i, INPUT_OWN_KEYS + INPUT_KEYS, problems)
                 }
+                // mouse { bindings = { ["Super+WheelLeft"] = "previous-screen", ... } }, radial { items = { ... } }.
+                "mouse" -> out["mouse"] = merge(out["mouse"], mouseData(value as? Map<*, *> ?: problems.add("$name: mouse is a table").let { continue }, caulis, name, problems))
+                "radial" -> out["radial"] = merge(out["radial"], radialData(value as? Map<*, *> ?: problems.add("$name: radial is a table").let { continue }, caulis, name, problems))
                 // launcher { } and lock { } at the top: the same as panels { launcher { } }, panels { lock { } }.
                 "launcher", "lock" -> out["panels"] = merge(out["panels"], linkedMapOf<String, Any?>(key to (value as? Map<*, *> ?: problems.add("$name: $key is a table").let { continue })))
                 // gestures { enabled, scale_px, dbus_enabled, bind { }, on [ ] } (and newm's own: gestures.c, gesture_bindings).

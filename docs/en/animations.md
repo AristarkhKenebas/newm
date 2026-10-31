@@ -95,6 +95,8 @@ animations { on("overview") }               // only the overview, the rest stays
 | `osdOut` | osd | it going | 220 ms (toast 260, card 300), ease |
 | `clipboard` / `clipboardIn` / `clipboardOut` | | the clipboard's history (Logo+V) | 260 / 180 ms |
 | `keyHelp` / `keyHelpIn` / `keyHelpOut` | | the keys' help (Logo+/) | 260 / 180 ms |
+| `radial` / `radialIn` / `radialOut` | | the radial menu | 160 / 110 ms |
+| `radialSelect` | `radial` | its lit sector gliding to the item chosen | 120 ms |
 | `widgets` | | small motions, below | |
 | `hover` | widgets | colours changing under the pointer, the scroll bar showing | 100–150 ms, ease |
 | `toggles` | widgets | switches, sliders, buttons moving to their new state | 160 ms, ease |

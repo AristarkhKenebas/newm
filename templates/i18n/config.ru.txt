@@ -1006,3 +1006,27 @@ ru: без рамки, пока окно перемещают или меняю�
 
 en: a glow around its focused window, pixels (-1: nearly to the screen's edge; 0: as focus { })
 ru: свечение вокруг окна в фокусе, пиксели (-1: почти до края экрана; 0: как в focus { })
+
+en: Any button or wheel, with any keys. `newm cmd input watch` says what each button is called.
+ru: Любая кнопка или колесо с любыми клавишами. `newm cmd input watch` скажет, как называется кнопка.
+
+en: Usual ones, without a line here: Super + side wheel goes along the screens (with Shift the
+ru: Обычные, и без строки здесь: Super + боковое колесо идёт по экранам (с Shift
+
+en: window goes along, with Ctrl it gets wider); Super + thumb buttons too. Alone they stay the programs'.
+ru: окно едет следом, с Ctrl становится шире); Super + кнопки под большим пальцем тоже. Без Super они остаются программам.
+
+en: none of these usual ones
+ru: без этих обычных привязок
+
+en: the program gets the press as well
+ru: программа тоже получает нажатие
+
+en: held and moved
+ru: удержать и повести
+
+en: the gesture button opens the radial menu: move towards an item, let go
+ru: кнопка жестов открывает круговое меню: поведите к пункту и отпустите
+
+en: the radial menu's items (the first on top, then clockwise; 8 at most)
+ru: пункты кругового меню (первый сверху, дальше по часовой; самое большее 8)

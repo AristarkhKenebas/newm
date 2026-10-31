@@ -28,6 +28,8 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
             null
         }
         "debug" -> debugStr()
+        // input watch: which mouse button is which (see InputWatch; `newm cmd input watch` asks on and on).
+        "input" -> inputCommand(arg)
         // Every key as the help (Super+/) has it, by group ("Super+Shift+H  Move the window left").
         "keys" -> keyHelpEntries().let { all ->
             val width = all.maxOfOrNull { e -> e.keys.joinToString(" / ") { keyHelpKeyText(it) }.length } ?: 0
