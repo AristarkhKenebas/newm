@@ -15,6 +15,8 @@ import dev.caulis.wm.Caulis
 private val log = Logger("layout")
 
 // Where each view is drawn: newm's downstream state of it, as Caulis places windows.
+private const val FRAME_WORK_NANOS = 2_000_000L
+
 internal fun Layout.director() = object : WindowDirector {
     // Windows of Caulis's scratchpads (caulis.scratchpad(...) in the configuration) are the
     // desktop's: they slide in above newm's wall and away again (newm issue 70).
@@ -63,6 +65,18 @@ internal fun Layout.director() = object : WindowDirector {
 
     // Asked once a frame: the layout's own state of this frame (pywm processed it every frame).
     override fun animating(now: Long): Boolean {
+        // Once a frame, not once per screen's refresh: two screens' refreshes of one moment
+        // make one frame of everything below.
+        val severalScreens = (desktopOrNull()?.monitors?.size ?: 1) > 1
+        if (severalScreens && frameWorkAt != 0L && now - frameWorkAt < FRAME_WORK_NANOS) return frameWorkMoving
+        frameWorkAt = now
+        return frameWork(now).also { frameWorkMoving = it }
+    }
+
+    private var frameWorkAt = 0L
+    private var frameWorkMoving = false
+
+    private fun frameWork(now: Long): Boolean {
         for (action in frameActions.toList()) {
             try {
                 action()
