@@ -297,6 +297,8 @@ Or with newm's own rules, next to the others in `view { rules { } }`:
 | `perOutput` | `{}` | a monitor's own modules: `mapOf("HDMI-A-1" to mapOf("left" to listOf("window"), "right" to listOf("clock")))`; a list not given is the bar's |
 | `mediaWidth` | `220` | the module `media`: the title at its widest |
 | `systemEverySeconds` | `2` | the modules `cpu`, `memory`, `temperature`: how often they are read (only while shown) |
+| `systemGraph` | none | a small graph beside the number of these modules: `listOf("cpu", "memory")`. None: the readings are not kept at all |
+| `systemGraphLength`, `systemGraphWidth` | `30`, `44` | of how many readings, how wide |
 | `memoryAs` | `"percent"` | the module `memory`: `"percent"` or `"used"` (GB) |
 | `temperatureSensor`, `temperatureWarning` | `""`, `80` | the module `temperature`: its sensor (`""`: the first known) and from how many °C it is a warning |
 | `systemMonitor` | `"auto"` | what a click on `cpu`, `memory` or `temperature` starts (`"auto"`: btop in the terminal, else GNOME's system monitor, else htop; `""`: nothing) |
@@ -309,6 +311,8 @@ Or with newm's own rules, next to the others in `view { rules { } }`:
 | `blur` | `true` | what is behind it is blurred |
 | `texts { listOf(...) }` | | the texts of the module `"texts"` |
 | `background`, `foreground` | `"#000000B3"`, `"#FFFFFF"` | the classic look's colours |
+
+A plugin or module adds a bar module with `BarModules.register("name") { Chip... }` (Compose) or `BarModules.text("name", everySeconds = 5, onClick = null) { "words" }` (no Compose): placed by name like any other, run only while a bar shows it.
 
 ### bar { }: a bar program of your own
 
@@ -377,6 +381,16 @@ newm's own launcher:
 | `compact` | `false` | smaller rows in the list and the categories, without the comment |
 | `gridColumns`, `gridRows` | `6`, `4` | the grid's programs across and down on a page |
 | `categories` | newm's nine | the categories' headings and the XDG categories under each, in order: `mapOf("Internet" to listOf("Network", "WebBrowser"), "Games" to listOf("Game"))`; a program in none is under "Other" |
+| `searchOff` | none | searches turned off by name: `"units"`, `"windows"`, `"emoji"`, `"find"`, `"settings"`, or a plugin's |
+| `hints` | `true` | with nothing typed, a line at the bottom says what the search can do |
+| `emojiPrefix` | `":"` | `:fire` searches emoji (English and Russian words); Enter copies; read only when asked, let go when the launcher closes |
+| `emojiFile` | `""` | a file of more emoji, a line each: the emoji, then its words |
+| `emojiPaste` | `false` | Enter also pastes the emoji into the window |
+| `findPrefix` | `"/"` | `/report` searches files by name, nearest folders first, on a thread of its own a moment after the typing stops; only names are read, hidden folders never entered |
+| `findRoots` | `listOf("~")` | where it looks |
+| `findSkip` | `listOf("node_modules", "build", "target", "__pycache__", "venv")` | folders it does not enter |
+| `findMost` | `40000` | how many names it looks at, at most |
+| `settingsPrefix` | `"?"` | `?blur` searches these settings (this page, in your language); Enter copies a line for the configuration; Right offers to open it |
 | `recent` | `0` | how many of the programs you started last come next (after the pinned ones); `0`: none. Kept in `~/.local/state/newm/launcher-recent.json` only with `remember` |
 | `details` | `true` | → on a result opens its detail panel beside the list instead of starting it (← or Escape go back, Enter still starts it, Tab goes through the panel's actions; the panel follows ↑ and ↓). A photo: a quick look and its facts; other files: size, date, type, "open with", the folder, copy the path; a program: its own actions (New Window, ...), categories, command. With a caret inside what you typed → moves the caret as always. In the grid and the categories Ctrl+→ opens it |
 | `detailKinds` | `listOf("app", "file")` | which kinds of result have newm's panel |
@@ -390,6 +404,8 @@ newm's own launcher:
 | `detailWidth` | `0.56` | the panel's width, a part of the launcher's (0.3..0.75) |
 | `entries { "Lock"("Lock the screen") { ensureLocked() } }` | | entries of your own, with what they do |
 | `keys { "C-Return" { runTyped() } }` | | keys of your own in it: `next()`, `previous()`, `first()`, `last()`, `start()`, `runTyped()`, `close()`, `details()`, `back()` |
+
+**More in the search.** Besides programs: `10 km to mi`, `72 f in c`, `5 гб в мб`, `1.5h to min`, `255 to hex` work conversions out in place (no network, so no currencies; a unit alone goes to its usual counterpart); open windows are found by title; → on a result opens what can be done with it: every other unit of a conversion, other forms of a sum, a window's actions (go, fullscreen, float, close), a file's and a program's. A plugin adds a search with `LauncherProviders.register("name", "Heading", prefix = { "!" }, slow = false, detail = null) { ask -> listOf(DesktopApp(...)) }`.
 
 **Graphs in the launcher.** `plot cos(x)`, `y = sin(a*x)`, `r = 1 + cos(t)`, `(cos(3t), sin(2t))` or just `cos(2x)`: the launcher grows (the animation `launcherGrow`; off: at once), the expressions and a slider for each variable on the left, the graph on the right. The wheel or two fingers zoom, a drag moves; `;` or Enter starts another curve; Escape goes back to the list. Three kinds: y(x), parametric (t) and polar (r by t or θ). Numbers, letters, `+ - * / ^ %`, `2x`, `sin cos tan asin acos atan sinh cosh tanh sqrt cbrt abs ln log log2 exp floor ceil round sign min max pow mod atan2`, `pi`, `tau`, `e`: its own small parser, nothing is ever run (256 characters, 32 levels at most). It is drawn only when something changes, its work bounded by the settings below, and all let go when the launcher closes. The launcher's scene is the grown size from the start (about 4 MB more; `enabled = false`: not).
 
@@ -414,6 +430,17 @@ newm's own launcher:
 
 The launcher's keys without `keys { }`: ↓, Tab, Ctrl+N and Ctrl+J choose the next program;
 ↑, Shift+Tab, Ctrl+P and Ctrl+K the one before; → its details, ← back; Enter starts it; Escape closes.
+
+## focusTimer { }
+
+The module `"focus"` (place it in a bar), the action `focus-timer`, `newm cmd focus-timer [minutes | stop]`: time to work with do not disturb on, then a break, a notice at each end. A click on the module starts or stops it, the wheel sets the minutes. While it does not run, nothing runs; running, the module wakes only when its words change. In `config.json` and `config.lua`: `focus_timer`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `minutes`, `breakMinutes` | `25`, `5` | work and the break after it (`0`: no break) |
+| `quiet` | `true` | do not disturb while working; as it was again after |
+| `wheelStep` | `5` | minutes a notch of the wheel changes |
+| `onStart { }`, `onEnd { }` | | what runs when work starts, and when its time is up |
 
 ## keysHelp { }
 

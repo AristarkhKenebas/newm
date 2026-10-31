@@ -31,6 +31,9 @@ class SystemStats constructor(
     var load by mutableStateOf(SystemLoad(null, null, null, null))
         private set
 
+    /** Told each reading, on the compositor's thread (a graph keeps them; null: nobody). */
+    var onReading: ((SystemLoad) -> Unit)? = null
+
     /** The sensor read (its hwmon or thermal zone name: "k10temp", "coretemp", "x86_pkg_temp"); empty: the first of those known. */
     var sensor: String = ""
 
@@ -47,7 +50,10 @@ class SystemStats constructor(
         log.info { "Reading the processor, memory and temperature every $periodSeconds s" }
         task = w.scheduleWithFixedDelay({
             val now = try { read() } catch (e: Exception) { log.trace { "System load: $e" }; return@scheduleWithFixedDelay }
-            post { load = now }
+            post {
+                onReading?.invoke(now)
+                load = now
+            }
         }, 0, periodSeconds.coerceAtLeast(1), TimeUnit.SECONDS)
     }
 

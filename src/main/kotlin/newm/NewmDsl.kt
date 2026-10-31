@@ -69,6 +69,9 @@ class NewmConfig(
      */
     fun animations(configure: AnimationsSection.() -> Unit) = section("animations", ::AnimationsSection, configure)
 
+    /** The focus timer (the module "focus", the action "focus-timer"). */
+    fun focusTimer(configure: FocusTimerSection.() -> Unit) = section("focus_timer", ::FocusTimerSection, configure)
+
     /** The keys' help (Logo+/): its size, what Enter does in it, lines of your own. */
     fun keysHelp(configure: KeyHelpSection.() -> Unit) = section("keys_help", ::KeyHelpSection, configure)
 

@@ -84,7 +84,7 @@ private val ACTION_GROUPS: Map<String, KeyHelpGroup> = buildMap {
     group(KeyHelpGroup.OVERVIEW, "overview", "zoom-out", "zoom-in")
     group(KeyHelpGroup.SCREENSHOTS, "screenshot", "screenshot-screen", "screenshot-window")
     group(KeyHelpGroup.CLIPBOARD, "clipboard")
-    group(KeyHelpGroup.SESSION, "key-help", "lock", "reload", "logout", "task-manager")
+    group(KeyHelpGroup.SESSION, "key-help", "lock", "reload", "logout", "task-manager", "focus-timer")
     group(KeyHelpGroup.SYSTEM, "caulis")
 }
 

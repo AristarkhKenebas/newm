@@ -85,6 +85,15 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
             }
             null
         }
+        // focus-timer [minutes | stop]
+        "focus-timer" -> {
+            when (val a = arg?.trim()?.ifEmpty { null }) {
+                null -> barModel.focusTimer.toggle()
+                "stop" -> barModel.focusTimer.stop()
+                else -> a.toIntOrNull()?.let { barModel.focusTimer.start(it) }
+            }
+            null
+        }
         "finish-inhibit-idle" -> {
             idleInhibitUser = false
             null

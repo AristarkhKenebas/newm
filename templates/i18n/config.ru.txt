@@ -1021,3 +1021,24 @@ ru: скрытые группы
 
 en: a line of your own
 ru: своя строка
+
+en: searches turned off: "units", "windows", "emoji", "find", "settings"
+ru: выключенные поиски: "units", "windows", "emoji", "find", "settings"
+
+en: ":fire" finds emoji
+ru: ":fire" находит эмодзи
+
+en: "/report" finds files by name in your home
+ru: "/report" находит файлы по имени в домашней папке
+
+en: "?blur" finds newm's settings
+ru: "?blur" находит настройки newm
+
+en: no line of what the search can do
+ru: без строки о том, что умеет поиск
+
+en: the module "focus" in a bar: work with do not disturb on, then a break
+ru: модуль "focus" в панели: работа с «не беспокоить», затем перерыв
+
+en: a small graph beside these modules' numbers, when placed
+ru: маленький график рядом с числами этих модулей, если они поставлены

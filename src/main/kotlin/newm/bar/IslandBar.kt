@@ -92,7 +92,8 @@ private fun Modules(names: List<String>, bar: Bar, model: BarModel, colors: BarC
         "cpu", "memory", "temperature" -> SystemModule(name, bar, model, colors, text)
         "screens" -> ScreensModule(bar, model, colors, text)
         "weather" -> WeatherModule(bar, model, colors, text)
-        // A module of the configuration's own, else the name as it is.
-        else -> if (name in bar.modules) CustomModule(name, bar, model, colors, text) else Chip(colors) { BasicText(name, style = text) }
+        "focus" -> FocusModule(bar, model, colors, text)
+        // A module registered from outside, one of the configuration's own, else the name as it is.
+        else -> if (BarModules[name] != null) BarModules[name]!!(BarModuleScope(bar, model, colors, text)) else if (name in bar.modules) CustomModule(name, bar, model, colors, text) else Chip(colors) { BasicText(name, style = text) }
     }
 }

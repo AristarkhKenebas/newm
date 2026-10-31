@@ -98,6 +98,19 @@ class BarModel(val wm: newm.Shell) {
     /** The quick settings' night light, airplane mode and screen recording. */
     val quickExtras = QuickExtras(wm)
     val system = SystemStats({ action -> wm.caulis.post { action() } })
+
+    /** The last readings of the processor and the memory, for topBar { systemGraph } (null: no bar shows a graph). */
+    internal var cpuReadings: Readings? = null
+    internal var memoryReadings: Readings? = null
+
+    /** The module "focus" (it holds nothing but its time). */
+    val focusTimer = FocusTimer(this)
+
+    /** A new reading of the system: into the graphs, when any is shown. */
+    private fun keepReadings(load: SystemLoad) {
+        load.cpuPercent?.let { cpuReadings?.add(it.toFloat()) }
+        load.memoryPercent?.let { memoryReadings?.add(it.toFloat()) }
+    }
     var weather by mutableStateOf<String?>(null)
         private set
     private var weatherDue = 0L
@@ -522,6 +535,13 @@ class BarModel(val wm: newm.Shell) {
             log.info { "No bar shows the processor, memory or temperature: no longer read" }
             system.stop()
         }
+        // The graphs' readings exist only while a bar draws one.
+        val graphs = bars.firstOrNull { it.systemGraph.isNotEmpty() }
+        val length = graphs?.systemGraphLength ?: 0
+        fun wanted(name: String) = bars.any { name in it.systemGraph && name in it.allModules }
+        cpuReadings = if (wanted("cpu")) cpuReadings?.takeIf { it.size == length } ?: Readings(length) else null
+        memoryReadings = if (wanted("memory")) memoryReadings?.takeIf { it.size == length } ?: Readings(length) else null
+        system.onReading = if (cpuReadings != null || memoryReadings != null) ::keepReadings else null
         val weatherBar = bars.firstOrNull { "weather" in it.allModules }
         val now = System.currentTimeMillis()
         if (weatherBar != null && !weatherAsking && now >= weatherDue) {

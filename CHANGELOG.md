@@ -17,6 +17,13 @@ From now on every change people would notice gets a line under [Unreleased] in t
   nothing happens, its line is found. It fits any screen and scale. `keysHelp { }` has its settings, and lines of your own.
 
 ### Added
+- The launcher finds more: conversions in place (`10 km to mi`, `5 гб в мб`, `255 to hex`), open windows, emoji (`:fire`),
+  files by name anywhere in your home (`/report`) and newm's settings (`?blur`); → on a result offers what can be done with
+  it. A line at the bottom says all this while nothing is typed (`launcher { hints }`). Plugins add their own searches:
+  `LauncherProviders.register`.
+- The bar: a small graph beside the processor and memory (`topBar { systemGraph = listOf("cpu", "memory") }`), and a focus timer
+  (module `"focus"`, action `focus-timer`, `focusTimer { }`): work with do not disturb on, then a break. Plugins add
+  modules with `BarModules.register` or `BarModules.text`.
 - A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
   blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the
   colours menu), a focus border of flowing ice (`focus { shader = "glacier" }`), and terminal colours in

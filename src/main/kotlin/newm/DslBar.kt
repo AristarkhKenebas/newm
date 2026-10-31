@@ -98,6 +98,11 @@ class NativeBarSection internal constructor(values: MutableMap<String, Any?>) : 
     /** The modules "cpu", "memory", "temperature": read every so many seconds (2), only while shown. */
     var systemEverySeconds by setting<Int>("system_every_seconds")
 
+    /** A small graph beside the number of these modules: `listOf("cpu", "memory")` (none: the readings are not kept at all); of how many readings (30), how wide (44). */
+    var systemGraph by setting<List<String>>("system_graph")
+    var systemGraphLength by setting<Int>("system_graph_length")
+    var systemGraphWidth by setting<Int>("system_graph_width")
+
     /** The module "memory" as "percent" (the default) or "used" (GB). */
     var memoryAs by setting<String>("memory_as")
 
@@ -474,4 +479,22 @@ class BarWheel internal constructor(private val ways: MutableMap<String, Any?>) 
     fun off() {
         for (way in listOf("up", "down", "left", "right")) ways[way] = null
     }
+}
+
+/**
+ * focusTimer { }: the module "focus" and the action "focus-timer": time to work with do not
+ * disturb on, then a break. Nothing runs unless it is started.
+ */
+class FocusTimerSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
+    /** Minutes of work (25), of the break after it (5; 0: none); how much a notch of the wheel over the module changes the minutes (5). */
+    var minutes by setting<Int>("minutes")
+    var breakMinutes by setting<Int>("break_minutes")
+    var wheelStep by setting<Int>("wheel_step")
+
+    /** Do not disturb while working (true); as it was again after. */
+    var quiet by setting<Boolean>("quiet")
+
+    /** What runs when work starts, and when its time is up. */
+    fun onStart(action: Layout.() -> Unit) { values["on_start"] = action }
+    fun onEnd(action: Layout.() -> Unit) { values["on_end"] = action }
 }

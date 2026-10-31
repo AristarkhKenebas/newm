@@ -204,6 +204,7 @@ panels {
         left = listOf("window")             // also "wall": a small map of your wall; "media", "cpu", "memory", "temperature", "screens", "weather"
         center = listOf("clock")
         right = listOf("tray", "layout", "bluetooth", "network", "volume", "battery", "notifications", "power")
+        // systemGraph = listOf("cpu", "memory")   // a small graph beside these modules' numbers, when placed
         clock = "HH:mm"                     // java.time patterns: "h:mm a", "HH:mm:ss"
         date = "EEE d MMM"                  // "" for none
         // showPercent = true               // the battery's percent beside it
@@ -234,6 +235,11 @@ panels {
         // typos = 1                        // letters a word typed may have wrong ("fierfox" finds Firefox; 0: exact only)
         // search = listOf("programs", "actions", "files", "calculator", "command")   // what the search finds
         // commandPrefix = ">"              // "> htop" runs htop
+        // searchOff = listOf("emoji")       // searches turned off: "units", "windows", "emoji", "find", "settings"
+        // emojiPrefix = ":"                // ":fire" finds emoji
+        // findPrefix = "/"                 // "/report" finds files by name in your home
+        // settingsPrefix = "?"             // "?blur" finds newm's settings
+        // hints = false                    // no line of what the search can do
         // pinned = listOf("firefox", "foot")   // always first
         // recent = 4                       // the programs started last, next
         // view = "grid"                    // "list" (newm's), "grid" (pages of icons) or "categories"
@@ -310,6 +316,7 @@ mouse {
     // moveButton = "left"; resizeButton = "right"
 }
 
+// focusTimer { minutes = 25; breakMinutes = 5; quiet = true }   // the module "focus" in a bar: work with do not disturb on, then a break
 // keysHelp {                              // the keys' help (Super+/)
 //     enterRuns = true                     // Enter does what the chosen line says
 //     pressToFind = true                   // Super + a key finds that key's line, and does nothing else

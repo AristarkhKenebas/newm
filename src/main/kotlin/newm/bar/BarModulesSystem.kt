@@ -187,6 +187,12 @@ internal fun SystemModule(name: String, bar: Bar, model: BarModel, colors: BarCo
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(glyph, if (high) colors.warning else colors.text, (bar.iconSize - 1).dp)
             Spacer(Modifier.width(5.dp))
+            // topBar { systemGraph = listOf("cpu") }: its last readings beside the number.
+            val readings = if (name in bar.systemGraph) (if (name == "cpu") model.cpuReadings else if (name == "memory") model.memoryReadings else null) else null
+            if (readings != null) {
+                Sparkline(readings, load, if (high) colors.warning else colors.accent, bar.systemGraphWidth, (bar.height - 16).coerceAtLeast(8))
+                Spacer(Modifier.width(5.dp))
+            }
             // (Digits of one width: the bar does not jump as they change.)
             BasicText(value ?: "…", style = text.copy(color = if (high) colors.warning else colors.text, fontFeatureSettings = "tnum"))
         }
