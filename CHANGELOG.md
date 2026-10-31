@@ -10,6 +10,12 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Changed
+- Every ready configuration has every arrow set: Super+arrows go, Super+Shift+arrows move the window,
+  Super+Ctrl+arrows resize it (also Super+Ctrl+H/J/K/L), Super+Alt+arrows go across monitors and
+  Super+Shift+Ctrl+arrows take the window along. So do newm's built-in defaults and the
+  `examples/config.lua`/`config.json` (going, moving and resizing). Already copied configurations stay as they are.
+
 ## [2026-10-31, on Caulis 0.1.9]
 
 ### Added
