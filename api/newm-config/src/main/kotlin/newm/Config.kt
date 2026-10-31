@@ -17,10 +17,9 @@ object Config {
     // Every value asked for, by path: reloads update them.
     private val consumers = LinkedHashMap<String, ConfiguredValue<*>>()
 
-    /** Takes [settings] (nested maps, newm's names) as the configuration; every value follows. */
-    fun loadConfig(settings: Map<String, Any?>) {
-        // (theme = "jadefire": the look's settings underneath, the configuration's own win.)
-        provider = newm.bar.NewmThemes.underlay(settings)
+    /** Takes [settings] (nested maps, newm's names; a look's settings already under them, see loadConfig) as the configuration; every value follows. */
+    fun take(settings: Map<String, Any?>) {
+        provider = settings
         for ((path, value) in consumers) value.update(lookup(path))
         log.info { "Config loaded (${consumers.size} values in use)" }
     }
@@ -28,7 +27,7 @@ object Config {
     /** Every value in use, its setting and default (newm's print_config). */
     fun printConfig(): String = consumers.values.joinToString("\n") { it.toString() }
 
-    internal fun lookup(path: String): Any? {
+    fun lookup(path: String): Any? {
         var at: Any? = provider
         for (part in path.split('.')) {
             at = (at as? Map<*, *>)?.get(part) ?: return null
@@ -52,7 +51,7 @@ class ConfiguredValue<T>(private val name: String, value: Any?, private val defa
     }
 
     @Suppress("UNCHECKED_CAST")
-    internal fun update(value: Any?) {
+    fun update(value: Any?) {
         if (value == null) {
             current = default
             return

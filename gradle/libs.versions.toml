@@ -8,6 +8,7 @@ caulis = "0.1.9"
 junit = "6.1.3"
 
 [libraries]
+caulis-log = { module = "io.github.aristarkhkenebas:caulis-log", version.ref = "caulis" }
 caulis-wm = { module = "io.github.aristarkhkenebas:caulis-wm", version.ref = "caulis" }
 caulis-compose = { module = "io.github.aristarkhkenebas:caulis-compose", version.ref = "caulis" }
 caulis-screenshot = { module = "io.github.aristarkhkenebas:caulis-screenshot", version.ref = "caulis" }

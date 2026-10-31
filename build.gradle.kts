@@ -15,21 +15,25 @@ version = "0.1.0-SNAPSHOT"
 val javaVersion = libs.versions.java.asProvider().get().toInt()
 val bytecodeVersion = libs.versions.java.bytecode.get().toInt()
 
-kotlin {
-    jvmToolchain(javaVersion)
-    compilerOptions {
-        // Set explicitly: Kotlin cannot write the toolchain's (JDK 27) bytecode yet and would fall
-        // back with a warning; java-bytecode in libs.versions.toml goes up once it can.
-        jvmTarget = JvmTarget.fromTarget(bytecodeVersion.toString())
-        // Any compiler warning fails the build (to keep the log clean); -Pnewm.strictWarnings=false to allow them.
-        allWarningsAsErrors = providers.gradleProperty("newm.strictWarnings").map { it != "false" }.orElse(true)
+// All of newm's modules (see settings.gradle.kts), this one too: the same Java, the same strictness.
+allprojects {
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension> {
+            jvmToolchain(javaVersion)
+            compilerOptions {
+                // Set explicitly: Kotlin cannot write the toolchain's (JDK 27) bytecode yet and would fall
+                // back with a warning; java-bytecode in libs.versions.toml goes up once it can.
+                jvmTarget = JvmTarget.fromTarget(bytecodeVersion.toString())
+                // Any compiler warning fails the build (to keep the log clean); -Pnewm.strictWarnings=false to allow them.
+                allWarningsAsErrors = providers.gradleProperty("newm.strictWarnings").map { it != "false" }.orElse(true)
+            }
+        }
     }
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.release = bytecodeVersion
-    // javac's warnings fail the build too (-Pnewm.strictWarnings=false: not).
-    if (providers.gradleProperty("newm.strictWarnings").orNull != "false") options.compilerArgs.add("-Werror")
+    tasks.withType<JavaCompile>().configureEach {
+        options.release = bytecodeVersion
+        // javac's warnings fail the build too (-Pnewm.strictWarnings=false: not).
+        if (providers.gradleProperty("newm.strictWarnings").orNull != "false") options.compilerArgs.add("-Werror")
+    }
 }
 
 // The Kotlin compiler's jars (hundreds of megabytes once loaded) are not on newm's class path:
@@ -59,6 +63,7 @@ configurations.runtimeClasspath {
 }
 
 dependencies {
+    implementation(project(":newm-config"))
     implementation(libs.caulis.wm)
     implementation(libs.caulis.compose)
     implementation(libs.caulis.screenshot)

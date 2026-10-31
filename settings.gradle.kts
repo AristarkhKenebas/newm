@@ -5,6 +5,10 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
+// newm's modules besides this project (the compositor itself): see docs/en/development.md.
+include(":newm-config")
+project(":newm-config").projectDir = file("api/newm-config")
+
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
