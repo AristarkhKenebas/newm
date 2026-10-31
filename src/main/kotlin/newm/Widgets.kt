@@ -39,10 +39,15 @@ internal val confScreenCornerRadius = configuredValue("corner_radius", 18)
 /** newm's Corner widgets: each output's corners rounded off in black, above everything. */
 class Corners(private val wm: Shell) {
     // The four corners at a size in pixels: top-left, top-right, bottom-left, bottom-right.
-    private var textures: Pair<Int, List<GpuTexture>>? = null
+    // One set per size, kept as long as a monitor has that size: monitors of different scales each use
+    // theirs in the same frame (closing one set for the next left the first monitor's pictures dead).
+    private val textures = HashMap<Int, List<GpuTexture>>()
 
     private fun texturesFor(pixels: Int): List<GpuTexture> {
-        textures?.let { (p, list) -> if (p == pixels) return list else list.forEach(GpuTexture::close) }
+        textures[pixels]?.let { return it }
+        // (Sizes no monitor has any more: gone. Never one the frame being made may still draw.)
+        val wanted = wm.caulis.desktop.monitors.map { Math.round(it.scale * confScreenCornerRadius()).toInt() }.toSet()
+        for (old in textures.keys - wanted) textures.remove(old)?.forEach(GpuTexture::close)
         val list = listOf(true to true, false to true, true to false, false to false).map { (left, top) ->
             val image = BufferedImage(pixels, pixels, BufferedImage.TYPE_INT_ARGB)
             // The circle's middle is the corner's inner point: outside it, black.
@@ -57,7 +62,8 @@ class Corners(private val wm: Shell) {
             }
             textureOf(wm.caulis.desktop.renderer, image)
         }
-        textures = pixels to list
+        textures[pixels] = list
+        log.info { "The screen's corners made at $pixels pixels (${textures.size} size(s) kept)" }
         return list
     }
 
