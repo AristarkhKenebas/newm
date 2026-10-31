@@ -241,7 +241,7 @@ internal fun CustomModule(name: String, bar: Bar, model: BarModel, colors: BarCo
             when (onScroll) {
                 null -> repeat(Math.abs(steps).coerceAtMost(5)) { runAction(if (steps > 0) down else up, wm, "$where.scroll") }
                 is newm.LuaCallable -> runCatching { onScroll(steps) }.onFailure { log.warn("$where.on_scroll failed: $it") }
-                is Function2<*, *, *> -> runCatching { (onScroll as (newm.Layout, Int) -> Unit)(wm, steps) }.onFailure { log.warn("$where.on_scroll failed: $it") }
+                is Function2<*, *, *> -> runCatching { (onScroll as (newm.Layout, Int) -> Unit)(wm.forConfigured(), steps) }.onFailure { log.warn("$where.on_scroll failed: $it") }
                 else -> log.warn("$where.on_scroll: a function of the notches is wanted")
             }
         }

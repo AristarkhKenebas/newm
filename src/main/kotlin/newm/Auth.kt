@@ -296,7 +296,7 @@ internal object Users {
  * program over D-Bus) is asked for the password of the user; PAM checks it and newm unlocks.
  * As greetd's greeter, newm asks for the user first and starts their session.
  */
-class AuthBackend(private val layout: Layout) {
+class AuthBackend(private val layout: Shell) {
     private var state = "initial"
     private var waitingCred: Map<String, Any?> = emptyMap()
     private val uid: Int = (Files.getAttribute(Path.of("/proc/self"), "unix:uid") as Int)

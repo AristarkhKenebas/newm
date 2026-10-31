@@ -41,6 +41,9 @@ interface Shell {
     fun trustedUnlock()
     fun terminate()
 
+    /** A newm cmd: what it says back (null: nothing). */
+    fun command(cmd: String, arg: String? = null): String?
+
     // The other parts, each reached through here.
     val barModel: newm.bar.BarModel
     val panelsUi: Panels

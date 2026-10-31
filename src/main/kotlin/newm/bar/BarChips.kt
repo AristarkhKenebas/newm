@@ -122,7 +122,7 @@ internal fun Modifier.wheelMovesFocus(model: BarModel, top: Boolean): Modifier =
             @Suppress("UNCHECKED_CAST")
             val action = (if (top) confWheelTop() else confWheelBottom())[way] as? (newm.Layout) -> Unit ?: continue
             log.trace { "The wheel on the bar: $way" }
-            runCatching { action(model.wm) }.onFailure { log.warn("The bar's wheel ($way) failed: $it") }
+            runCatching { action(model.wm.forConfigured()) }.onFailure { log.warn("The bar's wheel ($way) failed: $it") }
             change.consume()
         }
     }

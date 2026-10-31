@@ -207,7 +207,7 @@ class BackgroundState(layoutState: LayoutState, wsState: WorkspaceState, wallpap
  * screen's size would be (it moves and zooms with the view just the same).
  */
 class Background(
-    private val wm: Layout,
+    private val wm: Shell,
     val monitor: Monitor,
     private val workspace: Workspace,
     private val picture: Wallpaper?,

@@ -11,6 +11,13 @@ private val log = Logger("bar")
 
 // --- what the configuration runs ------------------------------------------------------------------
 
+/**
+ * What the configuration's own functions get: they are written against Layout
+ * (`Layout.() -> Unit` in config.kts), the one implementation of [newm.Shell]. The only place
+ * the bars and panels come to Layout.
+ */
+internal fun newm.Shell.forConfigured(): Layout = this as Layout
+
 // Actions written as text ("move 0 -1", "launch foot"), parsed once each (null: not an action, told once).
 private val parsedActions = HashMap<String, ((Layout) -> Unit)?>()
 
@@ -21,7 +28,7 @@ private val parsedActions = HashMap<String, ((Layout) -> Unit)?>()
  * action: told in the log).
  */
 @Suppress("UNCHECKED_CAST")
-internal fun actionOf(value: Any?, wm: Layout, where: String): ((Layout) -> Unit)? = when (value) {
+internal fun actionOf(value: Any?, wm: newm.Shell, where: String): ((Layout) -> Unit)? = when (value) {
     null, false -> null
     is LuaCallable -> { _ -> value() }
     is Function1<*, *> -> value as (Layout) -> Unit
@@ -34,11 +41,11 @@ internal fun actionOf(value: Any?, wm: Layout, where: String): ((Layout) -> Unit
 }
 
 /** Runs [action] (see [actionOf]); a failure is told in the log, never thrown. */
-internal fun runAction(action: Any?, wm: Layout, where: String) {
+internal fun runAction(action: Any?, wm: newm.Shell, where: String) {
     val run = actionOf(action, wm, where) ?: return
     log.trace { "$where: run" }
     try {
-        run(wm)
+        run(wm.forConfigured())
     } catch (e: Exception) {
         log.warn("$where failed: $e")
     }
@@ -66,7 +73,7 @@ internal fun runHook(hook: Any?, value: Any?, forLua: () -> Any?, where: String)
  * Runs a power entry's or a backend's [what]: a command (a text, run as in a shell) or an
  * action (a function); false when there is nothing to run.
  */
-internal fun runCommandOrAction(what: Any?, wm: Layout, where: String): Boolean = when (what) {
+internal fun runCommandOrAction(what: Any?, wm: newm.Shell, where: String): Boolean = when (what) {
     null, false -> false
     is String -> true.also { log.info { "$where: $what" }; wm.caulis.launch(what) }
     else -> true.also { runAction(what, wm, where) }
@@ -159,7 +166,7 @@ private val confSuspendCommand = configuredValue("energy.suspend_command", "syst
  * lock the screen, end the session, energy.suspend_command, and systemctl (loginctl where
  * there is no systemctl) for the rest.
  */
-internal fun runPowerEntry(entry: String, wm: Layout) {
+internal fun runPowerEntry(entry: String, wm: newm.Shell) {
     log.info { "Power menu: $entry" }
     if (runCommandOrAction(confPowerAction[entry]?.invoke(), wm, "power.$entry")) return
     val manager = if (installed("systemctl") || !installed("loginctl")) "systemctl" else "loginctl"

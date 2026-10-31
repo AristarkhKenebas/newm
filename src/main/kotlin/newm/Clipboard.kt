@@ -59,7 +59,7 @@ internal const val KEY_A = 30
  * again; Delete takes it away. Things password managers mark as secret are not kept.
  * clipboard { enabled = false } turns it off; clipboard { size = 100 } keeps more.
  */
-class ClipboardHistory(internal val wm: Layout) {
+class ClipboardHistory(internal val wm: Shell) {
     internal companion object {
         // A picture bigger than this is not decoded at all (20000×20000 would be gigabytes).
         const val MAX_PIXELS = 40_000_000L

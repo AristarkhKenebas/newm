@@ -23,7 +23,7 @@ internal fun rfkillAllBlocked(dir: Path): Boolean {
  * state, read; switched by a command of the configuration) and a screen recording (a command
  * of the configuration, running until the second click). Runs on the compositor's thread.
  */
-class QuickExtras(private val wm: newm.Layout) {
+class QuickExtras(private val wm: newm.Shell) {
 
     var nightLight by mutableStateOf(false)
         private set

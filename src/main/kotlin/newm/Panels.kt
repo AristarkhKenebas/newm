@@ -79,7 +79,7 @@ internal data class LockColors(val background: Color, val text: Color, val dim: 
  * terminal): Compose, inside newm, sliding in as newm's panels do. A panel program of the
  * configuration (panels.lock.cmd, panels.launcher.cmd) that is there wins over them.
  */
-class Panels(internal val wm: Layout) {
+class Panels(internal val wm: Shell) {
 
     // --- where they are
 

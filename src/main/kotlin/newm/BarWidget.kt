@@ -221,7 +221,7 @@ internal fun nativeBarRoom(top: Boolean): Int = barHeightOf(top) + 2 * barMargin
  * window, the clock, the tray and the computer's state, see newm.bar) and "classic" (the
  * original newm's: texts spread over a strip).
  */
-class Bar(private val wm: Layout, val monitor: Monitor, val top: Boolean) : Animatable {
+class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Animatable {
     private val workspace = wm.workspaces.firstOrNull { monitor in it.outputs } ?: wm.workspaces[0]
 
     /** The height of the bar (an island's, in the islands look). */

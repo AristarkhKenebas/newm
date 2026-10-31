@@ -86,7 +86,7 @@ internal fun startTimeOfStat(stat: String): Long? =
  * (the lock screen panel asks for the user and password), org.newm.Gestures (gestures from
  * other programs). dasbus on a thread there; Caulis's own D-Bus on the compositor's thread here.
  */
-class DBusEndpoint(private val layout: Layout) {
+class DBusEndpoint(private val layout: Shell) {
     var gestureProvider: DBusGestureProvider? = null
     private var bus: dev.caulis.core.dbus.DBusScope? = null
     private val exported = ArrayList<AutoCloseable>()

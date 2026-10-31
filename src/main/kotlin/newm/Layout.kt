@@ -462,6 +462,8 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
         animateTo({ s -> s.copy(final = true) to s.copy(final = true, backgroundOpacity = 0.0) }, NewmAnimations.resolveSeconds("quit", confBlendT()), ::terminateNow)
     }
 
+    override fun command(cmd: String, arg: String?): String? = runCommand(cmd, arg)
+
     override fun ensureLocked(anim: Boolean, dim: Boolean) = lockTheScreen(anim, dim)
 
     // --- the API for the configuration: 1. getters ---------------------------------------------------

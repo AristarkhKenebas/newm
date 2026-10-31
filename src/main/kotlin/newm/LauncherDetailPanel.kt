@@ -44,6 +44,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import newm.bar.BarColors
 import java.nio.file.Path
+import newm.bar.forConfigured
 import newm.ui.kit.*
 
 // launcher { previewSize = 768; previewMaxMegabytes = 256; previewMaxPixels = 40_000_000; detailWidth = 0.56 }
@@ -95,7 +96,7 @@ internal fun LauncherDetailLoader(extras: LauncherExtras, open: Boolean, chosen:
 
 /** The panel beside the list: its width follows [shown] (0..1) as the animation "launcherDetail" moves it. */
 @Composable
-internal fun LauncherDetailSide(extras: LauncherExtras, colors: BarColors, text: TextStyle, wm: Layout, modifier: Modifier = Modifier) {
+internal fun LauncherDetailSide(extras: LauncherExtras, colors: BarColors, text: TextStyle, wm: Shell, modifier: Modifier = Modifier) {
     val open = extras.detailOpen
     val shown = remember { Animatable(0f) }
     LaunchedEffect(open) {
@@ -110,7 +111,7 @@ internal fun LauncherDetailSide(extras: LauncherExtras, colors: BarColors, text:
 }
 
 @Composable
-private fun DetailContent(extras: LauncherExtras, colors: BarColors, text: TextStyle, wm: Layout) {
+private fun DetailContent(extras: LauncherExtras, colors: BarColors, text: TextStyle, wm: Shell) {
     val detail = extras.detail
     Column(Modifier.padding(start = 10.dp).fillMaxSize().kitPanel(colors).clip(ui().shapeMd).padding(ui().spaceMd.dp)) {
         if (detail == null) {
@@ -155,7 +156,7 @@ private fun DetailContent(extras: LauncherExtras, colors: BarColors, text: TextS
                                     PointerEventType.Enter -> extras.actionAt = i
                                     PointerEventType.Release -> {
                                         wm.exitOverlay()
-                                        action.run(wm)
+                                        action.run(wm.forConfigured())
                                     }
                                     else -> {}
                                 }

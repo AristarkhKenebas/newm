@@ -1,5 +1,6 @@
 package newm
 
+import newm.bar.forConfigured
 import newm.ui.kit.*
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.Animatable
@@ -93,7 +94,7 @@ private val confCategories = configuredValue<Map<String, Any?>>("panels.launcher
  * Logo+D again closes it. With nothing typed: the programs you start most, then all.
  */
 @Composable
-internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, closing: Boolean = false) {
+internal fun LauncherPanel(wm: Shell, apps: List<DesktopApp>, opened: Int, closing: Boolean = false) {
     val colors = wm.barModel.colorsNow()
     // (What was typed and where the caret is: Right at its end opens a panel, elsewhere it moves the caret.)
     var field by remember(opened) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue("")) }
@@ -218,7 +219,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
             // (A file's name or a command typed is nobody's business in the log: only what kind it was.)
             log.info { if (app.kind == "entry") "Launcher entry: ${app.name}" else "Launcher: a result of kind ${app.kind}" }
             wm.exitOverlay()
-            run(wm)
+            run(wm.forConfigured())
         } else {
             log.info { "Starting ${app.name}" }
             wm.launchApp(app.command)
@@ -307,7 +308,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                                 }
                                 if (e.key == Key.Enter || e.key == Key.NumPadEnter) actions.getOrNull(extras.actionAt)?.let { action ->
                                     wm.exitOverlay()
-                                    action.run(wm)
+                                    action.run(wm.forConfigured())
                                     return@onPreviewKeyEvent true
                                 }
                             } else if (e.key == Key.DirectionRight && atEnd && (ctrl || plain && !grid && !(byCategory && query.isEmpty()))) {
@@ -434,7 +435,7 @@ private fun Label(title: String, colors: BarColors) {
 }
 
 @Composable
-private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout, intro: Int, compact: Boolean = false, onHover: () -> Unit, onClick: () -> Unit, onDetails: (() -> Unit)? = null) {
+private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Shell, intro: Int, compact: Boolean = false, onHover: () -> Unit, onClick: () -> Unit, onDetails: (() -> Unit)? = null) {
     // The first rows come in one after another ([intro]: its place; -1: shown at once).
     // (Without the animation "launcherList": all there at once.)
     val coming = intro >= 0 && NewmAnimations["launcherList"].on

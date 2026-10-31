@@ -81,7 +81,7 @@ internal fun Layout.showKeyHelp(): ComposeHandle =
     ) { _ -> if (keyHelpFade.visible || keyHelpShown) KeyHelpPanel(this) }
 
 @Composable
-internal fun KeyHelpPanel(wm: Layout) {
+internal fun KeyHelpPanel(wm: Shell) {
     val colors = wm.barModel.colorsNow()
     val surface = colors.surface
     val text = TextStyle(color = colors.text, fontSize = ui().body)

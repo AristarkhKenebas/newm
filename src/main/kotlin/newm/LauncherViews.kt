@@ -81,7 +81,7 @@ internal fun gridStep(from: Int, by: Int, count: Int): Int {
 @Composable
 internal fun LauncherGrid(
     shown: List<DesktopApp>, page: Int, columns: Int, rows: Int, selected: () -> Int, colors: BarColors, text: TextStyle,
-    icons: MutableMap<String, ImageBitmap?>, wm: Layout, onHover: (Int) -> Unit, onClick: (DesktopApp) -> Unit, onPage: (Int) -> Unit,
+    icons: MutableMap<String, ImageBitmap?>, wm: Shell, onHover: (Int) -> Unit, onClick: (DesktopApp) -> Unit, onPage: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val perPage = (columns * rows).coerceAtLeast(1)
@@ -114,7 +114,7 @@ internal fun LauncherGrid(
 
 // A program in the grid: its icon, big, and its name under it (two lines at most).
 @Composable
-private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout, onHover: () -> Unit, onClick: () -> Unit) {
+private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Shell, onHover: () -> Unit, onClick: () -> Unit) {
     val source = androidx.compose.runtime.remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     LaunchedEffect(hovered) { if (hovered) onHover() }
@@ -137,7 +137,7 @@ private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors
 
 /** A result's picture, [sizeDp] big: a glyph for what is not a program, else its icon (its first letter while there is none). */
 @Composable
-internal fun LauncherIcon(app: DesktopApp, sizeDp: Int, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout) {
+internal fun LauncherIcon(app: DesktopApp, sizeDp: Int, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Shell) {
     val glyph = when (app.kind) {
         "calc", "graph" -> newm.bar.Glyph.CALCULATOR
         "command" -> newm.bar.Glyph.TERMINAL

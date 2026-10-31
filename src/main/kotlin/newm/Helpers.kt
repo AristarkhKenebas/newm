@@ -164,7 +164,7 @@ internal fun expandHome(path: String): String {
  * locked the session: what is newm's own on top (the launcher, the clipboard's history) is not
  * drawn then, nor clickable.
  */
-internal fun Layout.lockShown(): Boolean = layoutDown.lockPerc > 0.0 || state.lockPerc > 0.0 || caulis.desktop.locked
+internal fun Shell.lockShown(): Boolean = layoutDown.lockPerc > 0.0 || state.lockPerc > 0.0 || caulis.desktop.locked
 
 /** [dir] made if needed (with its parents) and kept for its user only (0700: clipboard pins, logs). */
 internal fun privateFolder(dir: java.nio.file.Path): java.nio.file.Path {

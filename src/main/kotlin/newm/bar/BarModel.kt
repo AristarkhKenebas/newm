@@ -84,7 +84,7 @@ class Popup(val kind: PopupKind, val bar: Bar, val anchorX: Double, val item: Tr
  * the colours of the scheme in use, the popup open now. Made once and started with the
  * compositor: a reload of the configuration keeps the tray and its programs.
  */
-class BarModel(val wm: Layout) {
+class BarModel(val wm: newm.Shell) {
     val tray = Tray(wm.caulis)
     val status = Status(wm.caulis)
     val network = NetworkManager(wm.caulis)

@@ -10,7 +10,7 @@ import newm.bar.showLevel
 private val log = Logger("layout")
 
 /** newm's commands (newm-cmd): restart (newm's own), lock, config, update-config, debug, inhibit-idle, finish-inhibit-idle, close-launcher, clean, unlock. */
-fun Layout.command(cmd: String, arg: String? = null): String? {
+internal fun Layout.runCommand(cmd: String, arg: String?): String? {
     log.trace { "Received command $cmd" }
     // (Drawn above the lock screen, though they get no input: not while it is locked.)
     if (cmd in SHOWN_ABOVE_THE_LOCK && (isLocked() || desktopOrNull()?.locked == true)) {

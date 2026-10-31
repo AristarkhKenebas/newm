@@ -37,7 +37,7 @@ open class Fade {
 internal val confScreenCornerRadius = configuredValue("corner_radius", 18)
 
 /** newm's Corner widgets: each output's corners rounded off in black, above everything. */
-class Corners(private val wm: Layout) {
+class Corners(private val wm: Shell) {
     // The four corners at a size in pixels: top-left, top-right, bottom-left, bottom-right.
     private var textures: Pair<Int, List<GpuTexture>>? = null
 

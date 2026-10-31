@@ -194,7 +194,7 @@ internal fun SystemModule(name: String, bar: Bar, model: BarModel, colors: BarCo
 }
 
 // What a click on the processor, memory or temperature starts: "auto" is btop in the terminal, else GNOME's system monitor.
-internal fun startSystemMonitor(monitor: String, wm: newm.Layout) {
+internal fun startSystemMonitor(monitor: String, wm: newm.Shell) {
     val command = if (monitor != "auto") monitor else when {
         newm.onPath("btop") -> "${newm.defaultTerminal()} -e btop"
         newm.onPath("gnome-system-monitor") -> "gnome-system-monitor"

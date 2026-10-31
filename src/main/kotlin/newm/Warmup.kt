@@ -55,7 +55,7 @@ internal fun warmsOnThread(): Boolean = confEnabled() && confOwnThread()
  * compositor's thread as before, one a frame. Off (warmup.enabled = false): each menu is slow
  * the first time it opens instead.
  */
-internal class Warmup(private val wm: Layout) {
+internal class Warmup(private val wm: Shell) {
     private var item by mutableIntStateOf(-1)
 
     private val items: List<Pair<Pair<Int, Int>, @Composable () -> Unit>> by lazy {
@@ -187,7 +187,7 @@ internal class Warmup(private val wm: Layout) {
  * What something big left behind given back, on a thread of its own: Java's heap (warmup.collect:
  * one full collection, a pause of some 10-50 ms) and the C library's (Caulis's trimMemory). [why]: for the log.
  */
-internal fun Layout.giveMemoryBack(why: String) {
+internal fun Shell.giveMemoryBack(why: String) {
     val collect = confCollect()
     val trim = caulis.trimMemory
     if (!collect && !trim) return
