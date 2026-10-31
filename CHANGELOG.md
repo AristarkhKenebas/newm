@@ -11,6 +11,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Added
+- `pywm { waitForClientGpu = true }` (off by default): a program's picture its GPU still draws waits for it, the one before staying on screen; one slow program does not make all windows stutter.
 - `pywm { keepPixelsSeconds = 2 }`: bars, menus and cards at rest keep their picture on the GPU only, which saves up to 33 MB for a launcher on a 4K screen. `0` keeps it also in memory, as before.
 - A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
   blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the

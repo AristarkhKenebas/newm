@@ -73,6 +73,7 @@ fun applyPywmSettings(caulis: Caulis, pywm: Map<String, Any?>) {
             "malloc_pools" -> number { caulis.mallocPools = it.coerceIn(0, 64) }
             "quick_cursor" -> flag { caulis.quickCursorMoves = it }
             "widget_threads" -> number { caulis.widgetThreads = it.coerceIn(0, 16) }
+            "wait_for_client_gpu" -> flag { caulis.waitForClientGpu = it }
             "input_thread" -> flag { caulis.inputThread = it }
             "malloc_map_above_kb" -> number { caulis.mallocMapAboveKb = if (it in 1..15) 16 else it.coerceIn(0, 65_536) }
             "gl_vendor_by_driver" -> flag { caulis.glVendorByDriver = it }
