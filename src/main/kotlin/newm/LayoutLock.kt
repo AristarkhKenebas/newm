@@ -14,6 +14,7 @@ internal fun Layout.lockTheScreen(anim: Boolean, dim: Boolean) {
     taskManager.close()
     if (overlay != null) exitOverlay()
     keyHelpShown = false
+    mouse.cancel()
     barModel.close()
     fun focusLock() {
         lockAnimating = false

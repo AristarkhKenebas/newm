@@ -146,6 +146,7 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 | `screenshot-screen` |  | Screenshot of the screen |
 | `screenshot-window` |  | Screenshot of the window |
 | `key-help` |  | These keys |
+| `radial-menu` |  | The radial menu, at the pointer ([the mouse's page](mouse.md)) |
 | `lock` |  | Lock the screen |
 | `task-manager` |  | Task manager |
 | `reload` |  | Reload this configuration |

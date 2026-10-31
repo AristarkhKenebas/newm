@@ -146,6 +146,7 @@ bind("Super+A Super+B", "launch", "firefox")   // последовательно
 | `screenshot-screen` |  | снимок экрана целиком |
 | `screenshot-window` |  | снимок окна |
 | `key-help` |  | подсказка по клавишам |
+| `radial-menu` |  | круговое меню у указателя ([страница о мыши](mouse.md)) |
 | `lock` |  | заблокировать экран |
 | `task-manager` |  | диспетчер задач |
 | `reload` |  | перечитать конфигурацию |

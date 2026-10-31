@@ -184,15 +184,26 @@ abstract class Animate<T> {
             time
         }
         animDamage()
-        return a.interpolation.get(perc)
+        return a.interpolation.get(perc).also { shown = it }
     }
 
     open fun flushAnimationOwn() {
         animation = null
+        shown = null
     }
+
+    // What was last drawn of the animation running now.
+    private var shown: T? = null
+
+    /**
+     * Where it is on the screen if an animation is running ([usual] otherwise): a new animation
+     * starts from here, not from where the old one was going (no jump when one replaces another).
+     */
+    protected fun fromHere(usual: T): T = if (animation != null) shown ?: usual else usual
 
     protected fun startAnimation(interpolation: Interpolation<T>, dt: Double, curve: dev.caulis.core.Curve = dev.caulis.core.Curve.LINEAR) {
         animation = Running(interpolation, -1.0, dt.coerceAtLeast(0.0), 0, curve)
+        shown = null
         animDamage()
     }
 

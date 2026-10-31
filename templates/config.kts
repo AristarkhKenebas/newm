@@ -308,7 +308,21 @@ input {
 mouse {
     superMove = "button"                    // Logo + left drag moves a window, Logo + right drag resizes it
     // moveButton = "left"; resizeButton = "right"
+
+    // Any button or wheel, with any keys. `newm cmd input watch` says what each button is called.
+    // Usual ones, without a line here: Super + side wheel goes along the screens (with Shift the
+    // window goes along, with Ctrl it gets wider); Super + thumb buttons too. Alone they stay the programs'.
+    // defaults = false                     // none of these usual ones
+    // bind("Super+WheelClick", "overview")
+    // bind("ThumbBack", "launch", "foot", pass = true)   // the program gets the press as well
+    // gesture("Super+MouseTask") { left("previous-screen"); right("next-screen"); click("overview") }   // held and moved
+    // bind("MouseTask", "radial-menu")     // the gesture button opens the radial menu: move towards an item, let go
 }
+
+// radial {                                 // the radial menu's items (the first on top, then clockwise; 8 at most)
+//     item("Terminal", "terminal", icon = "terminal")
+//     item("Screenshot", "screenshot", icon = "camera")
+// }
 
 // cursor { theme = "Adwaita"; size = 24; hideAfter = 5 }   // hideAfter: seconds the mouse is still
 

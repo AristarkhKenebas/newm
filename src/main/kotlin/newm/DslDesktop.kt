@@ -401,6 +401,9 @@ class MouseSection internal constructor(values: MutableMap<String, Any?>) : Sect
 
     /** Lines of the wheel that make one step on the bar (1.0; more: a touchpad has to move further). */
     var barWheelLines by setting<Double>("bar_wheel_lines")
+
+    /** newm's usual mouse bindings (the side wheel and the thumb buttons with Super; true). More: DslMouse.kt, the guide's Mouse page. */
+    var defaults by setting<Boolean>("defaults")
 }
 
 /** input { tablet { } }: a drawing tablet's place on the screens, its pen's buttons. */

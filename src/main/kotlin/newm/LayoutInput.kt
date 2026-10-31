@@ -21,6 +21,7 @@ fun Layout.hasModifier(letter: String?): Boolean = when (letter) {
 // pywm's on_modifiers and on_key, from Caulis's raw keys.
 internal fun Layout.onKeyInput(key: KeyInput): Boolean {
     modifiers = key.modifiers
+    mouse.watch?.let { w -> if (!isLocked() && !key.isModifier) w.key(key.evdevCode, key.pressed) }
     if (key.isModifier && key.modifiers != key.modifiersBefore) onModifiers(key.modifiers, key.modifiersBefore)
     // (Single letters as pywm gives them: without Shift's capital.)
     fun pywm(keysym: String) = if (keysym.length == 1) keysym.lowercase() else keysym
@@ -32,6 +33,7 @@ internal fun Layout.onKeyInput(key: KeyInput): Boolean {
 }
 
 fun Layout.onKey(timeMillis: Int, keycode: Int, pressed: Boolean, keysyms: String, layoutKeysyms: String = keysyms): Boolean {
+    mouse.radial?.takeIf { it.isOpen }?.let { if (it.onKey(pressed, keysyms)) return true }
     // These are processed via onModifiers.
     if (keysyms in listOf("Super_L", "Super_R", "Alt_L", "Alt_R", "Logo_L", "Logo_R")) return false
     // The keys' help open: typing goes to its search (it has the keyboard), a laptop's keys
@@ -67,6 +69,7 @@ fun Layout.onModifiers(modifiers: Int, lastModifiers: Int): Boolean {
 fun Layout.onMotion(timeMillis: Int, dx: Double, dy: Double): Boolean {
     updateActiveWorkspace()
     if (isLocked()) return false
+    if (mouse.motion(dx, dy)) return true
     // In the overview the window under the pointer is the chosen one: its border, and what
     // Super+drag moves (else it stayed the window one came from).
     if (overlay == null && confOverviewFollow() && overviewShown()) {
@@ -160,6 +163,7 @@ internal fun Layout.chooseInOverview(button: Int, pressed: Boolean): Boolean {
 }
 
 fun Layout.onButton(timeMillis: Int, button: Int, pressed: Boolean): Boolean {
+    if (mouse.button(button, pressed)) return true
     if (isLocked()) return false
     // A click while Super is held: no "Super alone" (the overview) when it is let go.
     if (pressed) keyProcessor.onOtherAction()

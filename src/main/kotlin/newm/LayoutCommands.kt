@@ -29,6 +29,8 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
             null
         }
         "debug" -> debugStr()
+        // input watch: which mouse button is which (see InputWatch; `newm cmd input watch` asks on and on).
+        "input" -> inputCommand(arg)
         // Every key as the help (Super+/) has it, by group ("Super+Shift+H  Move the window left").
         "keys" -> keyHelpEntries().let { all ->
             val width = all.maxOfOrNull { e -> e.keys.joinToString(" / ") { keyHelpKeyText(it) }.length } ?: 0
@@ -215,6 +217,9 @@ internal fun Layout.testPointer(arg: String): String? {
             caulis.simulatePointer(x, y)
             caulis.simulateScroll(w.getOrNull(3)?.toIntOrNull() ?: 1)
         }
+        // "x y button 275 down|up": any button; "x y side N": the side wheel.
+        "button" -> caulis.simulateButton(w.getOrNull(3)?.toIntOrNull() ?: 272, w.getOrNull(4) != "up")
+        "side" -> caulis.simulateSideScroll(w.getOrNull(3)?.toIntOrNull() ?: 1)
         // (Held and let go apart: a drag.)
         "left-down", "left-up", "right-down", "right-up", "middle-down", "middle-up" -> {
             caulis.simulatePointer(x, y)

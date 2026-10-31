@@ -91,6 +91,11 @@ object NewmAnimations {
             AnimationNode("keyHelp", null, "the keys' help (Logo+/)", styles = FADE_STYLES),
             AnimationNode("keyHelpIn", "keyHelp", "it opening", millis = 260, curve = Curve.EASE_OUT, styles = FADE_STYLES),
             AnimationNode("keyHelpOut", "keyHelp", "it closing", millis = 180, curve = Curve.SMOOTH, styles = FADE_STYLES),
+            AnimationNode("screenshot", null, "the screenshot chooser coming in: the screen darkening, its toolbar rising", millis = 170, curve = Curve.EASE_OUT),
+            AnimationNode("radial", null, "the radial menu", styles = FADE_STYLES),
+            AnimationNode("radialIn", "radial", "it opening at the pointer", millis = 160, curve = Curve.EASE_OUT, styles = FADE_STYLES),
+            AnimationNode("radialOut", "radial", "it closing", millis = 110, curve = Curve.SMOOTH, styles = FADE_STYLES),
+            AnimationNode("radialSelect", "radial", "its lit sector gliding to the item chosen", millis = 120, curve = FAST_OUT_SLOW_IN),
             AnimationNode("widgets", null, "small motions in newm's bar, menus and panels, below"),
             AnimationNode("hover", "widgets", "colours changing under the pointer", millis = 120, curve = FAST_OUT_SLOW_IN),
             AnimationNode("toggles", "widgets", "switches, sliders and buttons moving to their new state", millis = 160, curve = FAST_OUT_SLOW_IN),
@@ -260,7 +265,7 @@ object NewmAnimations {
         return Math.exp(-1000.0 / (f * smoothing.millis)).coerceIn(0.0, 0.999)
     }
 
-    private val GLOBAL_KEYS = setOf("preset", "enabled", "millis", "curve", "curves")
+    private val GLOBAL_KEYS = setOf("preset", "enabled", "millis", "curve", "curves", "retarget")
     private val ENTRY_KEYS = listOf("enabled", "millis", "speed", "curve", "style")
 }
 

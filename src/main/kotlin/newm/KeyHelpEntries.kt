@@ -55,12 +55,14 @@ internal class KeyHelpSources(
     /** Its key that pins (clipboard { pinKey }), and whether Enter pastes (clipboard { onChoose = "paste" }). */
     val clipboardPinKey: String = "C-p",
     val clipboardPastes: Boolean = false,
+    /** mouse { }'s bindings, with their words. */
+    val mouseBindings: List<Pair<String, String>> = emptyList(),
 )
 
 // Each named action's group.
 private val ACTION_GROUPS: Map<String, KeyHelpGroup> = buildMap {
     fun group(g: KeyHelpGroup, vararg names: String) = names.forEach { put(it, g) }
-    group(KeyHelpGroup.PROGRAMS, "terminal", "launch", "launcher")
+    group(KeyHelpGroup.PROGRAMS, "terminal", "launch", "launcher", "radial-menu")
     group(
         KeyHelpGroup.WINDOWS, "close-window", "focus-left", "focus-right", "focus-up", "focus-down", "next-window", "previous-window",
         "go-to-window", "next-in-stack", "move-window-left", "move-window-right", "move-window-up", "move-window-down", "window-narrower",
@@ -174,6 +176,7 @@ internal fun keyHelpEntries(sources: KeyHelpSources): List<KeyHelpEntry> {
         }
     }
     if (ScreenResize.onBorder()) ScreenResize.borderButton()?.let { add(KeyHelpGroup.MOUSE, "Resize the windows on both sides", "${mouseButtonName(it)} drag between windows") }
+    for ((combination, words) in sources.mouseBindings) add(KeyHelpGroup.MOUSE, words, combination)
     if (confOverviewChooseHelp()) add(KeyHelpGroup.MOUSE, "In the overview: go to that window", "Click a window")
     if (confOverviewDragHelp()) add(KeyHelpGroup.MOUSE, "In the overview: move it, onto another monitor too", "Drag a window")
 
@@ -370,6 +373,7 @@ internal fun Layout.keyHelpSources(): KeyHelpSources {
     runCatching { confKeyBindingsHelp()(this).forEach { combos += it.first } }.onFailure { log.warn("The keys' help could not list the bindings: $it") }
     val launcherKeys = confLauncherKeysHelp().mapValues { (_, v) -> v as? String }
     return KeyHelpSources(
+        mouseBindings = mouse.described(),
         bindings = combos.map { it to words[it].orEmpty() },
         actions = confKeyActions(),
         caulisKeys = caulis.keys.all().filterKeys { it in CAULIS_WORDS || it == "consoles" },

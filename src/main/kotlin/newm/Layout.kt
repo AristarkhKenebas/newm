@@ -101,6 +101,8 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     internal var nextHandle = 1
     internal var constantDamage = 0
     internal var modifiers = 0
+    // The mouse's buttons and wheels (mouse { }), and the radial menu.
+    internal val mouse = MouseBindings(this)
     internal val requestedSize = java.util.IdentityHashMap<Window, Pair<Int, Int>>()
     // Views whose placing failed (told once each).
     internal val brokenViews = HashSet<Int>()
@@ -133,7 +135,7 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
         caulis.onKey { key -> onKeyInput(key) }
         caulis.onPointerMotion { dx, dy -> onMotion(now().toMillis(), dx, dy) }
         caulis.onPointerButton { button, pressed -> onButton(now().toMillis(), button, pressed) }
-        caulis.onScroll { vertical, value, _ -> onAxis(now().toMillis(), vertical, value) }
+        caulis.onScroll { vertical, value, steps -> mouse.scroll(vertical, steps) || onAxis(now().toMillis(), vertical, value) }
         caulis.onGesture { gesture -> onTouchpadGesture(gesture) }
         // (Not while Caulis is taking everything down at the end: the desktop is gone then, and
         // nothing is left to rearrange.)
@@ -273,7 +275,7 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     fun reducer(state: LayoutState): LayoutDown = LayoutDown(state.lockPerc, state.launcherPerc)
 
     override fun animate(oldState: LayoutState, newState: LayoutState, dt: Double, curve: dev.caulis.core.Curve) {
-        startAnimation(LayoutDownInterpolation(reducer(oldState), reducer(newState)), dt, curve)
+        startAnimation(LayoutDownInterpolation(fromHere(reducer(oldState)), reducer(newState)), dt, curve)
     }
 
     /** The layout's own state of this frame (its director asks once a frame). */
@@ -336,6 +338,9 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     internal fun animateAll(newState: LayoutState, duration: Double, curve: dev.caulis.core.Curve = dev.caulis.core.Curve.LINEAR) {
         for (a in allAnimates()) a.animate(state, newState, duration, curve)
     }
+
+    /** Some part is on its way (an animation was replaced and not flushed). */
+    internal fun animatingNow(): Boolean = animating || allAnimates().any { it is Animate<*> && it.animating }
 
     fun finalTimeAll(): Double? = (allAnimates().filterIsInstance<Animate<*>>() + listOf(this)).mapNotNull { it.finalTime() }.maxOrNull()
 

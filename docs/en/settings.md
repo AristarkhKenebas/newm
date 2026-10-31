@@ -73,6 +73,7 @@ what they change: each costs a little at the start and saves a stutter later.)
 | `fillFirst` | `false` | the first window fills the screen (`false`: a quarter, zoomed out, as newm) |
 | `fade` | `true` | windows fade in and out |
 | `unfocusedOpacity` | `1.0` | how opaque windows without the focus are |
+| `floatShrink` | `0.8` | a window made floating is at most this share of the screen, so it stays in sight (1.0: as large as it was) |
 | `resizePushes` | `false` | a window made bigger by keys pushes its neighbours aside (`false`: goes over them, as newm) |
 | `crispResize` | `false` | a window being resized by keys is drawn at its own size, not stretched (`false`: stretched, as newm) |
 | `fitDrawnSize` | `false` | a program that drew another size than asked is drawn in its own shape inside its place (`false`: stretched to it, as newm) |
@@ -524,6 +525,9 @@ screens: that screen; else the window clicked, or the view centred there). Off b
 | `moveButton` | `"left"` | the button that moves: `"left"`, `"right"`, `"middle"`, `"side"`, `"extra"`, or `"none"` |
 | `resizeButton` | `"right"` | the button that resizes (or `"none"`) |
 | `barWheelLines` | `1.0` | lines of the wheel (a touchpad's small moves added up) that make one step on the bar |
+| `defaults` | `true` | newm's usual mouse bindings: Super with the side wheel or the thumb buttons |
+
+`bind`, `on`, `click`, `longPress`, `release`, `gesture`, `unbind` (`bindings` in config.json and config.lua), and `radial { }`: [the mouse's page](mouse.md).
 
 ## screenshots { }
 

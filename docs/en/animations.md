@@ -35,6 +35,8 @@ animations {
 animations { on("overview") }               // only the overview, the rest stays off
 ```
 
+- `retarget` (`true`): a new animation takes over at once from where things are on the screen, so
+  quick keys never wait in a line and nothing jumps; `false`: it waits for the one running to end.
 - `preset`: `"newm"` (all of newm's usual animations) or `"none"` (the default); `"on"` and
   `"off"` are `enabled = true` and `false`.
 - `enabled`: on or off for all of them; wins over `preset`. One turned on by name (`on("camera")`)
@@ -95,6 +97,9 @@ animations { on("overview") }               // only the overview, the rest stays
 | `osdOut` | osd | it going | 220 ms (toast 260, card 300), ease |
 | `clipboard` / `clipboardIn` / `clipboardOut` | | the clipboard's history (Logo+V) | 260 / 180 ms |
 | `keyHelp` / `keyHelpIn` / `keyHelpOut` | | the keys' help (Logo+/) | 260 / 180 ms |
+| `screenshot` | | the screenshot chooser coming in: the screen darkening, its toolbar rising | 170 ms |
+| `radial` / `radialIn` / `radialOut` | | the radial menu | 160 / 110 ms |
+| `radialSelect` | `radial` | its lit sector gliding to the item chosen | 120 ms |
 | `widgets` | | small motions, below | |
 | `hover` | widgets | colours changing under the pointer, the scroll bar showing | 100–150 ms, ease |
 | `toggles` | widgets | switches, sliders, buttons moving to their new state | 160 ms, ease |
