@@ -149,6 +149,7 @@ bind("Super+A Super+B", "launch", "firefox")   // последовательно
 | `radial-menu` |  | круговое меню у указателя ([страница о мыши](mouse.md)) |
 | `lock` |  | заблокировать экран |
 | `task-manager` |  | диспетчер задач |
+| `focus-timer` |  | таймер фокуса: запустить или остановить |
 | `reload` |  | перечитать конфигурацию |
 | `logout` |  | выйти |
 | `caulis` | `action` | действие Caulis (volume +5, brightness -5, mic-mute) |

@@ -149,6 +149,7 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 | `radial-menu` |  | The radial menu, at the pointer ([the mouse's page](mouse.md)) |
 | `lock` |  | Lock the screen |
 | `task-manager` |  | Task manager |
+| `focus-timer` |  | Focus timer: start or stop |
 | `reload` |  | Reload this configuration |
 | `logout` |  | Log out |
 | `caulis` | `action` | An action of Caulis (volume +5, brightness -5, mic-mute) |

@@ -55,6 +55,20 @@ internal fun Workspace.takeGeometry(g: WallGeometry) {
     outputs += g.outputs
 }
 
+/**
+ * A state computed before a wall was made (an animation's end) knows nothing of it, and walls hold
+ * their states there: put back what is missing.
+ */
+internal fun Layout.keepHiddenWalls(next: LayoutState) {
+    for ((handle, wall) in walls.hidden) {
+        if (handle in next.workspaceStates) continue
+        next.workspaceStates[handle] = WorkspaceState(wall).also {
+            it.validateBars(this, next)
+            it.constrain()
+        }
+    }
+}
+
 /** Whether the overview is open on [wall]. */
 internal fun Layout.overviewShownOn(wall: Workspace): Boolean = state.workspaceStates[wall.handle]?.isInOverview() == true
 
