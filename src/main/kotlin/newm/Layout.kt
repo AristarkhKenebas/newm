@@ -46,8 +46,15 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     override var workspaces: List<Workspace> = listOf(Workspace(null, 0, 0, 1280, 720).also { it.handle = 0 })
         internal set
 
+    // (See barsLookSoon.)
+    internal var barsFollow = false
+    internal var barsLookPending = false
+
     override var state = LayoutState(this)
-        internal set
+        internal set(value) {
+            field = value
+            barsLookSoon()
+        }
 
     override var overlay: Overlay? = null
         internal set

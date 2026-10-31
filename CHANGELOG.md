@@ -20,6 +20,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
   `shaderValues = mapOf("cellSize" to 1.0, "sparkle" to 1.0)`.
 
 ### Changed
+- A desktop at rest wakes less: the bars follow what they show when it changes instead of looking five times a second (still once a second for what no event tells of), and notification cards' clock runs only while there are cards.
 - Every ready configuration has every arrow set: Super+arrows go, Super+Shift+arrows move the window,
   Super+Ctrl+arrows resize it (also Super+Ctrl+H/J/K/L), Super+Alt+arrows go across monitors and
   Super+Shift+Ctrl+arrows take the window along. So do newm's built-in defaults and the
