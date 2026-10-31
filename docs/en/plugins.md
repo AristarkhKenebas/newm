@@ -125,7 +125,7 @@ depends = other-plugin>=1.0, nice-to-have?
 `api` is what it was written for. `newm:0.1` needs newm; `caulis:0.1` runs on any Caulis compositor. A
 plugin for an API this newm does not offer is refused with a card; nothing breaks.
 
-```kotlin
+```kt
 class ExamplePlugin : NewmPlugin {
     override fun enable(context: PluginContext<NewmPluginApi>) {
         val api = context.api

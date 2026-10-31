@@ -124,7 +124,7 @@ depends = other-plugin>=1.0, nice-to-have?
 `api` значит, для чего он написан. `newm:0.1` требует newm; `caulis:0.1` работает на любом композиторе на Caulis. Плагин
 для API, которого в этом newm нет, отклоняется с карточкой, и ничего не ломается.
 
-```kotlin
+```kt
 class ExamplePlugin : NewmPlugin {
     override fun enable(context: PluginContext<NewmPluginApi>) {
         val api = context.api
