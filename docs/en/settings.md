@@ -1003,7 +1003,8 @@ Everything below sits in `panels { lock { ... } }` (JSON and Lua: the same names
 | Setting | Usual | What |
 |---|---|---|
 | `transparent` | `false` | only its parts over the wallpaper, no card. From the moment it locks **nothing of the windows, panels or programs is drawn**, a wallpaper program's picture neither (then the colour) |
-| `preset` | `"card"` | `"card"`, `"plain"` (no card, in the middle), `"left"`, `"bottom"`, `"minimal"` (clock and field alone) |
+| `preset` | `"card"` | `"card"`, `"plain"` (no card, in the middle), `"left"`, `"bottom"`, `"minimal"` (clock and field alone), `"spread"` (over the whole screen: the time at a corner, the password low in the middle, the battery at the other corner) |
+| `spreadMargin` | `72` | how far `"spread"` keeps its parts from the edges (`align = "right"`: the time at the right, the battery at the left) |
 | `backdrop` | `"auto"` | `"auto"`, `"wallpaper"`, `"color"`: the latter two hide the desktop as `transparent` does |
 | `backdropColor`, `blur`, `dim` | bar's, `0`, `0` | the colour, how far the wallpaper is blurred, how much darker (0..1) |
 | `align`, `position` | by the preset | `left center right`; `top center bottom` |

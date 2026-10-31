@@ -10,6 +10,9 @@ class LockLookTest {
     @Test
     fun `the usual is a card, transparent never has one`() {
         assertTrue(LockArrangement.of("", transparent = false).card)
+        assertTrue(LockArrangement.of("spread", transparent = true).spread)
+        assertFalse(LockArrangement.of("spread", transparent = false).card)
+        assertFalse(LockArrangement.of("left", transparent = true).spread)
         assertFalse(LockArrangement.of("", transparent = true).card)
         assertFalse(LockArrangement.of("card", transparent = true).card)
     }

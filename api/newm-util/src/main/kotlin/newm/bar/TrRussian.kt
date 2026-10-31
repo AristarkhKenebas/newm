@@ -56,6 +56,8 @@ val RU: Map<String, String> = mapOf(
     "That was not it. Again:" to "Неверно. Ещё раз:",
     "Checking…" to "Проверка…",
     "Caps Lock is on" to "Включён Caps Lock",
+    "The power mode did not change" to "Режим питания не переключился",
+    "The system refused it: see power-profiles-daemon in journalctl." to "Система отказала: смотрите power-profiles-daemon в journalctl.",
     "The keyboard layout is %s." to "Раскладка клавиатуры: %s.",
     "Wrong passwords since locking: %s" to "Неверных паролей с блокировки: %s",
     "%s more lock the account" to "ещё %s — и учётная запись заблокируется",

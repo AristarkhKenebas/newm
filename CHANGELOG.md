@@ -11,6 +11,8 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Changed
+- A power mode the system refuses says so in a card, instead of only in the log.
+- The lock screen has `preset = "spread"`: its parts over the whole screen, not in a heap.
 - The keys' help (Super+/) is new, made for a hundred keys and more: groups with their counts beside the list, one
   line per thing with its keys at the right, a search that ranks what it finds and understands the other keyboard
   layout, the arrows, Tab and Enter (which does what the line says). Hold Super and press a key to see what it does:

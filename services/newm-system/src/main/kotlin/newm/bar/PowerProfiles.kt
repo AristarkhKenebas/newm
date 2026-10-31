@@ -20,6 +20,9 @@ class PowerProfiles(private val caulis: Caulis) {
     var active by mutableStateOf<String?>(null)
         private set
 
+    /** The system refused a change of profile. */
+    var onRefused: ((String) -> Unit)? = null
+
     private var bus: DBusScope? = null
 
     fun start() {
@@ -52,7 +55,11 @@ class PowerProfiles(private val caulis: Caulis) {
 
     fun use(profile: String) {
         bus?.setProperty(SERVICE, PATH, SERVICE, "ActiveProfile", Variant("s", profile)) { error ->
-            if (error != null) log.warn("Power profile $profile: $error") else active = profile
+            if (error != null) {
+                log.warn("Power profile $profile: $error")
+                onRefused?.invoke(profile)
+                refresh()
+            } else active = profile
         }
         log.info { "Power profile: $profile" }
     }

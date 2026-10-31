@@ -283,6 +283,9 @@ class BarModel(val wm: newm.Shell) {
         }
         network.start()
         bluetooth.start()
+        powerProfiles.onRefused = { _ ->
+            notifications.ask(tr("The power mode did not change"), tr("The system refused it: see power-profiles-daemon in journalctl."), emptyList()) { }
+        }
         powerProfiles.start()
         wm.every(1000) {
             // The clock changes only when what it shows would: once a minute with "HH:mm" (the

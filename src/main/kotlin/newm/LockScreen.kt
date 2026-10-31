@@ -65,7 +65,7 @@ internal fun Panels.Panel(radius: Double, background: Color, way: LockArrangemen
         else -> if (way.align == "left") Alignment.CenterStart else if (way.align == "right") Alignment.CenterEnd else Alignment.Center
     }
     Box(
-        Modifier.fillMaxSize().then(if (way.card) Modifier.background(background, RoundedCornerShape(radius.dp)) else Modifier).padding(if (way.card) 32.dp else 72.dp),
+        Modifier.fillMaxSize().then(if (way.card) Modifier.background(background, RoundedCornerShape(radius.dp)) else Modifier).padding(if (way.card) 32.dp else if (way.spread) 0.dp else 72.dp),
         contentAlignment = place,
     ) { content() }
 }
@@ -160,23 +160,22 @@ internal fun Panels.LockScreen() {
     val way = lockArrangement()
     val clockSize = confLockClockSize().takeIf { it > 0.0 } ?: if (way.small) 40.0 else 72.0
     val message = lockText(panelDim, confLockMessageSize(), confLockMessageWeight(), confLockMessageFont())
-    Panel(confLockCornerRadius(), c.background, way) {
-        Column(
-            horizontalAlignment = when (way.align) { "left" -> Alignment.Start; "right" -> Alignment.End; else -> Alignment.CenterHorizontally },
-            verticalArrangement = Arrangement.Center,
-        ) {
+    val shows = confShowOnLock().map { it.lowercase() }
+    val clockPart: @Composable () -> Unit = {
             if (confLockShowAvatar()) LockAvatar(if (way.small) 56.dp else 88.dp)
-            val shows = confShowOnLock().map { it.lowercase() }
             val clock = if ("clock" in shows) formatted(now, confLockClock() ?: confTimeFormat()) else ""
             val date = if ("clock" in shows) formatted(now, confLockDate()) else ""
             if (clock.isNotEmpty()) BasicText(clock, style = lockText(panelText, clockSize, confLockClockWeight(), confLockClockFont()))
             if (date.isNotEmpty() && !way.small) BasicText(date, style = lockText(panelDim, confLockDateSize(), confLockDateWeight(), confLockDateFont()))
+    }
+    val batteryPart: @Composable () -> Unit = {
             // The battery, if there is one (text only: nothing here but the password field takes input).
             if ("battery" in shows) wm.barModel.status.battery?.let { b ->
                 Spacer(Modifier.height(6.dp))
                 BasicText("${b.percent} %${if (b.charging) " ⚡" else ""}", style = message)
             }
-            Spacer(Modifier.height(if (way.small) ui().spaceXl.dp else 40.dp))
+    }
+    val fieldPart: @Composable () -> Unit = {
             if (req?.data?.get("kind") == "auth_request_user") {
                 @Suppress("UNCHECKED_CAST")
                 val users = req.data["users"] as? List<String> ?: emptyList()
@@ -255,6 +254,27 @@ internal fun Panels.LockScreen() {
                         onLayout = { wm.caulis.switchKeyboardLayout(wm.caulis.keyboardLayoutNow + 1) },
                     )
                 }
+            }
+    }
+    Panel(confLockCornerRadius(), c.background, way) {
+        if (way.spread) {
+            // Over the whole screen: the time at a corner, the password low in the middle, the battery at the other corner.
+            val margin = confLockSpreadMargin().coerceAtLeast(0.0).dp
+            Box(Modifier.fillMaxSize()) {
+                val right = way.align == "right"
+                Column(Modifier.align(if (right) Alignment.TopEnd else Alignment.TopStart).padding(margin), horizontalAlignment = if (right) Alignment.End else Alignment.Start) { clockPart() }
+                Column(Modifier.align(Alignment.BottomCenter).padding(bottom = margin), horizontalAlignment = Alignment.CenterHorizontally) { fieldPart() }
+                Column(Modifier.align(if (right) Alignment.BottomStart else Alignment.BottomEnd).padding(margin), horizontalAlignment = if (right) Alignment.Start else Alignment.End) { batteryPart() }
+            }
+        } else {
+            Column(
+                horizontalAlignment = when (way.align) { "left" -> Alignment.Start; "right" -> Alignment.End; else -> Alignment.CenterHorizontally },
+                verticalArrangement = Arrangement.Center,
+            ) {
+                clockPart()
+                batteryPart()
+                Spacer(Modifier.height(if (way.small) ui().spaceXl.dp else 40.dp))
+                fieldPart()
             }
         }
     }

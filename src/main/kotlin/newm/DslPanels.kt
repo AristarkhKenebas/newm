@@ -118,6 +118,9 @@ class LockPanelSection internal constructor(values: MutableMap<String, Any?>) : 
      */
     var showOnLock by setting<List<String>>("show_on_lock")
 
+    /** preset = "spread": how far its parts keep from the screen's edges (72). */
+    var spreadMargin by setting<Double>("spread_margin")
+
     /**
      * The keyboard layout when the screen locks: "keep" (the default: the one in use, shown
      * beside the password — a click switches it) or "first" (the first of keyboard { layouts },
