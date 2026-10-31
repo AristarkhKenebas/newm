@@ -10,6 +10,15 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Added
+- A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
+  blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the
+  colours menu), a focus border of flowing ice (`focus { shader = "glacier" }`), and terminal colours in
+  `~/.cache/newm/themes/glacier`. A ready configuration comes with it: `glacier/config.kts`.
+- A new moving wallpaper, `background { shader = "ice-lattice" }`: a lattice of cut six-sided ice crystals that
+  wake up near the pointer, rings of light from clicks, cracks of light along their edges. Its settings:
+  `shaderValues = mapOf("cellSize" to 1.0, "sparkle" to 1.0)`.
+
 ### Changed
 - Every ready configuration has every arrow set: Super+arrows go, Super+Shift+arrows move the window,
   Super+Ctrl+arrows resize it (also Super+Ctrl+H/J/K/L), Super+Alt+arrows go across monitors and

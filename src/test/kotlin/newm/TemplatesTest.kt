@@ -26,7 +26,7 @@ class TemplatesTest {
 
     @Test
     fun `each compiles and its notes have their words in every language`() {
-        for (name in listOf("light", "bare", "calm", "classic")) {
+        for (name in listOf("light", "bare", "calm", "classic", "glacier")) {
             val source = text(name)
             run(source)
             for (language in TemplateText.LANGUAGES) {

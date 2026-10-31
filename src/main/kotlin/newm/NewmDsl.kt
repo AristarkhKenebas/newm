@@ -73,7 +73,8 @@ class NewmConfig(
      * A look of newm's own, all of it at once: "jadefire" (jade and amber on near-black green,
      * ember for what is urgent) sets the colours of the bar, the menus, the cards and the lock
      * screen, the focus border's shader and a moving wallpaper — what the configuration sets
-     * itself wins (a picture of your own keeps its place). Unset: none.
+     * itself wins (a picture of your own keeps its place). "glacier" does the same in glacier blue
+     * and pale ice on a deep night blue. Unset: none.
      */
     var theme by setting<String>("theme")
 
@@ -408,7 +409,7 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
 
     /**
      * A moving wallpaper drawn by the GPU instead of the picture: one of newm's own by name —
-     * "dragon-eye", "ember-sky", "scales", "deep-forest", "molten" — or a GLSL file of yours
+     * "dragon-eye", "ember-sky", "scales", "deep-forest", "molten", "ice-lattice" — or a GLSL file of yours
      * (`vec4 wallpaper(vec2 at)`, Caulis's wallpaper shaders; read again when saved). It moves
      * with the view as the picture does and answers the pointer and clicks. "" (the default): the picture.
      */
@@ -431,7 +432,7 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
     /**
      * Its own settings by name: `shaderValues = mapOf("eyeSize" to 0.6, "blink" to 0.0)` — dragon-eye:
      * eyeSize (0.38), blink (1: on); ember-sky: embers (1); scales: scaleSize (1); deep-forest:
-     * spores (1); molten: blobs (7). A file of yours reads each as a `float` of its name.
+     * spores (1); molten: blobs (7); ice-lattice: cellSize (1), sparkle (1). A file of yours reads each as a `float` of its name.
      */
     var shaderValues by setting<Map<String, Double>>("shader_values")
 
@@ -1004,7 +1005,7 @@ class FocusSection internal constructor(values: MutableMap<String, Any?>) : Sect
      * A GLSL file of one's own, `vec4 paint(vec2 at)`, read again when saved (see Caulis's
      * border shaders: time, progress, focused, urgent, colors[0] = color, colors[1] = urgentColor);
      * or one of newm's by name: "jadefire" (jade flowing into amber, a spark going round, an
-     * urgent window pulsing ember).
+     * urgent window pulsing ember), "glacier" (blue flowing into pale ice, a glint going round).
      */
     var shader by setting<String>("shader")
 
@@ -1681,7 +1682,7 @@ class NativeBarSection internal constructor(values: MutableMap<String, Any?>) : 
 
 /** colors { }: where newm's colours come from. */
 class ColorsSection internal constructor(values: MutableMap<String, Any?>) : Section(values) {
-    /** "wallpaper" (made from it, as phones do), "nord" (the classic ones), "jadefire" (newm's own look), or a colour of yours ("#5b8cc8"). */
+    /** "wallpaper" (made from it, as phones do), "nord" (the classic ones), "jadefire", "glacier" (newm's own looks), or a colour of yours ("#5b8cc8"). */
     var source by setting<String>("source")
 
     /** "tonal", "vibrant", "expressive", "neutral" or "monochrome". */

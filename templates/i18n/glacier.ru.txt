@@ -1,0 +1,256 @@
+# The notes of glacier/config.kts in Russian (see config.ru.txt).
+
+en: newm — glacier: old blue ice, cut crystals that wake up under your pointer, and every key ready.
+ru: newm — ледник: древний синий лёд, гранёные кристаллы, оживающие под указателем, и все клавиши наготове.
+
+en: A moving wallpaper of six-sided crystals, glacier blue and pale ice on a deep night blue over the
+ru: Живые обои из шестигранных кристаллов; ледниковый синий и бледный лёд на глубокой ночной синеве на
+
+en: bar, the menus, the cards, the launcher and the lock screen; a border of flowing ice; soft springs.
+ru: панели, в меню, карточках, запускалке и на экране блокировки; рамка из текущего льда; мягкие пружины.
+
+en: To use it: move this file to ~/.config/newm/config.kts (keep your own as config.kts.bak) and save.
+ru: Как включить: переместите этот файл в ~/.config/newm/config.kts (свой сохраните как config.kts.bak) и сохраните.
+
+en: The other ready ones: docs/en/templates.md. Every setting: docs/en/settings.md.
+ru: Другие готовые: docs/ru/templates.md. Все настройки: docs/ru/settings.md.
+
+en: --- Your programs --------------------------------------------------------------------------
+ru: --- Ваши программы ------------------------------------------------------------------------
+
+en: $TERMINAL, else the first installed: alacritty, foot, kitty, ...
+ru: $TERMINAL, иначе первый установленный: alacritty, foot, kitty, ...
+
+en: --- The look: Glacier ----------------------------------------------------------------------
+ru: --- Облик: Glacier (ледник) ---------------------------------------------------------------
+
+en: It sets the colours, the design tokens, the focus border's shader and the wallpaper; what is
+ru: Он задаёт цвета, токены дизайна, шейдер рамки фокуса и обои; то, что задано
+
+en: set here wins. Your terminal can have its colours too: ~/.cache/newm/themes/glacier (see the docs).
+ru: здесь, важнее. Терминалу тоже можно дать его цвета: ~/.cache/newm/themes/glacier (см. документацию).
+
+en: made for the dark; "light" has colours of its own, "auto" follows the quick settings
+ru: сделан для тёмной темы; у "light" свои цвета, "auto" следует быстрым настройкам
+
+en: the screen's own corners rounded
+ru: скруглённые углы самого экрана
+
+en: the crystals; or a picture: path = "~/wall.jpg"
+ru: кристаллы; или картинка: path = "~/wall.jpg"
+
+en: it moves and zooms with the view, as a picture does
+ru: движется и масштабируется вместе с видом, как картинка
+
+en: frames a second while it is seen (never under a fullscreen window)
+ru: кадров в секунду, пока их видно (под полноэкранным окном — никогда)
+
+en: fewer on battery
+ru: меньше от батареи
+
+en: it stands still after two minutes without input
+ru: замирают через две минуты без ввода
+
+en: half the pixels each way: a quarter of the GPU's work (4K: by itself)
+ru: вдвое меньше пикселей по каждой оси: четверть работы GPU (на 4K — само)
+
+en: its pace
+ru: темп
+
+en: how strongly it shines
+ru: насколько сильно сияют
+
+en: how big the crystals are; the glints (0: none)
+ru: размер кристаллов; блики (0: нет)
+
+en: blue, pale ice, frost, the deep
+ru: синий, бледный лёд, иней, глубина
+
+en: Windows: room between them, round corners, clear ice around the one you work in.
+ru: Окна: место между ними, круглые углы, чистый лёд вокруг того, в котором вы работаете.
+
+en: windows without the focus a touch see-through
+ru: окна без фокуса чуть прозрачны
+
+en: windows fade in and out
+ru: окна появляются и исчезают плавно
+
+en: The border: blue flowing into pale ice, a glint going round; an urgent window pulses coral.
+ru: Рамка: синий перетекает в бледный лёд, по кругу бежит блик; срочное окно пульсирует кораллом.
+
+en: how far outside the window
+ru: как далеко от окна
+
+en: the border glides to the next window
+ru: рамка скользит к следующему окну
+
+en: its flow drawn 30 times a second
+ru: её течение рисуется 30 раз в секунду
+
+en: a soft cold glow outward from the border, pixels (0: none)
+ru: мягкое холодное свечение наружу от рамки, в пикселях (0: нет)
+
+en: how strong, 0..2
+ru: сила, 0..2
+
+en: --- Animations: soft, nothing in the way -----------------------------------------------------
+ru: --- Анимации: мягкие, ничему не мешают ---------------------------------------------------
+
+en: newm's usual set, all on
+ru: обычный набор newm, всё включено
+
+en: the global time
+ru: общее время
+
+en: a Bézier curve of its own: quick, then settling for long
+ru: своя кривая Безье: быстро, затем долгое успокоение
+
+en: a spring with hardly a bounce
+ru: пружина почти без отскока
+
+en: the global curve
+ru: общая кривая
+
+en: windows glide into their places
+ru: окна скользят на свои места
+
+en: the view going over the wall
+ru: движение вида по стене
+
+en: the focus border's glide
+ru: скольжение рамки фокуса
+
+en: the wallpaper fading in the first time
+ru: первое проявление обоев
+
+en: Starting: the deep blue until newm is ready, then a slow fade.
+ru: Запуск: глубокая синева, пока newm не готов, затем медленное проявление.
+
+en: --- The bar ----------------------------------------------------------------------------------
+ru: --- Панель --------------------------------------------------------------------------------
+
+en: what is behind the islands blurred
+ru: то, что за островками, размыто
+
+en: the launcher's button, a small map of your wall, the window
+ru: кнопка запускалки, маленькая карта вашей стены, окно
+
+en: The lock screen: Glacier's colours (set by the look), a big clock.
+ru: Экран блокировки: цвета Glacier (задаёт облик), большие часы.
+
+en: The launcher (Super+D): your programs, those you start most first.
+ru: Запускалка (Super+D): ваши программы, самые частые — первыми.
+
+en: --- Layout: screens of four windows --------------------------------------------------------------
+ru: --- Раскладка: экраны по четыре окна --------------------------------------------------------
+
+en: "columns", "rows", "master", "dwindle", "monocle"
+ru: "columns", "rows", "master", "dwindle", "monocle"
+
+en: what Super+Space goes through
+ru: что перебирает Super+Space
+
+en: the wall behind darker
+ru: стена позади темнее
+
+en: and blurred
+ru: и размыта
+
+en: Floating tools; see-through terminals with what is behind them blurred.
+ru: Плавающие инструменты; прозрачные терминалы с размытым фоном.
+
+en: --- Input ------------------------------------------------------------------------------------
+ru: --- Ввод ----------------------------------------------------------------------------------
+
+en: Logo + left drag moves a window, Logo + right drag resizes it
+ru: Logo + левая кнопка двигает окно, Logo + правая меняет размер
+
+en: what a gesture does, shown at the bottom while it runs
+ru: что делает жест, показывается внизу во время жеста
+
+en: seconds without input: dim, lock, suspend
+ru: секунд без ввода: затемнить, заблокировать, усыпить
+
+en: --- Keys: Super+/ shows them all -------------------------------------------------------------
+ru: --- Клавиши: Super+/ показывает все --------------------------------------------------------
+
+en: Going around: the arrows or H, J, K, L
+ru: Перемещение: стрелки или H, J, K, L
+
+en: windows on the same tiles
+ru: окна на тех же плитках
+
+en: Moving the window: with Shift
+ru: Перенос окна: с Shift
+
+en: Its size: with Ctrl
+ru: Его размер: с Ctrl
+
+en: Monitors: Alt to go, Shift+Ctrl to take the window along
+ru: Мониторы: Alt — перейти, Shift+Ctrl — забрать окно с собой
+
+en: it keeps its size
+ru: окно сохраняет размер
+
+en: Seeing more or less of the wall
+ru: Видеть больше или меньше стены
+
+en: Super tapped alone: all windows
+ru: Super, нажатый один: все окна
+
+en: see more
+ru: видно больше
+
+en: see fewer
+ru: видно меньше
+
+en: the window fills the screen
+ru: окно заполняет экран
+
+en: two windows side by side, and back
+ru: два окна рядом, и обратно
+
+en: Screens: four windows each
+ru: Экраны: по четыре окна
+
+en: the screen's next layout
+ru: следующая раскладка экрана
+
+en: the window changes places with the next one
+ru: окно меняется местами со следующим
+
+en: the window becomes the screen's master
+ru: окно становится главным на экране
+
+en: Windows
+ru: Окна
+
+en: the clipboard's history
+ru: история буфера обмена
+
+en: the window floats, and back
+ru: окно плавает, и обратно
+
+en: A layer above the wall, for what you want at hand
+ru: Слой над стеной для того, что нужно под рукой
+
+en: The session
+ru: Сеанс
+
+en: these keys
+ru: эти клавиши
+
+en: load this file again
+ru: загрузить этот файл заново
+
+en: processes, end task
+ru: процессы, завершение задач
+
+en: The laptop's keys (they work on the lock screen too)
+ru: Клавиши ноутбука (работают и на экране блокировки)
+
+en: Screenshots
+ru: Снимки экрана
+
+en: choose a part, a window or the screen
+ru: выбрать часть, окно или экран

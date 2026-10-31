@@ -17,7 +17,7 @@ setting in use.
 | `animTime` | `0.3` | how long moving and zooming take, seconds (the animations' global time; they run only when on) |
 | `blendTime` | `1.0` | fading in at the start and out at the end, seconds (the animations `startup`, `quit`) |
 | `animations { }` | off | every animation, Hyprland-like: `preset = "newm"` (newm's usual look), `enabled`, `millis`, `curve`, `curve(name, …)`, `spring(name, …)`, `animation(name, enabled, millis, curve, style, speed)`, `on(name)`, `off(name)` — see [Animations](animations.md) |
-| `theme` | unset | a look of newm's own, all at once: `"jadefire"` — jade and amber on near-black green, ember for what is urgent: the colours of the bar, menus, cards and lock screen, the focus border's shader `"jadefire"` and the wallpaper `"dragon-eye"`; what you set yourself wins (a picture of your own keeps its place). See [the Jadefire look](brand.md) |
+| `theme` | unset | a look of newm's own, all at once: `"jadefire"` — jade and amber on near-black green, ember for what is urgent: the colours of the bar, menus, cards and lock screen, the focus border's shader `"jadefire"` and the wallpaper `"dragon-eye"`; what you set yourself wins (a picture of your own keeps its place). See [the Jadefire look](brand.md), or `"glacier"` — glacier blue and pale ice on a deep night blue. |
 | `cornerRadius` | `18` | the screen's own corners rounded, pixels (0: square) |
 | `lockOnWakeup` | `true` | lock before the computer sleeps (sleep waits for the lock screen, see `lock { sleepWait }`) and when it wakes up |
 | `colorScheme` | `"auto"` | `"dark"`, `"light"`, or `"auto"`: the quick settings' last choice (dark until one) |
@@ -37,7 +37,7 @@ setting in use.
 | `anim` | `true` | `false` is the same as `mode = "static"` |
 | `timeScale` | `0.15` | how quickly it follows, seconds (the animation `backgroundMove`) |
 | `maxSide` | `0` | how many pixels of the picture are kept along its long side: `0` half again the biggest monitor's (sharp as it moves and zooms; read again when a bigger monitor comes), a number at most that, `-1` all of it |
-| `shader` | `""` | a moving wallpaper drawn by the GPU instead of the picture: newm's own `"dragon-eye"`, `"ember-sky"`, `"scales"`, `"deep-forest"`, `"molten"`, or a GLSL file of yours (`vec4 wallpaper(vec2 at)`, read again when saved); it moves with the view and answers the pointer and clicks |
+| `shader` | `""` | a moving wallpaper drawn by the GPU instead of the picture: newm's own `"dragon-eye"`, `"ember-sky"`, `"scales"`, `"deep-forest"`, `"molten"`, `"ice-lattice"`, or a GLSL file of yours (`vec4 wallpaper(vec2 at)`, read again when saved); it moves with the view and answers the pointer and clicks |
 | `fps`, `fpsOnBattery` | `30`, `15` | how often it is drawn anew a second, and on battery (`0`: as `fps`); only while it is seen |
 | `pauseAfter` | `120` | it stands still after so many seconds without input (`0`: never), and while the screen is dimmed |
 | `resolution` | `0` | how sharp: `1.0` every pixel, `0.5` half each way (a quarter of the GPU's work); `0`: 1.0 up to 2560x1600, 0.5 above |
@@ -154,7 +154,7 @@ overview nothing is resized. A screen keeps its sizes until its windows or layou
 | `animateOnChange` | `false` | the line glides to the next window |
 | `urgentColor` | `""` | the border of a window wanting attention while it has not the focus (focusing it takes the wish away), as Hyprland's; `""`: none |
 | `fps` | `0` | a moving border (a turning gradient, a shader using `time`) drawn anew at most this often a second; `0`: every frame of the screen (`30`: half the work at 60 Hz) |
-| `shader` | `""` | a GLSL file of your own, `vec4 paint(vec2 at)`, read again when saved (see below); or newm's own `"jadefire"`: jade flowing into amber, a spark going round, an urgent window pulsing ember |
+| `shader` | `""` | a GLSL file of your own, `vec4 paint(vec2 at)`, read again when saved (see below); or newm's own `"jadefire"`: jade flowing into amber, a spark going round, an urgent window pulsing ember; or `"glacier"`: blue flowing into pale ice, a glint going round. |
 | `animate` | `true` | `false`: a shader's own time (and a turning gradient) stands still |
 | `glowSize` | `0.0` | a living glow outward from the border: how far it reaches, pixels; `0`: none (Jadefire: `16`). It barely reaches the neighbours when it is about `view { padding }` twice, less `distance`. Only the ring round the window is drawn anew, as often as the border (`fps`); with `animate = false` it stands still |
 | `glowIntensity` | `0.8` | how strong the glow is, `0`..`2` |
@@ -264,7 +264,7 @@ Or with newm's own rules, next to the others in `view { rules { } }`:
 
 | Setting | Default | What |
 |---|---|---|
-| `source` | the colours menu's choice, else `"wallpaper"` | `"wallpaper"`, `"nord"` (the classic colours), `"jadefire"` (newm's own look) or `"#5b8cc8"` |
+| `source` | the colours menu's choice, else `"wallpaper"` | `"wallpaper"`, `"nord"` (the classic colours), `"jadefire"`, `"glacier"` (newm's own looks) or `"#5b8cc8"` |
 | `style` | `"tonal"` | `"tonal"`, `"vibrant"`, `"expressive"`, `"neutral"`, `"monochrome"` |
 
 ## panels { }
