@@ -205,7 +205,7 @@ internal fun LockNote(text: String, color: Color, bold: Boolean = false) {
 
 // Only its parts over the wallpaper, no card; nothing of the windows, from the first moment.
 internal val confLockTransparent = configuredValue("panels.lock.transparent", false)
-// "card" (the usual), "plain", "left", "bottom", "minimal".
+// "card" (the usual), "plain", "left", "bottom", "minimal", "spread" (over the whole screen: see LockScreen).
 internal val confLockPreset = configuredValue("panels.lock.preset", "")
 // What is behind it: "auto" (transparent: the wallpaper; else as ever), "wallpaper", "color".
 internal val confLockBackdrop = configuredValue("panels.lock.backdrop", "auto")
@@ -215,6 +215,8 @@ internal val confLockDim = configuredValue("panels.lock.dim", 0.0)
 // "" : as the preset says.
 internal val confLockAlign = configuredValue("panels.lock.align", "")
 internal val confLockPosition = configuredValue("panels.lock.position", "")
+// lock { preset = "spread" }: how far its parts keep from the screen's edges.
+internal val confLockSpreadMargin = configuredValue("panels.lock.spread_margin", 72.0)
 internal val confLockFont = configuredValue("panels.lock.font", "")
 internal val confLockClockFont = configuredValue("panels.lock.clock_font", "")
 internal val confLockClockSize = configuredValue("panels.lock.clock_size", 0.0)
@@ -240,7 +242,7 @@ internal val confLockShowAvatar = configuredValue("panels.lock.show_avatar", fal
 internal val confLockAvatar = configuredValue("panels.lock.avatar", "")
 
 /** Where the lock screen's parts are: on a card or not, along which side, how high. */
-internal data class LockArrangement(val card: Boolean, val align: String, val position: String, val small: Boolean) {
+internal data class LockArrangement(val card: Boolean, val align: String, val position: String, val small: Boolean, val spread: Boolean = false) {
     companion object {
         /** What [preset] (with lock { transparent }, and align and position if set) comes to. */
         fun of(preset: String, transparent: Boolean, align: String = "", position: String = ""): LockArrangement {
@@ -249,6 +251,7 @@ internal data class LockArrangement(val card: Boolean, val align: String, val po
                 "left" -> LockArrangement(false, "left", "center", false)
                 "bottom" -> LockArrangement(false, "center", "bottom", false)
                 "minimal" -> LockArrangement(false, "center", "center", true)
+                "spread" -> LockArrangement(false, "left", "top", false, spread = true)
                 else -> LockArrangement(!transparent, "center", "center", false)
             }
             val card = base.card && !transparent

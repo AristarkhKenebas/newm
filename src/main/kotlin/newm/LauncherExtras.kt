@@ -101,6 +101,7 @@ internal class LauncherExtras {
     /** The launcher has gone: nothing of this is kept. True if something big was shown (once). */
     fun clear(): Boolean {
         val wasHeavy = heavy
+        LauncherProviders.release()
         heavy = false
         if (detailOpen || detail != null || preview != null) closeDetail()
         graph = null

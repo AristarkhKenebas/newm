@@ -44,6 +44,13 @@ autostart {
     // desktopEntries = true                                  // also the programs of ~/.config/autostart
 }
 
+// Plugins: files in ~/.config/newm/plugins. A jar plugin runs with your rights: only what you trust.
+// plugins {
+//     disabled = listOf("noisy")                             // these stay off
+//     settings("bar-clock", "format" to "HH:mm")             // what a plugin is told
+//     allow("my-launcher", "exec")                           // this Lua plugin may start programs
+// }
+
 // Dark until newm is ready, then it fades in.
 reveal {
     enabled = true
@@ -204,6 +211,7 @@ panels {
         left = listOf("window")             // also "wall": a small map of your wall; "media", "cpu", "memory", "temperature", "screens", "weather"
         center = listOf("clock")
         right = listOf("tray", "layout", "bluetooth", "network", "volume", "battery", "notifications", "power")
+        // systemGraph = listOf("cpu", "memory")   // a small graph beside these modules' numbers, when placed
         clock = "HH:mm"                     // java.time patterns: "h:mm a", "HH:mm:ss"
         date = "EEE d MMM"                  // "" for none
         // showPercent = true               // the battery's percent beside it
@@ -234,6 +242,11 @@ panels {
         // typos = 1                        // letters a word typed may have wrong ("fierfox" finds Firefox; 0: exact only)
         // search = listOf("programs", "actions", "files", "calculator", "command")   // what the search finds
         // commandPrefix = ">"              // "> htop" runs htop
+        // searchOff = listOf("emoji")       // searches turned off: "units", "windows", "emoji", "find", "settings"
+        // emojiPrefix = ":"                // ":fire" finds emoji
+        // findPrefix = "/"                 // "/report" finds files by name in your home
+        // settingsPrefix = "?"             // "?blur" finds newm's settings
+        // hints = false                    // no line of what the search can do
         // pinned = listOf("firefox", "foot")   // always first
         // recent = 4                       // the programs started last, next
         // view = "grid"                    // "list" (newm's), "grid" (pages of icons) or "categories"
@@ -308,8 +321,29 @@ input {
 mouse {
     superMove = "button"                    // Logo + left drag moves a window, Logo + right drag resizes it
     // moveButton = "left"; resizeButton = "right"
+
+    // Any button or wheel, with any keys. `newm cmd input watch` says what each button is called.
+    // Usual ones, without a line here: Super + side wheel goes along the screens (with Shift the
+    // window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
+    // defaults = false                     // none of these usual ones
+    // bind("Super+WheelClick", "overview")
+    // bind("ThumbBack", "launch", "foot", pass = true)   // the program gets the press as well
+    // gesture("Super+MouseTask") { left("previous-screen"); right("next-screen"); click("overview") }   // held and moved
+    // bind("MouseTask", "radial-menu")     // the gesture button opens the radial menu: move towards an item, let go
 }
 
+// radial {                                 // the radial menu's items (the first on top, then clockwise; 8 at most)
+//     item("Terminal", "terminal", icon = "terminal")
+//     item("Screenshot", "screenshot", icon = "camera")
+// }
+
+// focusTimer { minutes = 25; breakMinutes = 5; quiet = true }   // the module "focus" in a bar: work with do not disturb on, then a break
+// keysHelp {                              // the keys' help (Super+/)
+//     enterRuns = true                     // Enter does what the chosen line says
+//     pressToFind = true                   // Super + a key finds that key's line, and does nothing else
+//     hide = listOf("chooser")             // groups left out
+//     line("tmux", "New tab", "Ctrl+B C")  // a line of your own
+// }
 // cursor { theme = "Adwaita"; size = 24; hideAfter = 5 }   // hideAfter: seconds the mouse is still
 
 // --- Gestures (touchpads) ----------------------------------------------------------------------
@@ -425,8 +459,12 @@ view {
 // layerRule { namespace("fuzzel"); blur = true; dimAround = 0.4f }        // panels and launchers (Hyprland's layerrule)
 
 // --- Workspaces -----------------------------------------------------------------------------
-// newm has one wall per monitor instead of numbered workspaces (Hyprland's workspace rules:
-// docs/en/hyprland.md).
+// Numbered walls, as Hyprland's workspaces (Super+digit). All of it can stay as it is:
+// walls {
+//     digits = "walls"                     // "screens": a digit is a screen of the wall you are on
+//     onOtherMonitor = "focus-monitor"     // a wall another monitor has: "bring-here", "swap"
+//     style = "slide"                      // "slide-vertical", "fade", "slide-fade", "none"
+// }
 
 // Special workspaces (Hyprland's "special"): a layer above the wall with windows of its own,
 // shown with the keys below (Logo+grave).
@@ -515,7 +553,7 @@ keys {
     bind("Super+Equal",           "zoom-in")                   // see fewer
     bind("Super+U",               "zoom-out")
     bind("Super+N",               "zoom-in")
-    bind("Super+0",               "fit-window")                // the window fills the screen
+    bind("Super+Shift+F",         "fit-window")                // the window fills the screen
     bind("Super+S",               "side-by-side")              // two windows side by side, and back
 
     // Moving a window on the wall
@@ -564,6 +602,13 @@ keys {
     bind("Super+Shift+Ctrl+Right", "window-to-monitor-right")
     bind("Super+Shift+Ctrl+Up",   "window-to-monitor-up")
     bind("Super+Shift+Ctrl+Down", "window-to-monitor-down")
+    // Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
+    for (n in 1..10) {
+        val digit = n % 10
+        bind("Super+$digit",       "go-to-digit", "$n")
+        bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
+    }
     // bind("Super+Period",       "next-monitor")
     // bind("Super+Shift+Period", "window-to-next-monitor")
 
@@ -598,15 +643,6 @@ keys {
     // bind("Super+C",            "close-window")
     // bind("Super+Backspace",    "close-window")
     // bind("Super+R",            "launcher")
-    // bind("Super+1",            "go-to-window", "1")         // the first window, and so on
-    // bind("Super+2",            "go-to-window", "2")
-    // bind("Super+3",            "go-to-window", "3")
-    // bind("Super+4",            "go-to-window", "4")
-    // bind("Super+5",            "go-to-window", "5")
-    // bind("Super+6",            "go-to-window", "6")
-    // bind("Super+7",            "go-to-window", "7")
-    // bind("Super+8",            "go-to-window", "8")
-    // bind("Super+9",            "go-to-window", "9")
     // bind("Super+M",            "logout")
     // unbind("Super+S")                                       // a key of newm's taken away
 

@@ -55,7 +55,7 @@ internal fun warmsOnThread(): Boolean = confEnabled() && confOwnThread()
  * compositor's thread as before, one a frame. Off (warmup.enabled = false): each menu is slow
  * the first time it opens instead.
  */
-internal class Warmup(private val wm: Layout) {
+internal class Warmup(private val wm: Shell) {
     private var item by mutableIntStateOf(-1)
 
     private val items: List<Pair<Pair<Int, Int>, @Composable () -> Unit>> by lazy {
@@ -76,7 +76,7 @@ internal class Warmup(private val wm: Layout) {
                 "calendar" -> popup(PopupKind.CALENDAR)
                 "colors" -> popup(PopupKind.COLORS)
                 "launcher" -> (720 to 560) to @Composable { LauncherPanel(wm, emptyList(), 0) }
-                "keys" -> (1060 to 700) to @Composable { KeyHelpPanel(wm) }
+                "keys" -> (900 to 700) to @Composable { KeyHelpPanel(wm) }
                 "clipboard" -> (980 to 620) to @Composable { wm.clipboardHistory.WarmPanel() }
                 else -> {
                     log.warn("warmup.menus: there is no \"$name\" (there are ${WARMUP_MENUS.joinToString()})")
@@ -176,18 +176,33 @@ internal class Warmup(private val wm: Layout) {
     private companion object {
         // With nothing drawn ahead: when the start's garbage is given back.
         const val AFTER_THE_START_MILLIS = 8000L
+
+        // The dark screen begins to fade when the desktop is ready: long gone by then.
+        const val AFTER_THE_REVEAL_MILLIS = 3000L
     }
 
     // The start's garbage given back (Java grew its heap to 100-230 MB for the start and gave it
     // back only minutes later, if at all).
-    private fun freeAfterwards() = wm.giveMemoryBack("after the start")
+    // (Not while the dark screen fades away: a full collection stops everything for tens of ms.)
+    private fun freeAfterwards() {
+        val caulis = wm.caulis
+        if (caulis.reveal.enabled && !caulis.revealed) {
+            var once: AutoCloseable? = null
+            once = caulis.onReveal {
+                once?.close()
+                after(AFTER_THE_REVEAL_MILLIS) { wm.giveMemoryBack("after the start") }
+            }
+        } else {
+            wm.giveMemoryBack("after the start")
+        }
+    }
 }
 
 /**
  * What something big left behind given back, on a thread of its own: Java's heap (warmup.collect:
  * one full collection, a pause of some 10-50 ms) and the C library's (Caulis's trimMemory). [why]: for the log.
  */
-internal fun Layout.giveMemoryBack(why: String) {
+internal fun Shell.giveMemoryBack(why: String) {
     val collect = confCollect()
     val trim = caulis.trimMemory
     if (!collect && !trim) return

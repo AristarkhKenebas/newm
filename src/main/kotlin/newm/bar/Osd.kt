@@ -99,10 +99,9 @@ fun BarModel.connectionChanged(e: ConnectionEvent) {
     if (fullscreen && !confInFullscreen()) return
     when (confConnections()) {
         "off", "none", "false" -> {}
-        "text" -> toast(when {
-            e.name == null -> title
-            e.connected -> tr("Connected to %s").replace("%s", e.name)
-            else -> tr("Disconnected from %s").replace("%s", e.name)
+        "text" -> toast(when (val name = e.name) {
+            null -> title
+            else -> if (e.connected) tr("Connected to %s").replace("%s", name) else tr("Disconnected from %s").replace("%s", name)
         })
         else -> {
             card = OsdCard(glyph, slash, tr(title), e.name, ++osdSerial)

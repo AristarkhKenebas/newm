@@ -295,7 +295,7 @@ class IdleInhibitors(
  * newm's side of [IdleInhibitors]: started as energy { inhibitFrom } says ("wayland" is Caulis's
  * idle-inhibit, switched with it), and what keeps the computer awake now in [reasons] for the bar.
  */
-class IdleInhibitState(private val wm: Layout) {
+class IdleInhibitState(private val wm: Shell) {
     val inhibitors = IdleInhibitors(hold = { reason, pid -> wm.caulis.inhibitIdle(reason, pid) }, locked = { wm.caulis.desktop.locked })
 
     /** What keeps the computer awake now, in words ("mpv", "Firefox: video-playing"); newm's caffeine is told apart. */

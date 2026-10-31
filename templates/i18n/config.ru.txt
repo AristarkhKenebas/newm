@@ -702,8 +702,6 @@ ru: выбрать область, окно или экран
 en: A Hyprland-like set, ready to use: remove the // in front of the lines you want.
 ru: Набор как в Hyprland, готовый к использованию: уберите // перед нужными строками.
 
-en: the first window, and so on
-ru: первое окно, и так далее
 
 en: a key of newm's taken away
 ru: клавиша newm убрана
@@ -743,6 +741,18 @@ ru: Программы, запускаемые с сеансом: одна за 
 
 en: (saving this file starts only what you added). `newm cmd autostart` lists them.
 ru: (сохранение этого файла запускает только добавленное). `newm cmd autostart` их перечисляет.
+
+en: Plugins: files in ~/.config/newm/plugins. A jar plugin runs with your rights: only what you trust.
+ru: Плагины: файлы в ~/.config/newm/plugins. Jar-плагин работает с вашими правами: только то, чему доверяете.
+
+en: these stay off
+ru: эти остаются выключенными
+
+en: what a plugin is told
+ru: что сообщается плагину
+
+en: this Lua plugin may start programs
+ru: этому Lua-плагину можно запускать программы
 
 en: a bar of your own
 ru: своя панель
@@ -878,11 +888,7 @@ ru: панели и лаунчеры (layerrule в Hyprland)
 en: --- Workspaces -----------------------------------------------------------------------------
 ru: --- Рабочие столы --------------------------------------------------------------------------
 
-en: newm has one wall per monitor instead of numbered workspaces (Hyprland's workspace rules:
-ru: У newm одна стена на монитор вместо нумерованных рабочих столов (правила рабочих столов Hyprland:
 
-en: docs/en/hyprland.md).
-ru: docs/ru/hyprland.md).
 
 en: --- Permissions ----------------------------------------------------------------------------
 ru: --- Разрешения -----------------------------------------------------------------------------
@@ -1006,3 +1012,84 @@ ru: без рамки, пока окно перемещают или меняю�
 
 en: a glow around its focused window, pixels (-1: nearly to the screen's edge; 0: as focus { })
 ru: свечение вокруг окна в фокусе, пиксели (-1: почти до края экрана; 0: как в focus { })
+
+en: Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
+ru: Стены: на каждую цифру своя, как воркспейсы Hyprland; Super+0 это стена 10 (walls { digits = "screens" } выше: экран этой стены)
+
+en: the window goes there
+ru: окно уходит туда
+
+en: that wall onto this monitor
+ru: та стена на этот монитор
+
+en: Numbered walls, as Hyprland's workspaces (Super+digit). All of it can stay as it is:
+ru: Стены с номерами, как воркспейсы Hyprland (Super+цифра). Всё это можно оставить как есть:
+
+en: "screens": a digit is a screen of the wall you are on
+ru: "screens": цифра это экран стены, на которой вы
+
+en: a wall another monitor has: "bring-here", "swap"
+ru: стена другого монитора: "bring-here", "swap"
+
+en: "slide-vertical", "fade", "slide-fade", "none"
+ru: "slide-vertical", "fade", "slide-fade", "none"
+
+en: Any button or wheel, with any keys. `newm cmd input watch` says what each button is called.
+ru: Любая кнопка или колесо с любыми клавишами. `newm cmd input watch` скажет, как называется кнопка.
+
+en: Usual ones, without a line here: Super + side wheel goes along the screens (with Shift the
+ru: Обычные, и без строки здесь: Super + боковое колесо идёт по экранам (с Shift
+
+en: window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
+ru: окно едет следом, с Ctrl становится шире); Super + кнопки под большим пальцем идут по стенам. Без Super они остаются программам.
+
+en: none of these usual ones
+ru: без этих обычных привязок
+
+en: the program gets the press as well
+ru: программа тоже получает нажатие
+
+en: held and moved
+ru: удержать и повести
+
+en: the gesture button opens the radial menu: move towards an item, let go
+ru: кнопка жестов открывает круговое меню: поведите к пункту и отпустите
+
+en: the radial menu's items (the first on top, then clockwise; 8 at most)
+ru: пункты кругового меню (первый сверху, дальше по часовой; самое большее 8)
+
+en: the keys' help (Super+/)
+ru: подсказка по клавишам (Super+/)
+
+en: Enter does what the chosen line says
+ru: Enter делает то, что сказано в выбранной строке
+
+en: Super + a key finds that key's line, and does nothing else
+ru: Super + клавиша находит строку этой клавиши и больше ничего не делает
+
+en: groups left out
+ru: скрытые группы
+
+en: a line of your own
+ru: своя строка
+
+en: searches turned off: "units", "windows", "emoji", "find", "settings"
+ru: выключенные поиски: "units", "windows", "emoji", "find", "settings"
+
+en: ":fire" finds emoji
+ru: ":fire" находит эмодзи
+
+en: "/report" finds files by name in your home
+ru: "/report" находит файлы по имени в домашней папке
+
+en: "?blur" finds newm's settings
+ru: "?blur" находит настройки newm
+
+en: no line of what the search can do
+ru: без строки о том, что умеет поиск
+
+en: the module "focus" in a bar: work with do not disturb on, then a break
+ru: модуль "focus" в панели: работа с «не беспокоить», затем перерыв
+
+en: a small graph beside these modules' numbers, when placed
+ru: маленький график рядом с числами этих модулей, если они поставлены

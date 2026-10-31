@@ -81,7 +81,7 @@ internal fun gridStep(from: Int, by: Int, count: Int): Int {
 @Composable
 internal fun LauncherGrid(
     shown: List<DesktopApp>, page: Int, columns: Int, rows: Int, selected: () -> Int, colors: BarColors, text: TextStyle,
-    icons: MutableMap<String, ImageBitmap?>, wm: Layout, onHover: (Int) -> Unit, onClick: (DesktopApp) -> Unit, onPage: (Int) -> Unit,
+    icons: MutableMap<String, ImageBitmap?>, wm: Shell, onHover: (Int) -> Unit, onClick: (DesktopApp) -> Unit, onPage: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val perPage = (columns * rows).coerceAtLeast(1)
@@ -114,7 +114,7 @@ internal fun LauncherGrid(
 
 // A program in the grid: its icon, big, and its name under it (two lines at most).
 @Composable
-private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout, onHover: () -> Unit, onClick: () -> Unit) {
+private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Shell, onHover: () -> Unit, onClick: () -> Unit) {
     val source = androidx.compose.runtime.remember { MutableInteractionSource() }
     val hovered by source.collectIsHoveredAsState()
     LaunchedEffect(hovered) { if (hovered) onHover() }
@@ -137,16 +137,17 @@ private fun GridCell(app: DesktopApp, selected: () -> Boolean, colors: BarColors
 
 /** A result's picture, [sizeDp] big: a glyph for what is not a program, else its icon (its first letter while there is none). */
 @Composable
-internal fun LauncherIcon(app: DesktopApp, sizeDp: Int, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout) {
+internal fun LauncherIcon(app: DesktopApp, sizeDp: Int, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Shell) {
     val glyph = when (app.kind) {
-        "calc", "graph" -> newm.bar.Glyph.CALCULATOR
+        "calc", "graph", "units" -> newm.bar.Glyph.CALCULATOR
+        "settings" -> newm.bar.Glyph.SETTINGS
         "command" -> newm.bar.Glyph.TERMINAL
         "action" -> newm.bar.Glyph.SETTINGS
         "file" -> newm.bar.Glyph.FILE
         else -> null
     }
     // (Results that are not programs draw a glyph: no icon looked up for them.)
-    val key = if (glyph == null) app.icon.ifEmpty { app.id } else ""
+    val key = if (glyph == null && app.kind != "emoji") app.icon.ifEmpty { app.id } else ""
     val iconPixels = with(androidx.compose.ui.platform.LocalDensity.current) { sizeDp.dp.roundToPx() }
     LaunchedEffect(key, iconPixels) {
         if (key.isNotEmpty() && "$key@$iconPixels" !in icons) {
@@ -158,6 +159,7 @@ internal fun LauncherIcon(app: DesktopApp, sizeDp: Int, colors: BarColors, text:
     val picture = icons["$key@$iconPixels"]
     val corner = RoundedCornerShape((sizeDp / 4).dp)
     when {
+        app.kind == "emoji" -> Box(Modifier.size(sizeDp.dp), contentAlignment = Alignment.Center) { BasicText(app.command, style = text.copy(fontSize = (sizeDp * 0.62).sp)) }
         glyph != null -> Box(Modifier.size(sizeDp.dp).background(colors.selected, corner), contentAlignment = Alignment.Center) {
             newm.bar.GlyphIcon(glyph, colors.text, (sizeDp / 2).dp)
         }

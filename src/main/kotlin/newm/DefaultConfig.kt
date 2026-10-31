@@ -20,6 +20,10 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
         Triple("L-j", "Window below") { move(0, 1) },
         Triple("L-k", "Window above") { move(0, -1) },
         Triple("L-l", "Window to the right") { move(1, 0) },
+        Triple("L-Left", "Window to the left") { move(-1, 0) },
+        Triple("L-Down", "Window below") { move(0, 1) },
+        Triple("L-Up", "Window above") { move(0, -1) },
+        Triple("L-Right", "Window to the right") { move(1, 0) },
         Triple("L-Tab", "Next window") { cycleViews(1) },
         Triple("L-t", "Next window of a stack") { moveInStack(1) },
 
@@ -32,6 +36,10 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
         Triple("L-S-j", "Move the window down") { moveFocusedView(0, 1) },
         Triple("L-S-k", "Move the window up") { moveFocusedView(0, -1) },
         Triple("L-S-l", "Move the window right") { moveFocusedView(1, 0) },
+        Triple("L-S-Left", "Move the window left") { moveFocusedView(-1, 0) },
+        Triple("L-S-Down", "Move the window down") { moveFocusedView(0, 1) },
+        Triple("L-S-Up", "Move the window up") { moveFocusedView(0, -1) },
+        Triple("L-S-Right", "Move the window right") { moveFocusedView(1, 0) },
 
         Triple("L-space", "Next layout of the screen") { nextScreenLayout() },
         Triple("L-S-space", "Swap the window with the next one on its screen") { swapOnScreen(1) },
@@ -45,6 +53,15 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
         Triple("L-A-Right", "Monitor to the right") { focusMonitor(1, 0) },
         Triple("L-A-Up", "Monitor above") { focusMonitor(0, -1) },
         Triple("L-A-Down", "Monitor below") { focusMonitor(0, 1) },
+        *(1..10).flatMap { n ->
+            val digit = n % 10
+            listOf<Triple<String, String, Layout.() -> Unit>>(
+                Triple("L-$digit", "Wall number $n") { walls.digit(n) },
+                Triple("L-S-$digit", "Window onto wall number $n") { walls.windowToDigit(n) },
+                Triple("L-A-$digit", "Wall number $n onto this monitor") { walls.pullHere(n) },
+            )
+        }.toTypedArray(),
+
         Triple("L-S-C-Left", "Window onto the monitor to the left") { moveFocusedViewToMonitor(-1, 0) },
         Triple("L-S-C-Right", "Window onto the monitor to the right") { moveFocusedViewToMonitor(1, 0) },
         Triple("L-S-C-Up", "Window onto the monitor above") { moveFocusedViewToMonitor(0, -1) },
@@ -54,6 +71,10 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
         Triple("L-C-l", "Window wider") { resizeFocusedView(1, 0) },
         Triple("L-C-k", "Window shorter") { resizeFocusedView(0, -1) },
         Triple("L-C-j", "Window taller") { resizeFocusedView(0, 1) },
+        Triple("L-C-Left", "Window narrower") { resizeFocusedView(-1, 0) },
+        Triple("L-C-Right", "Window wider") { resizeFocusedView(1, 0) },
+        Triple("L-C-Up", "Window shorter") { resizeFocusedView(0, -1) },
+        Triple("L-C-Down", "Window taller") { resizeFocusedView(0, 1) },
 
         Triple("L-q", "Close the window") { closeFocusedView() },
         Triple("L-f", "Fullscreen, and back") { toggleFullscreen() },

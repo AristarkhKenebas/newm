@@ -10,7 +10,6 @@ import dev.caulis.core.dbus.DBusMessage
 import dev.caulis.core.dbus.DBusMethod
 import dev.caulis.core.dbus.ObjectPath
 import dev.caulis.log.Logger
-import newm.Json
 import newm.configuredValue
 import newm.lockShown
 import newm.privateFolder
@@ -23,62 +22,14 @@ private val log = Logger("notifications")
 // notifications { enabled = true }: newm takes org.freedesktop.Notifications (false: it leaves it to another daemon).
 private val confEnabled = configuredValue("notifications.enabled", true)
 
-// notifications { takeOver }: another daemon holding the name — "stale" (the default: one left
-// from another session, started before newm or showing on another display, is closed),
-// "always" (any is closed), "never" (left alone; newm's own stay off until it quits).
-// Only on the screen: nested or headless newm never closes another daemon (see takeOverDecision).
-private val confTakeOver = configuredValue("notifications.take_over", "stale")
-
-/**
- * Whether another notification daemon is closed for newm's own (notifications.takeOver [mode]):
- * only when newm is the session's compositor (on the screen — never nested or headless, nor
- * before it knows), then any with "always", with "stale" one of the same user started before
- * newm or showing on another Wayland display; "never" (or anything else) leaves it alone.
- */
-internal fun takeOverDecision(
-    mode: String,
-    backend: dev.caulis.wm.Caulis.Backend?,
-    alive: Boolean,
-    sameUser: Boolean,
-    startedBefore: Boolean,
-    otherDisplay: String?,
-    ourDisplay: String?,
-): Boolean {
-    if (backend != dev.caulis.wm.Caulis.Backend.SCREEN || !alive) return false
-    return when (mode.trim().lowercase()) {
-        "always" -> true
-        "stale" -> sameUser && (startedBefore || (otherDisplay != null && ourDisplay != null && otherDisplay != ourDisplay))
-        else -> false
-    }
-}
-
 // notifications { seconds = 6 }: how long a card stays when the program does not say.
 private val confSeconds = configuredValue("notifications.seconds", 6)
 
 // notifications { doNotDisturb = false }: no cards at all, the history only (the bell's switch changes it while running).
 private val confDoNotDisturb = configuredValue("notifications.do_not_disturb", false)
 
-// notifications { quietFrom = "22:00"; quietUntil = "07:00" }: do not disturb by itself every day between them ("": never).
-private val confQuietFrom = configuredValue("notifications.quiet_from", "")
-private val confQuietUntil = configuredValue("notifications.quiet_until", "")
-
 // notifications { groupAfter = 3 }: a program's notifications behind the bell shown up to so many, the rest behind "more" (0: all).
 internal val confGroupAfter = configuredValue("notifications.group_after", 3)
-
-/**
- * Whether [now] is in the quiet hours from [from] to [until] ("22:00" to "07:00" goes past
- * midnight; "HH:mm"); false when either is empty or not a time.
- */
-internal fun inQuietHours(from: String, until: String, now: java.time.LocalTime): Boolean {
-    if (from.isBlank() || until.isBlank()) return false
-    val a = runCatching { java.time.LocalTime.parse(from.trim()) }.getOrNull() ?: return false
-    val b = runCatching { java.time.LocalTime.parse(until.trim()) }.getOrNull() ?: return false
-    return when {
-        a == b -> false
-        a < b -> now >= a && now < b
-        else -> now >= a || now < b
-    }
-}
 
 // notifications { readAfterFocusSeconds = 3 }: a program's window focused this long, its notifications are read.
 private val confReadAfterFocus = configuredValue("notifications.read_after_focus_seconds", 3)
@@ -89,12 +40,6 @@ private val confKeep = configuredValue("notifications.keep", 100)
 
 // notifications { remember = true }: the history kept across restarts (~/.local/state/newm/notifications.json).
 private val confRemember = configuredValue("notifications.remember", true)
-
-// notifications { maxCards = 3 }: the most cards on screen at once (the oldest one goes to the history when one more comes).
-private val confMaxCards = configuredValue("notifications.max_cards", 3)
-
-/** The most cards on screen at once (1..10). */
-internal fun mostCards(): Int = confMaxCards().coerceIn(1, 10)
 
 // notifications { criticalSeconds = 0 }: how long a critical one's card stays (0: until closed).
 private val confCriticalSeconds = configuredValue("notifications.critical_seconds", 0)
@@ -107,331 +52,6 @@ private val confRules = configuredValue<List<Any?>>("notifications.rules", empty
 
 // notifications { onNotification { n -> } }: told of each notification that comes (after the rules).
 private val confOnNotification = configuredValue<Any?>("notifications.on_notification", null)
-
-/**
- * What the rules say of a notification as it comes (`notifications { rule { n -> if (n.app == "Spotify") mute() } }`):
- * [mute] — no card, the history only; [hide] — dropped, not kept at all; [urgency] (0 low,
- * 1 normal, 2 critical) and [seconds] (how long its card stays, 0: until closed) instead of the program's.
- */
-class NotificationRule internal constructor() {
-    internal var muted = false
-    internal var hidden = false
-    internal var urgencyNow: Int? = null
-    internal var secondsNow: Int? = null
-
-    /** No card: the history only. */
-    fun mute() { muted = true }
-
-    /** Not shown, not kept. */
-    fun hide() { hidden = true }
-
-    /** Its urgency: 0 low, 1 normal, 2 critical. */
-    fun urgency(level: Int) { urgencyNow = level.coerceIn(0, 2) }
-
-    /** How long its card stays, in seconds (0: until closed). */
-    fun seconds(seconds: Int) { secondsNow = seconds.coerceAtLeast(0) }
-
-    // A rule as a table (config.json, config.lua): what it matches (app, app_matches, entry, summary,
-    // summary_matches, body_matches) and what it says (mute, hide, urgency, seconds).
-    internal fun apply(table: Map<*, *>, n: Notification) {
-        fun text(key: String) = table[key]?.toString()
-        fun matches(key: String, value: String) = text(key)?.let { runCatching { Regex(it).containsMatchIn(value) }.getOrDefault(false) } ?: true
-        if (text("app")?.let { !it.equals(n.app, ignoreCase = true) } == true) return
-        if (text("entry")?.let { !it.equals(n.entry, ignoreCase = true) } == true) return
-        if (text("summary")?.let { it != n.summary } == true) return
-        if (!matches("app_matches", n.app) || !matches("summary_matches", n.summary) || !matches("body_matches", n.body)) return
-        if (table["mute"] == true) mute()
-        if (table["hide"] == true) hide()
-        when (val u = table["urgency"]) {
-            is Number -> urgency(u.toInt())
-            "low" -> urgency(0)
-            "normal" -> urgency(1)
-            "critical" -> urgency(2)
-        }
-        (table["seconds"] as? Number)?.let { seconds(it.toInt()) }
-    }
-}
-
-/** [n] as config.lua's functions see it: a table. */
-internal fun Notification.asTable(): Map<String, Any?> = mapOf(
-    "id" to id, "app" to app, "entry" to entry, "summary" to summary, "body" to body, "urgency" to urgency, "icon" to icon,
-)
-
-// The longest texts kept: a program may send a book.
-private const val LONGEST_APP = 64
-private const val LONGEST_SUMMARY = 200
-private const val LONGEST_BODY = 2000
-private const val LONGEST_LABEL = 40
-private const val MOST_ACTIONS = 6
-private const val LONGEST_KEY = 64
-private const val LONGEST_PATH = 1024
-
-/**
- * A notification as newm keeps it: what the program sent (its words without markup), when,
- * and whether the program still knows it ([live]: not closed yet, not from an earlier run).
- */
-data class Notification(
-    val id: Int,
-    /** The program's name, as it says it ("Telegram Desktop"). */
-    val app: String,
-    /** A picture: an icon's name or a file (app_icon, or the image-path hint). */
-    val icon: String = "",
-    /** The program's .desktop file's name (the desktop-entry hint: "org.telegram.desktop"). */
-    val entry: String = "",
-    val summary: String = "",
-    val body: String = "",
-    /** The buttons, key to label ("default" is the click on the card itself). */
-    val actions: List<Pair<String, String>> = emptyList(),
-    /** 0 low, 1 normal, 2 critical (stays until closed). */
-    val urgency: Int = 1,
-    /** How long its card stays, as the program asked (milliseconds; -1: newm's choice, 0: until closed). */
-    val timeout: Int = -1,
-    /** When it came (milliseconds since 1970). */
-    val at: Long = 0,
-    /** The process that sent it (0: not known yet). */
-    val pid: Int = 0,
-    /** Kept after an action is invoked (the resident hint). */
-    val resident: Boolean = false,
-    /** Never kept in the history (the transient hint): gone with its card. */
-    val transient: Boolean = false,
-    val live: Boolean = true,
-    /** Seen in the bell's list (the badge counts the others). */
-    val read: Boolean = false,
-) {
-    /** The "default" action is offered (a click on it means it). */
-    val hasDefault: Boolean get() = actions.any { it.first == "default" }
-
-    /** The buttons to show: the actions but "default". */
-    val buttons: List<Pair<String, String>> get() = actions.filter { it.first != "default" }
-}
-
-/**
- * [this] belongs to the window of process [pid] and app id [appId]: the same process sent it,
- * or its .desktop name or its program's name is the window's app id (case aside), or its
- * name's first word is a part of it ("Telegram Desktop" and "org.telegram.desktop").
- */
-internal fun Notification.belongsTo(pid: Int, appId: String): Boolean {
-    if (this.pid > 0 && this.pid == pid) return true
-    val id = appId.lowercase().trim()
-    if (id.isEmpty()) return false
-    val entry = entry.lowercase().removeSuffix(".desktop")
-    val name = app.lowercase().trim()
-    if (entry.isNotEmpty() && (entry == id || entry.substringAfterLast('.') == id)) return true
-    if (name.isEmpty()) return false
-    if (name == id || name.replace(" ", "") == id || name.replace(' ', '-') == id) return true
-    val first = name.split(' ', '-', '_').firstOrNull().orEmpty()
-    return first.length >= 3 && first in id.split('.', '-', '_')
-}
-
-/**
- * The markup the specification allows (<b>, <i>, <u>, <a href>, <img>) taken out: the words alone, entities read.
- *
- * One pass over the characters, no regular expressions: a notification's body comes from any
- * program, and a pattern that backtracks let a crafted body freeze the desktop for seconds.
- * A tag runs from "<" to the first ">" ("<br>" is a new line, "<img … alt="…">" says its
- * alt text, every other tag goes); a "<" with no ">" after it stays as written.
- */
-internal fun plainText(markup: String): String {
-    val text = StringBuilder(markup.length)
-    var i = 0
-    while (i < markup.length) {
-        val c = markup[i]
-        if (c != '<') { text.append(c); i++; continue }
-        val end = markup.indexOf('>', i + 1)
-        // (No ">" after this one means none after any later "<" either: the rest is words.)
-        if (end < 0) { text.append(markup, i, markup.length); break }
-        tagText(markup, i + 1, end)?.let(text::append)
-        i = end + 1
-    }
-    return readEntities(text).trim()
-}
-
-// What the tag between [from] and [to] (without its "<" and ">") stands for: a new line for <br>,
-// the alt text for <img>, else nothing.
-private fun tagText(markup: String, from: Int, to: Int): String? {
-    val tag = markup.substring(from, to)
-    val name = tag.trimEnd().removeSuffix("/").trimEnd()
-    if (name.equals("br", ignoreCase = true)) return "\n"
-    if (!tag.startsWith("img", ignoreCase = true)) return null
-    val alt = tag.indexOf("alt=\"", ignoreCase = true).takeIf { it >= 0 } ?: return null
-    val close = tag.indexOf('"', alt + 5).takeIf { it >= 0 } ?: return null
-    return tag.substring(alt + 5, close)
-}
-
-// [text] with the entities newm knows (&amp; &lt; &gt; &quot; &apos; &nbsp; &#N; &#xN;) read; any other "&" stays.
-private fun readEntities(text: CharSequence): String {
-    if ('&' !in text) return text.toString()
-    val out = StringBuilder(text.length)
-    var i = 0
-    while (i < text.length) {
-        val c = text[i]
-        // (The longest known entity, "&#x10FFFF;", is ten long: the ";" is looked for no further.)
-        val semi = if (c == '&') (i + 2..minOf(i + 10, text.length - 1)).firstOrNull { text[it] == ';' } else null
-        val read = semi?.let { entity(text.substring(i + 1, it)) }
-        if (read == null) { out.append(c); i++; continue }
-        out.append(read)
-        i = semi + 1
-    }
-    return out.toString()
-}
-
-private fun entity(name: String): String? = when (name) {
-    "amp" -> "&"
-    "lt" -> "<"
-    "gt" -> ">"
-    "quot" -> "\""
-    "apos" -> "'"
-    "nbsp" -> " "
-    else -> {
-        val code = when {
-            name.startsWith("#x") || name.startsWith("#X") -> name.drop(2).takeIf { it.isNotEmpty() && it.all { d -> d.isDigit() || d.lowercaseChar() in 'a'..'f' } }?.toIntOrNull(16)
-            name.startsWith("#") -> name.drop(1).takeIf { it.isNotEmpty() && it.all(Char::isDigit) }?.toIntOrNull()
-            else -> null
-        }
-        code?.let { runCatching { String(Character.toChars(it)) }.getOrNull() }
-    }
-}
-
-/**
- * The history and its rules, without the compositor (so the rules can be tested): newest
- * first; a notification replacing another keeps its number; the read ones (their program's
- * window looked at long enough), the old ones and those over the most kept go.
- */
-class NotificationHistory {
-    /** Every notification kept, newest first. */
-    var items by mutableStateOf(listOf<Notification>())
-        private set
-
-    private var nextId = 1
-
-    /** How many are not read yet (the bell's badge). */
-    val unread: Int get() = items.count { !it.read }
-
-    fun find(id: Int): Notification? = items.firstOrNull { it.id == id }
-
-    /**
-     * Takes [n] (its id is given here): in the place of [replaces] when that one is still
-     * here (the same number then), else as a new one on top.
-     */
-    fun add(n: Notification, replaces: Int = 0): Notification {
-        val old = replaces.takeIf { it > 0 }?.let(::find)
-        if (old != null) {
-            val updated = n.copy(id = old.id, pid = if (n.pid > 0) n.pid else old.pid)
-            // (Newest first: the changed one goes on top, as it is new again.)
-            items = listOf(updated) + items.filter { it.id != old.id }
-            return updated
-        }
-        val added = n.copy(id = nextId++)
-        if (nextId <= 0) nextId = 1 // (never 0: 0 means "none" on the bus)
-        items = listOf(added) + items
-        return added
-    }
-
-    /** Changes [id] by [change] (where it is). */
-    fun update(id: Int, change: (Notification) -> Notification) {
-        items = items.map { if (it.id == id) change(it) else it }
-    }
-
-    fun remove(id: Int): Notification? = find(id)?.also { gone -> items = items.filter { it.id != gone.id } }
-
-    /** Takes out those [which] says; gives them back. */
-    fun removeAll(which: (Notification) -> Boolean): List<Notification> {
-        val gone = items.filter(which)
-        if (gone.isNotEmpty()) items = items.filter { !which(it) }
-        return gone
-    }
-
-    fun markAllRead() {
-        if (items.any { !it.read }) items = items.map { if (it.read) it else it.copy(read = true) }
-    }
-
-    /**
-     * The old ones out: older than [keepHours] (critical ones too), and past the [keep] newest;
-     * gives back those that went.
-     */
-    fun trim(keepHours: Int, keep: Int, now: Long): List<Notification> {
-        val oldest = now - keepHours.coerceAtLeast(0) * 3_600_000L
-        val keptCount = keep.coerceAtLeast(0)
-        val gone = items.filterIndexed { i, n -> n.at < oldest || i >= keptCount }
-        if (gone.isNotEmpty()) items = items - gone.toSet()
-        return gone
-    }
-
-    // The window focused now (its process and app id) and since when; null: none (or locked).
-    private var focusPid = 0
-    private var focusApp = ""
-    private var focusSince = 0L
-    private var focusing = false
-
-    /** The window of [pid] with [appId] has the focus from [now] on (pid 0 and "": none). */
-    fun focus(pid: Int, appId: String, now: Long) {
-        if (focusing && pid == focusPid && appId == focusApp) return
-        focusPid = pid
-        focusApp = appId
-        focusSince = now
-        focusing = pid > 0 || appId.isNotEmpty()
-    }
-
-    /**
-     * The notifications of the focused window's program it has had for [readAfterMillis]
-     * (a glance is not reading; one that came while it was focused, that long after it came):
-     * read, out of the history; gives them back.
-     */
-    fun readByFocus(readAfterMillis: Long, now: Long): List<Notification> {
-        if (!focusing) return emptyList()
-        return removeAll { n -> n.belongsTo(focusPid, focusApp) && now - maxOf(focusSince, n.at) >= readAfterMillis }
-    }
-
-    /** The history as JSON (newest first; [keep] at most, the transient ones never). */
-    fun toJson(keep: Int, extra: Map<String, Any?> = emptyMap()): String = Json.write(extra + mapOf(
-        "notifications" to items.filter { !it.transient }.take(keep.coerceAtLeast(0)).map { n ->
-            mapOf(
-                "id" to n.id, "app" to n.app, "icon" to n.icon, "entry" to n.entry, "summary" to n.summary, "body" to n.body,
-                "urgency" to n.urgency, "at" to n.at, "read" to n.read,
-            )
-        },
-    ))
-
-    /** Takes back a history written by [toJson] (its programs know none of them any more); gives the rest of what was there. */
-    fun fromJson(text: String): Map<String, Any?> {
-        val json = Json.parseObject(text)
-        val list = (json["notifications"] as? List<*>).orEmpty().mapNotNull { e ->
-            val m = e as? Map<*, *> ?: return@mapNotNull null
-            Notification(
-                id = (m["id"] as? Number)?.toInt() ?: return@mapNotNull null,
-                app = m["app"] as? String ?: "",
-                icon = m["icon"] as? String ?: "",
-                entry = m["entry"] as? String ?: "",
-                summary = m["summary"] as? String ?: "",
-                body = m["body"] as? String ?: "",
-                urgency = (m["urgency"] as? Number)?.toInt() ?: 1,
-                at = (m["at"] as? Number)?.toLong() ?: 0L,
-                read = m["read"] as? Boolean ?: false,
-                live = false,
-            )
-        }
-        items = (list + items.filter { n -> list.none { it.id == n.id } }).sortedByDescending { it.at }
-        nextId = maxOf(nextId, (items.maxOfOrNull { it.id } ?: 0) + 1)
-        return json - "notifications"
-    }
-}
-
-/** Why a notification closed, as the specification numbers them (NotificationClosed's reason). */
-enum class ClosedBecause(val code: Int) { EXPIRED(1), DISMISSED(2), CLOSED_BY_CALL(3), UNDEFINED(4) }
-
-/** A card on screen: the notification it shows ([id]), how long it has left, the pointer over it. */
-class NotificationCard(val id: Int, var left: Long) {
-    var hovered by mutableStateOf(false)
-
-    /** Going away (its last frames). */
-    var leaving by mutableStateOf(false)
-
-    /** How tall it is (desktop units; 0: not measured yet). */
-    var height by mutableStateOf(0)
-
-    /** Changed each time its notification is replaced (its look starts again). */
-    var serial by mutableStateOf(0)
-}
 
 /**
  * newm's notification server (org.freedesktop.Notifications, the specification's 1.2): cards
@@ -496,7 +116,7 @@ class NotificationCenter(private val model: BarModel) {
     fun start() {
         if (confRemember()) load()
         wm.caulis.onFocusChanged { window -> history.focus(window?.pid ?: 0, window?.appId.orEmpty(), System.currentTimeMillis()) }
-        wm.every(200) { tick() }
+        wm.every(1000) { tick() }
         // The old ones: every few minutes (and once now, for what was read back).
         wm.every(180_000) { trim() }
         trim()
@@ -701,6 +321,7 @@ class NotificationCenter(private val model: BarModel) {
         // At most three (notifications.max_cards): the oldest goes to the history.
         cards.filter { !it.leaving }.drop(mostCards()).forEach { closeCard(it.id) }
         cardsFade.show()
+        followCards()
     }
 
     // How long [n]'s card stays (Long.MAX_VALUE: until closed).
@@ -830,7 +451,26 @@ class NotificationCenter(private val model: BarModel) {
     }
 
     // Five times a second: the cards' time (not while the pointer is over one), the read ones.
+    // Cards count down: their clock runs only while there are any (an empty desktop stays asleep).
+    private var cardsClock: AutoCloseable? = null
+
+    private fun followCards() {
+        if (cards.isEmpty()) {
+            cardsClock?.close()
+            cardsClock = null
+        } else if (cardsClock == null) {
+            // (From now on: not what passed before there was a card.)
+            lastTick = System.currentTimeMillis()
+            cardsClock = wm.every(CARDS_TICK_MILLIS) { tick() }
+        }
+    }
+
     private fun tick() {
+        tickNow()
+        followCards()
+    }
+
+    private fun tickNow() {
         val now = System.currentTimeMillis()
         val dt = (now - lastTick).coerceIn(0, 1000)
         lastTick = now
@@ -842,7 +482,7 @@ class NotificationCenter(private val model: BarModel) {
             log.info { if (quiet) "Quiet hours: do not disturb" else "Quiet hours over" }
             if (doNotDisturb) for (c in cards.toList()) closeCard(c.id)
         }
-        // (Five times a second: with no card and no notification there is nothing to count down
+        // (With no card and no notification there is nothing to count down
         // or read, and nothing is looked at — not even the focus.)
         if (dirtySince > 0 && now - dirtySince > 1000) save()
         if (cards.isEmpty() && history.items.isEmpty()) return
@@ -926,34 +566,10 @@ class NotificationCenter(private val model: BarModel) {
     }
 
     companion object {
+        private const val CARDS_TICK_MILLIS = 200L
+
         const val NAME = "org.freedesktop.Notifications"
         const val PATH = "/org/freedesktop/Notifications"
         const val IFACE = "org.freedesktop.Notifications"
     }
 }
-
-// image-data (iiibiiay): width, height, bytes a row, alpha, bits, channels, the pixels (RGB or RGBA).
-private fun pictureOf(data: Any?): ImageBitmap? {
-    val v = (data as? dev.caulis.core.dbus.Variant)?.value ?: data
-    val parts = v as? List<*> ?: return null
-    if (parts.size < 7) return null
-    return try {
-        val w = (parts[0] as Number).toInt()
-        val h = (parts[1] as Number).toInt()
-        val stride = (parts[2] as Number).toInt()
-        val channels = (parts[5] as Number).toInt()
-        val bytes = parts[6] as List<*>
-        // (Checked before anything is made of it: a picture of a sensible size, its bytes all there.)
-        if (w <= 0 || h <= 0 || w.toLong() * h > MAX_NOTIFICATION_PIXELS || bytes.size.toLong() > MAX_NOTIFICATION_PIXELS * 4) return null
-        IconTheme.fromRgba(w, h, stride, channels, ByteArray(bytes.size) { (bytes[it] as Number).toByte() }, NOTIFICATION_PICTURE)
-    } catch (e: Exception) {
-        log.trace { "A notification's picture cannot be read: $e" }
-        null
-    }
-}
-
-/** The biggest picture a notification may send along (image-data, pixels): an avatar or a screenshot, drawn at 96 pixels anyway. */
-internal const val MAX_NOTIFICATION_PIXELS = 2048L * 2048
-
-/** A notification's picture, in pixels (drawn smaller, sharp on scaled screens). */
-internal const val NOTIFICATION_PICTURE = 96

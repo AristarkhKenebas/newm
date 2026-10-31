@@ -82,7 +82,7 @@ object NewmColors {
             NewmThemes.named(source) != null -> null
             source == "wallpaper" -> wallpaperSeed?.let { Palette(it, style) }
             else -> runCatching { Palette(dev.caulis.render.Color.hex(source), style) }.getOrElse {
-                log.warn("colors.source \"$source\" is not \"wallpaper\", \"nord\", \"jadefire\" or a colour")
+                log.warn("colors.source \"$source\" is not \"wallpaper\", \"nord\", \"jadefire\", \"glacier\" or a colour")
                 null
             }
         }
@@ -210,9 +210,9 @@ object NewmThemes {
     )
 
     /** Every look by name. */
-    val ALL = listOf(JADEFIRE)
+    val ALL = listOf(JADEFIRE, GLACIER)
 
-    fun named(name: String?): NewmTheme? = name?.trim()?.lowercase()?.let { n -> ALL.firstOrNull { it.name == n } }
+    fun named(name: String?): NewmTheme? = name?.trim()?.lowercase()?.let { n -> ALL.firstOrNull { it.name == n } ?: newm.plugins.PluginRegistry.themes[n] }
 
     /**
      * [settings] with the look `theme = "<name>"` names underneath: what the configuration says

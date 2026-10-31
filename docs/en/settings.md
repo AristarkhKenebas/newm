@@ -17,7 +17,7 @@ setting in use.
 | `animTime` | `0.3` | how long moving and zooming take, seconds (the animations' global time; they run only when on) |
 | `blendTime` | `1.0` | fading in at the start and out at the end, seconds (the animations `startup`, `quit`) |
 | `animations { }` | off | every animation, Hyprland-like: `preset = "newm"` (newm's usual look), `enabled`, `millis`, `curve`, `curve(name, …)`, `spring(name, …)`, `animation(name, enabled, millis, curve, style, speed)`, `on(name)`, `off(name)` — see [Animations](animations.md) |
-| `theme` | unset | a look of newm's own, all at once: `"jadefire"` — jade and amber on near-black green, ember for what is urgent: the colours of the bar, menus, cards and lock screen, the focus border's shader `"jadefire"` and the wallpaper `"dragon-eye"`; what you set yourself wins (a picture of your own keeps its place). See [the Jadefire look](brand.md) |
+| `theme` | unset | a look of newm's own, all at once: `"jadefire"` — jade and amber on near-black green, ember for what is urgent: the colours of the bar, menus, cards and lock screen, the focus border's shader `"jadefire"` and the wallpaper `"dragon-eye"`; what you set yourself wins (a picture of your own keeps its place). See [the Jadefire look](brand.md), or `"glacier"` — glacier blue and pale ice on a deep night blue. |
 | `cornerRadius` | `18` | the screen's own corners rounded, pixels (0: square) |
 | `lockOnWakeup` | `true` | lock before the computer sleeps (sleep waits for the lock screen, see `lock { sleepWait }`) and when it wakes up |
 | `colorScheme` | `"auto"` | `"dark"`, `"light"`, or `"auto"`: the quick settings' last choice (dark until one) |
@@ -37,12 +37,12 @@ setting in use.
 | `anim` | `true` | `false` is the same as `mode = "static"` |
 | `timeScale` | `0.15` | how quickly it follows, seconds (the animation `backgroundMove`) |
 | `maxSide` | `0` | how many pixels of the picture are kept along its long side: `0` half again the biggest monitor's (sharp as it moves and zooms; read again when a bigger monitor comes), a number at most that, `-1` all of it |
-| `shader` | `""` | a moving wallpaper drawn by the GPU instead of the picture: newm's own `"dragon-eye"`, `"ember-sky"`, `"scales"`, `"deep-forest"`, `"molten"`, or a GLSL file of yours (`vec4 wallpaper(vec2 at)`, read again when saved); it moves with the view and answers the pointer and clicks |
+| `shader` | `""` | a moving wallpaper drawn by the GPU instead of the picture: newm's own `"dragon-eye"`, `"ember-sky"`, `"scales"`, `"deep-forest"`, `"molten"`, `"ice-lattice"`, or a GLSL file of yours (`vec4 wallpaper(vec2 at)`, read again when saved); it moves with the view and answers the pointer and clicks |
 | `fps`, `fpsOnBattery` | `30`, `15` | how often it is drawn anew a second, and on battery (`0`: as `fps`); only while it is seen |
 | `pauseAfter` | `120` | it stands still after so many seconds without input (`0`: never), and while the screen is dimmed |
 | `resolution` | `0` | how sharp: `1.0` every pixel, `0.5` half each way (a quarter of the GPU's work); `0`: 1.0 up to 2560x1600, 0.5 above |
 | `speed`, `intensity` | `1.0`, `1.0` | its pace and its strength |
-| `shaderValues` | the shader's | its own settings by name: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7) |
+| `shaderValues` | the shader's | its own settings by name: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7); ice-lattice `cellSize` (1), `sparkle` (1) |
 | `shaderColors` | the shader's | its colours: jade, amber, ember, the dark (`listOf("#3ddc97", "#f2b33d", "#e8552d", "#060908")`) |
 
 ## warmup { }
@@ -73,6 +73,7 @@ what they change: each costs a little at the start and saves a stutter later.)
 | `fillFirst` | `false` | the first window fills the screen (`false`: a quarter, zoomed out, as newm) |
 | `fade` | `true` | windows fade in and out |
 | `unfocusedOpacity` | `1.0` | how opaque windows without the focus are |
+| `floatShrink` | `0.8` | a window made floating is at most this share of the screen, so it stays in sight (1.0: as large as it was) |
 | `resizePushes` | `false` | a window made bigger by keys pushes its neighbours aside (`false`: goes over them, as newm) |
 | `crispResize` | `false` | a window being resized by keys is drawn at its own size, not stretched (`false`: stretched, as newm) |
 | `fitDrawnSize` | `false` | a program that drew another size than asked is drawn in its own shape inside its place (`false`: stretched to it, as newm) |
@@ -154,7 +155,7 @@ overview nothing is resized. A screen keeps its sizes until its windows or layou
 | `animateOnChange` | `false` | the line glides to the next window |
 | `urgentColor` | `""` | the border of a window wanting attention while it has not the focus (focusing it takes the wish away), as Hyprland's; `""`: none |
 | `fps` | `0` | a moving border (a turning gradient, a shader using `time`) drawn anew at most this often a second; `0`: every frame of the screen (`30`: half the work at 60 Hz) |
-| `shader` | `""` | a GLSL file of your own, `vec4 paint(vec2 at)`, read again when saved (see below); or newm's own `"jadefire"`: jade flowing into amber, a spark going round, an urgent window pulsing ember |
+| `shader` | `""` | a GLSL file of your own, `vec4 paint(vec2 at)`, read again when saved (see below); or newm's own `"jadefire"`: jade flowing into amber, a spark going round, an urgent window pulsing ember; or `"glacier"`: blue flowing into pale ice, a glint going round. |
 | `animate` | `true` | `false`: a shader's own time (and a turning gradient) stands still |
 | `glowSize` | `0.0` | a living glow outward from the border: how far it reaches, pixels; `0`: none (Jadefire: `16`). It barely reaches the neighbours when it is about `view { padding }` twice, less `distance`. Only the ring round the window is drawn anew, as often as the border (`fps`); with `animate = false` it stands still |
 | `glowIntensity` | `0.8` | how strong the glow is, `0`..`2` |
@@ -264,7 +265,7 @@ Or with newm's own rules, next to the others in `view { rules { } }`:
 
 | Setting | Default | What |
 |---|---|---|
-| `source` | the colours menu's choice, else `"wallpaper"` | `"wallpaper"`, `"nord"` (the classic colours), `"jadefire"` (newm's own look) or `"#5b8cc8"` |
+| `source` | the colours menu's choice, else `"wallpaper"` | `"wallpaper"`, `"nord"` (the classic colours), `"jadefire"`, `"glacier"` (newm's own looks) or `"#5b8cc8"` |
 | `style` | `"tonal"` | `"tonal"`, `"vibrant"`, `"expressive"`, `"neutral"`, `"monochrome"` |
 
 ## panels { }
@@ -297,6 +298,8 @@ Or with newm's own rules, next to the others in `view { rules { } }`:
 | `perOutput` | `{}` | a monitor's own modules: `mapOf("HDMI-A-1" to mapOf("left" to listOf("window"), "right" to listOf("clock")))`; a list not given is the bar's |
 | `mediaWidth` | `220` | the module `media`: the title at its widest |
 | `systemEverySeconds` | `2` | the modules `cpu`, `memory`, `temperature`: how often they are read (only while shown) |
+| `systemGraph` | none | a small graph beside the number of these modules: `listOf("cpu", "memory")`. None: the readings are not kept at all |
+| `systemGraphLength`, `systemGraphWidth` | `30`, `44` | of how many readings, how wide |
 | `memoryAs` | `"percent"` | the module `memory`: `"percent"` or `"used"` (GB) |
 | `temperatureSensor`, `temperatureWarning` | `""`, `80` | the module `temperature`: its sensor (`""`: the first known) and from how many °C it is a warning |
 | `systemMonitor` | `"auto"` | what a click on `cpu`, `memory` or `temperature` starts (`"auto"`: btop in the terminal, else GNOME's system monitor, else htop; `""`: nothing) |
@@ -309,6 +312,8 @@ Or with newm's own rules, next to the others in `view { rules { } }`:
 | `blur` | `true` | what is behind it is blurred |
 | `texts { listOf(...) }` | | the texts of the module `"texts"` |
 | `background`, `foreground` | `"#000000B3"`, `"#FFFFFF"` | the classic look's colours |
+
+A plugin or module adds a bar module with `BarModules.register("name") { Chip... }` (Compose) or `BarModules.text("name", everySeconds = 5, onClick = null) { "words" }` (no Compose): placed by name like any other, run only while a bar shows it.
 
 ### bar { }: a bar program of your own
 
@@ -377,6 +382,20 @@ newm's own launcher:
 | `compact` | `false` | smaller rows in the list and the categories, without the comment |
 | `gridColumns`, `gridRows` | `6`, `4` | the grid's programs across and down on a page |
 | `categories` | newm's nine | the categories' headings and the XDG categories under each, in order: `mapOf("Internet" to listOf("Network", "WebBrowser"), "Games" to listOf("Game"))`; a program in none is under "Other" |
+| `searchOff` | none | searches turned off by name: `"units"`, `"windows"`, `"emoji"`, `"find"`, `"settings"`, or a plugin's |
+| `hints` | `true` | with nothing typed, a line at the bottom says what the search can do |
+| `emojiPrefix` | `":"` | `:fire` searches emoji (English and Russian words); Enter copies; read only when asked, let go when the launcher closes |
+| `emojiFile` | `""` | a file of more emoji, a line each: the emoji, then its words |
+| `emojiPaste` | `false` | Enter also pastes the emoji into the window |
+| `findPrefix` | `"/"` | `/report` searches files by name, nearest folders first, on a thread of its own a moment after the typing stops; only names are read, hidden folders never entered |
+| `findRoots` | `listOf("~")` | where it looks |
+| `findSkip` | `listOf("node_modules", "build", "target", "__pycache__", "venv")` | folders it does not enter |
+| `findMost` | `40000` | how many names it looks at, at most |
+| `findFound` | `200` | how many files one search finds at most |
+| `emojiMost` | `60` | how many emoji one search shows at most |
+| `settingsMost` | `30` | how many settings one search shows at most |
+| `slowAfterMillis` | `150` | milliseconds typed text rests before the slow searches start |
+| `settingsPrefix` | `"?"` | `?blur` searches these settings (this page, in your language); Enter copies a line for the configuration; Right offers to open it |
 | `recent` | `0` | how many of the programs you started last come next (after the pinned ones); `0`: none. Kept in `~/.local/state/newm/launcher-recent.json` only with `remember` |
 | `details` | `true` | → on a result opens its detail panel beside the list instead of starting it (← or Escape go back, Enter still starts it, Tab goes through the panel's actions; the panel follows ↑ and ↓). A photo: a quick look and its facts; other files: size, date, type, "open with", the folder, copy the path; a program: its own actions (New Window, ...), categories, command. With a caret inside what you typed → moves the caret as always. In the grid and the categories Ctrl+→ opens it |
 | `detailKinds` | `listOf("app", "file")` | which kinds of result have newm's panel |
@@ -390,6 +409,8 @@ newm's own launcher:
 | `detailWidth` | `0.56` | the panel's width, a part of the launcher's (0.3..0.75) |
 | `entries { "Lock"("Lock the screen") { ensureLocked() } }` | | entries of your own, with what they do |
 | `keys { "C-Return" { runTyped() } }` | | keys of your own in it: `next()`, `previous()`, `first()`, `last()`, `start()`, `runTyped()`, `close()`, `details()`, `back()` |
+
+**More in the search.** Besides programs: `10 km to mi`, `72 f in c`, `5 гб в мб`, `1.5h to min`, `255 to hex` work conversions out in place (no network, so no currencies; a unit alone goes to its usual counterpart); open windows are found by title; → on a result opens what can be done with it: every other unit of a conversion, other forms of a sum, a window's actions (go, fullscreen, float, close), a file's and a program's. A plugin adds a search with `LauncherProviders.register("name", "Heading", prefix = { "!" }, slow = false, detail = null) { ask -> listOf(DesktopApp(...)) }`.
 
 **Graphs in the launcher.** `plot cos(x)`, `y = sin(a*x)`, `r = 1 + cos(t)`, `(cos(3t), sin(2t))` or just `cos(2x)`: the launcher grows (the animation `launcherGrow`; off: at once), the expressions and a slider for each variable on the left, the graph on the right. The wheel or two fingers zoom, a drag moves; `;` or Enter starts another curve; Escape goes back to the list. Three kinds: y(x), parametric (t) and polar (r by t or θ). Numbers, letters, `+ - * / ^ %`, `2x`, `sin cos tan asin acos atan sinh cosh tanh sqrt cbrt abs ln log log2 exp floor ceil round sign min max pow mod atan2`, `pi`, `tau`, `e`: its own small parser, nothing is ever run (256 characters, 32 levels at most). It is drawn only when something changes, its work bounded by the settings below, and all let go when the launcher closes. The launcher's scene is the grown size from the start (about 4 MB more; `enabled = false`: not).
 
@@ -414,6 +435,36 @@ newm's own launcher:
 
 The launcher's keys without `keys { }`: ↓, Tab, Ctrl+N and Ctrl+J choose the next program;
 ↑, Shift+Tab, Ctrl+P and Ctrl+K the one before; → its details, ← back; Enter starts it; Escape closes.
+
+## focusTimer { }
+
+The module `"focus"` (place it in a bar), the action `focus-timer`, `newm cmd focus-timer [minutes | stop]`: time to work with do not disturb on, then a break, a notice at each end. A click on the module starts or stops it, the wheel sets the minutes. While it does not run, nothing runs; running, the module wakes only when its words change. In `config.json` and `config.lua`: `focus_timer`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `minutes`, `breakMinutes` | `25`, `5` | work and the break after it (`0`: no break) |
+| `quiet` | `true` | do not disturb while working; as it was again after |
+| `wheelStep` | `5` | minutes a notch of the wheel changes |
+| `onStart { }`, `onEnd { }` | | what runs when work starts, and when its time is up |
+
+## keysHelp { }
+
+The keys' help (Logo+/): the groups beside the list, a search, and every key that does something now, the mouse's and the touchpad's too. Type to search (keys, words, groups; on the other keyboard layout too), or hold Super and press a key to see what it does: nothing happens, the help finds its line, or says nothing does it. ↑ ↓ PageUp PageDown Home End choose a line, Tab and Shift+Tab (← → with nothing typed) go through the groups, Enter does what the line says, Escape clears the search and then closes. It lays itself out for its size: on a narrow screen no side list, then each line's keys under its words. Nothing of it is composed while it is closed. In `config.json` and `config.lua`: `keys_help` with these names in snake_case (`lines = [ { section, what, keys } ]`).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `width`, `height` | `900`, `820` | its size at most, desktop units |
+| `margin` | `24` | never closer to the screen's edges than this (less on a tiny screen) |
+| `sideListFrom` | `620` | from this width on the groups stand beside the list |
+| `stackBelow` | `440` | with a list narrower than this, a line's keys stand under its words |
+| `pressToFind` | `true` | a key with Super finds its line; `false`: it closes the help |
+| `enterRuns` | `false` | Enter (or the small arrow on the chosen line) does what the line says; lines of the mouse, of menus and of Caulis's own keys only tell |
+| `neverRun` | `listOf("logout")` | actions Enter never does, by name |
+| `hide` | none | groups left out, by name (`"launcher"`, `"chooser"`, `"clipboard_history"`, `"mouse"`, ...) or title |
+| `releaseSeconds` | `5` | seconds after closing until its scene goes and its memory is given back (`0`: as any menu, `keepHiddenMenusSeconds`) |
+| `line("tmux", "New tab", "Ctrl+B C")` | | a line of your own, under a group of that name |
+
+A plugin or module adds lines with `KeyHelpRegistry.add("name") { listOf(KeyHelpLine("Group", listOf("Ctrl+B C"), "New tab")) }`: asked each time the help opens, never otherwise.
 
 ## keyboard { }
 
@@ -451,6 +502,9 @@ The launcher's keys without `keys { }`: ↓, Tab, Ctrl+N and Ctrl+J choose the n
 | `inputThread` | `true` | keyboards, mice and touchpads are read on a thread of their own (on screens; not nested or headless): while newm is busy for a moment no input is held back, and the cursor keeps moving (moved from that thread); `false`: on newm's own |
 | `glVendorByDriver` | `true` | only the EGL driver made for the GPU in use is loaded (NVIDIA's for nvidia-drm, Mesa's for the others), not every one installed — ~35 MB less where both are; only at the start |
 | `keepHiddenMenusSeconds` | `60` | a menu, the launcher, the clipboard list or the cards not shown for this long give their memory back (made anew when they show, as the first time); `0`: kept |
+| `keepPixelsSeconds` | `2` | bars, menus and cards not drawn for this long keep their picture on the GPU only, not also in memory (width x height x 4 bytes: 33 MB for a launcher on 4K); `0`: also in memory |
+| `waitForClientGpu` | `false` | a program's picture its GPU still draws waits for it, the one before stays on screen: one slow program does not make all windows miss a refresh (Linux 6.0; only GPU buffers) |
+| `maxRenderMillis` | `0` | frames are begun this long before the screen's next refresh: up to one refresh less delay, but a frame taking longer shows a refresh later; `0`: as soon as the last was shown |
 
 ## cursor { }
 
@@ -524,6 +578,9 @@ screens: that screen; else the window clicked, or the view centred there). Off b
 | `moveButton` | `"left"` | the button that moves: `"left"`, `"right"`, `"middle"`, `"side"`, `"extra"`, or `"none"` |
 | `resizeButton` | `"right"` | the button that resizes (or `"none"`) |
 | `barWheelLines` | `1.0` | lines of the wheel (a touchpad's small moves added up) that make one step on the bar |
+| `defaults` | `true` | newm's usual mouse bindings: Super with the side wheel or the thumb buttons |
+
+`bind`, `on`, `click`, `longPress`, `release`, `gesture`, `unbind` (`bindings` in config.json and config.lua), and `radial { }`: [the mouse's page](mouse.md).
 
 ## screenshots { }
 
@@ -946,7 +1003,8 @@ Everything below sits in `panels { lock { ... } }` (JSON and Lua: the same names
 | Setting | Usual | What |
 |---|---|---|
 | `transparent` | `false` | only its parts over the wallpaper, no card. From the moment it locks **nothing of the windows, panels or programs is drawn**, a wallpaper program's picture neither (then the colour) |
-| `preset` | `"card"` | `"card"`, `"plain"` (no card, in the middle), `"left"`, `"bottom"`, `"minimal"` (clock and field alone) |
+| `preset` | `"card"` | `"card"`, `"plain"` (no card, in the middle), `"left"`, `"bottom"`, `"minimal"` (clock and field alone), `"spread"` (over the whole screen: the time at a corner, the password low in the middle, the battery at the other corner) |
+| `spreadMargin` | `72` | how far `"spread"` keeps its parts from the edges (`align = "right"`: the time at the right, the battery at the left) |
 | `backdrop` | `"auto"` | `"auto"`, `"wallpaper"`, `"color"`: the latter two hide the desktop as `transparent` does |
 | `backdropColor`, `blur`, `dim` | bar's, `0`, `0` | the colour, how far the wallpaper is blurred, how much darker (0..1) |
 | `align`, `position` | by the preset | `left center right`; `top center bottom` |
@@ -970,3 +1028,41 @@ panels { lock { preset = "left"; backdrop = "wallpaper"; blur = 12; dim = 0.4; f
 // Plain and dark, nothing of the picture.
 panels { lock { preset = "minimal"; backdrop = "color"; backdropColor = "#0b110e" } }
 ```
+
+## Walls (Super+digit)
+
+Each digit is a wall of its own, as Hyprland's workspaces: `Super+1`..`Super+9`, `Super+0` (wall 10). `Super+Shift+digit` sends the focused window there and goes along; `Super+Alt+digit` brings that wall onto this monitor. A wall left empty is forgotten; hidden walls are not drawn, and their programs are told nobody sees them (`xdg_toplevel.suspended`).
+
+`fit-window` moved from `Super+0` to `Super+Shift+F`.
+
+```kotlin
+walls {
+    digits = "walls"                // "screens": a digit is a screen of the wall you are on
+    onOtherMonitor = "focus-monitor" // a wall another monitor has: "bring-here", "swap"
+    backAndForth = false            // the digit of this wall: back to the one before
+    followWindow = true             // Super+Shift+digit goes along
+    forgetEmpty = true
+    keep = listOf(1, 2)             // never forgotten
+    style = "slide"                 // "slide-vertical", "fade", "slide-fade", "none"
+    gap = 0                         // pixels between sliding walls
+    slideFade = 0.0                 // how strong at the far end of a fade
+    suspendAfter = 1.0              // seconds until programs on a hidden wall hear it; below 0: never
+    onMonitorGone = "keep-wall"     // or "merge"
+    hideSpecial = false             // a change of wall hides the special workspace
+    order = "numbers"               // "stack": niri's list per monitor
+    emptyBelow = true               // a stack keeps an empty wall below
+    barShows = "both"               // the bar's "wall" module: "numbers", "map"
+    warpPointer = false             // the pointer to the middle of the wall changed to
+}
+animations { animation("walls", millis = 250) } // how long a change takes
+```
+
+Actions: `go-to-digit n`, `window-to-digit n`, `go-to-wall n`, `window-to-wall n`, `window-to-wall-silent n`, `wall-here n`, `next-wall`, `previous-wall`, `go-to-screen n`, `window-to-screen n`.
+
+## preset = "niri"
+
+`preset = "niri"` gives scrolling columns (`columns { }`), a stack of walls per monitor with an empty one below, niri's default keys and animations. It is a default below your configuration: everything you set goes over it, your keys too. `niri { configKdl = "~/.config/niri/config.kdl" }` takes the main settings of a niri configuration (layout, binds, animations, input, output, spawn-at-startup, environment); `newm cmd niri-import [file]` shows what is taken and what is left out. Custom shaders cannot be taken. Not there yet: tabbed columns, the screenshot UI of niri, touchpad gestures with niri's numbers, recent-windows switcher, window rules from the file.
+
+## plugins
+
+Where plugins are, which stay off, what each is told: see [Plugins](plugins.md).

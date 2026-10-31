@@ -22,8 +22,6 @@ private val confPadding = configuredValue("special_workspace.padding", -1.0)
 private val confGlowSize = configuredValue("special_workspace.glow_size", 0.0)
 private val confGlowIntensity = configuredValue("special_workspace.glow_intensity", 1.0)
 private val confGlowColor = configuredValue("special_workspace.glow_color", "auto")
-private val confViewCornerRadius = configuredValue("view.corner_radius", 12.0)
-private val confViewPadding = configuredValue("view.padding", 6.0)
 private val confUnfocusedOpacity = configuredValue("view.unfocused_opacity", 1.0)
 
 /**
@@ -164,6 +162,12 @@ internal class NewmSpecialWorkspaces(private val wm: Layout) {
                 inactiveOpacity = (opacity * confUnfocusedOpacity().coerceIn(0.0, 1.0)).toFloat(),
             ).also { log.info { "$window in a special workspace: newm's look (corners ${it.cornerRadius}, border ${if (border != null) "on" else "off"}, opacity $opacity${if (blur != null) ", blur" else ""})" } }
         }
+    }
+
+    /** The one shown on the focused monitor goes away (walls { hideSpecial }: changing walls takes it along). */
+    fun hideShownHere() {
+        val desktop = wm.caulis.desktop
+        desktop.shownSpecialOn(desktop.focusedMonitor)?.let { desktop.hideSpecialWorkspace(it.name) }
     }
 
     /** The special workspace [name] is shown on the focused monitor now. */

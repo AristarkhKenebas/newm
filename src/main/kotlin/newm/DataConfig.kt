@@ -67,6 +67,7 @@ object DataConfig {
                 }
                 // autostart { stagger_ms, entries [ { app, shell, script, ... } ] }: Caulis's own (see Startup.kt).
                 "autostart" -> out["autostart"] = autostartOf(value, name, problems)
+                "plugins" -> out["plugins"] = newm.plugins.pluginSettingsOf(value, name, problems)
                 "startup" -> {
                     val commands = (value as? List<*>)?.map { it.toString() } ?: problems.add("$name: startup is a list of commands").let { continue }
                     out["on_startup"] = { commands.forEach(caulis::launch) }
@@ -110,6 +111,9 @@ object DataConfig {
                     (i["tablet"] as? Map<*, *>)?.let { pywm["tablet"] = merge(pywm["tablet"], it.entries.associate { (k, v) -> k.toString() to v }) }
                     unknownKeys(name, "input", i, INPUT_OWN_KEYS + INPUT_KEYS, problems)
                 }
+                // mouse { bindings = { ["Super+WheelLeft"] = "previous-screen", ... } }, radial { items = { ... } }.
+                "mouse" -> out["mouse"] = merge(out["mouse"], mouseData(value as? Map<*, *> ?: problems.add("$name: mouse is a table").let { continue }, caulis, name, problems))
+                "radial" -> out["radial"] = merge(out["radial"], radialData(value as? Map<*, *> ?: problems.add("$name: radial is a table").let { continue }, caulis, name, problems))
                 // launcher { } and lock { } at the top: the same as panels { launcher { } }, panels { lock { } }.
                 "launcher", "lock" -> out["panels"] = merge(out["panels"], linkedMapOf<String, Any?>(key to (value as? Map<*, *> ?: problems.add("$name: $key is a table").let { continue })))
                 // gestures { enabled, scale_px, dbus_enabled, bind { }, on [ ] } (and newm's own: gestures.c, gesture_bindings).
@@ -391,4 +395,4 @@ private val VARIABLE = Regex("\\$([A-Za-z_][A-Za-z0-9_]*)")
 // The settings of compositor { } in config.json / config.lua.
 private val COMPOSITOR_KEYS = listOf("quit_while_locked", "lock_failure", "lock_show_millis", "stop_programs_on_quit", "process_start", "java_updated_notice", "config_compiler_jvm_options", "config_compiler_timeout_seconds",
     "stall_report_ms", "trim_memory", "trim_memory_every_minutes", "malloc_pools", "quick_cursor", "widget_threads", "input_thread",
-    "gl_vendor_by_driver", "keep_hidden_menus_seconds", "malloc_map_above_kb")
+    "gl_vendor_by_driver", "keep_hidden_menus_seconds", "keep_pixels_seconds", "wait_for_client_gpu", "max_render_ms", "malloc_map_above_kb")

@@ -10,6 +10,66 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Changed
+- A power mode the system refuses says so in a card, instead of only in the log.
+- The lock screen has `preset = "spread"`: its parts over the whole screen, not in a heap.
+- The keys' help (Super+/) is new, made for a hundred keys and more: groups with their counts beside the list, one
+  line per thing with its keys at the right, a search that ranks what it finds and understands the other keyboard
+  layout, the arrows, Tab and Enter (which does what the line says). Hold Super and press a key to see what it does:
+  nothing happens, its line is found. It fits any screen and scale. `keysHelp { }` has its settings, and lines of your own.
+
+### Added
+- Numbered walls: `Super+1..9,0` each go to a wall of its own (as Hyprland's workspaces), `Super+Shift+digit` sends the window there, `Super+Alt+digit` brings that wall onto this monitor. `walls { digits = "screens" }` makes a digit a screen of the wall you are on instead. Hidden walls are not placed or drawn, their programs hear they are not seen, empty ones are forgotten. The bar's `wall` module shows the numbers.
+- `preset = "niri"`: scrolling columns, a stack of walls per monitor, niri's keys and animations, all adjustable; `niri { configKdl }` and `newm cmd niri-import` take the main settings of a `config.kdl`. New template `niri`.
+
+### Changed
+- **Breaking for keys:** `fit-window` moved from `Super+0` to `Super+Shift+F` in every template (a config that binds `Super+0` itself keeps working as it says; add the digit keys from the template to have walls).
+
+### Fixed
+- Monitors of different scales: the screen's rounded corners no longer close each other's pictures every scene (black or wrong squares in the corners).
+- A focus border no longer shows on the monitor beside a window sliding off its own; none is left on another monitor's window when an empty one is focused.
+
+### Added
+- The mouse: every button and wheel can be bound, with any keys held: back, forward, the gesture button, the wheel's click, the side wheel left and right, any `BTN_` code. `mouse { bind("Super+WheelLeft", "previous-screen"); click(...); longPress(...); gesture("MouseTask") { left(...); right(...); click(...) } }`, or `mouse.bindings` in config.json and config.lua. Each binding says whether the program gets the press as well (`pass = true`). See the guide's page on the mouse. Needs a rebuild against the newest Caulis.
+- Usual mouse bindings (`mouse { defaults = false }` turns them off): Super + side wheel goes along the screens, with Shift the window goes along, with Ctrl it gets narrower or wider; Super + the thumb buttons go along the screens too. Without Super the side wheel and the thumb buttons stay the programs'.
+- A radial menu at the pointer: the action `radial-menu` on any button or key, 4 to 8 items (`radial { item("Terminal", "terminal", icon = "terminal") }`, per program with `forApp`, plugins through `RadialItems.add`). Move towards an item and let go; a quick flick does not even draw it; let go in the middle and the wheel, the arrow keys or a click choose. Off until bound; nothing of it exists until it first opens. Animations `radialIn`, `radialOut`, `radialSelect`.
+- `newm cmd input watch`: says which mouse button or wheel was used and what it is called, to bind it, or to see whether a button sends anything. Typing keys are not named, nothing goes to the log, and nothing is listened to while locked.
+- Plugins. A file in `~/.config/newm/plugins/` adds to the running newm: Lua files (sandboxed, reload on save) or jars in Kotlin or Java (full access; **a jar runs with your rights and is not sandboxed**). They can add bar modules, launcher results and preview panels, a line in the power menu, menus, themes, moving wallpapers, swipes, radial menu items and lines in the keys' help, on top of everything Caulis offers (window events, input, keys, actions, commands, timers, drawings, shaders, protocols). A plugin that throws is disabled with a card, one that freezes newm is reported and interrupted and stays off at the next start, a jar that does not work leaves the one before running, and unloading takes away everything it added. `newm cmd plugin list|enable|disable|reload`, the section `plugins { }` (config.kts, config.json, config.lua, config.py), a tutorial in `docs/en/plugins.md` and `docs/ru/plugins.md`, an example of each kind in `examples/plugins/`. With no plugins nothing runs but a thread waiting for the folder to change.
+
+
+### Added
+- The launcher finds more: conversions in place (`10 km to mi`, `5 гб в мб`, `255 to hex`), open windows, emoji (`:fire`),
+  files by name anywhere in your home (`/report`) and newm's settings (`?blur`); → on a result offers what can be done with
+  it. A line at the bottom says all this while nothing is typed (`launcher { hints }`). Plugins add their own searches:
+  `LauncherProviders.register`.
+- The bar: a small graph beside the processor and memory (`topBar { systemGraph = listOf("cpu", "memory") }`), and a focus timer
+  (module `"focus"`, action `focus-timer`, `focusTimer { }`): work with do not disturb on, then a break. Plugins add
+  modules with `BarModules.register` or `BarModules.text`.
+- `pywm { maxRenderMillis = 8 }` (0 by default: off): frames begin that long before the next refresh, up to one refresh less delay; a frame that takes longer shows a refresh later.
+- `pywm { waitForClientGpu = true }` (off by default): a program's picture its GPU still draws waits for it, the one before staying on screen; one slow program does not make all windows stutter.
+- `pywm { keepPixelsSeconds = 2 }`: bars, menus and cards at rest keep their picture on the GPU only, which saves up to 33 MB for a launcher on a 4K screen. `0` keeps it also in memory, as before.
+- A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
+  blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the
+  colours menu), a focus border of flowing ice (`focus { shader = "glacier" }`), and terminal colours in
+  `~/.cache/newm/themes/glacier`. A ready configuration comes with it: `glacier/config.kts`.
+- A new moving wallpaper, `background { shader = "ice-lattice" }`: a lattice of cut six-sided ice crystals that
+  wake up near the pointer, rings of light from clicks, cracks of light along their edges. Its settings:
+  `shaderValues = mapOf("cellSize" to 1.0, "sparkle" to 1.0)`.
+
+### Fixed
+- The screenshot chooser comes in smoothly with newm's animations on (it snapped in); it is the named animation `screenshot`.
+- A window that fills the screen, made floating, no longer hangs half off the screen and under the bar: it stays around where it was, at most 80% of the screen (`view { floatShrink }`).
+
+### Changed
+- A new animation no longer waits for the one running: pressing keys quickly, the view and the windows turn towards the new place at once from where they are on the screen, without a jump (`animations { retarget = false }`: as before).
+- The battery is read every 30 s instead of every 2 s while UPower runs and tells of its changes (on some laptops each read wakes the embedded controller). Without UPower it is read as often as before.
+- The icon themes take about 5 MB less memory: only the folders with icons are remembered, not a list of every file.
+- A desktop at rest wakes less: the bars follow what they show when it changes instead of looking five times a second (still once a second for what no event tells of), and notification cards' clock runs only while there are cards.
+- Every ready configuration has every arrow set: Super+arrows go, Super+Shift+arrows move the window,
+  Super+Ctrl+arrows resize it (also Super+Ctrl+H/J/K/L), Super+Alt+arrows go across monitors and
+  Super+Shift+Ctrl+arrows take the window along. So do newm's built-in defaults and the
+  `examples/config.lua`/`config.json` (going, moving and resizing). Already copied configurations stay as they are.
+
 ## [2026-10-31, on Caulis 0.1.9]
 
 ### Added

@@ -124,6 +124,7 @@ internal class T(val caulis: Caulis, val layout: Layout, val client: Client) {
     }
 }
 
+@Suppress("UNCHECKED_CAST")
 internal fun withNewm(settings: Map<String, Any?>, setup: Caulis.() -> Unit = {}, test: (T) -> Unit) {
     assumeGpu()
     val dir = Files.createTempDirectory("newm-layout-test")
@@ -138,6 +139,12 @@ internal fun withNewm(settings: Map<String, Any?>, setup: Caulis.() -> Unit = {}
         setup()
     }
     val layout = Layout(caulis)
+    // (Plugins only in the tests that say where: no test reads a folder it did not ask for.)
+    caulis.plugins.enabled = false
+    (settings["plugins"] as? Map<String, Any?>)?.let { given ->
+        newm.plugins.setUpPlugins(caulis) { layout }
+        newm.plugins.applyPluginSettings(caulis, given)
+    }
     val started = CompletableFuture<Unit>()
     caulis.onStart { started.complete(Unit) }
     val thread = Thread.ofPlatform().start { caulis.run() }
@@ -172,6 +179,13 @@ internal class Client(val connection: Connection) : AutoCloseable {
         }
     }
     private val memory = SharedMemory.create("pictures", 512L * 512 * 4)
+
+    /** The pictures drawn from now on are all of [rgb] (each kept by the compositor once drawn: windows of their own colours). */
+    fun paint(rgb: Int) {
+        memory.write { pixels ->
+            for (k in 0 until 512L * 512) pixels.setAtIndex(java.lang.foreign.ValueLayout.JAVA_INT_UNALIGNED, k, rgb or (0xFF shl 24))
+        }
+    }
 
     inner class Window(private val surface: WlSurface, val toplevel: XdgToplevel, private val xdgSurface: XdgSurface) {
         @Volatile var width = 0

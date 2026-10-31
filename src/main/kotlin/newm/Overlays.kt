@@ -7,7 +7,6 @@ import kotlin.math.min
 
 private val log = Logger("overlay")
 
-private val confGestureBindingMoveResize = configuredValue<List<String?>>("gesture_bindings.move_resize", listOf("L", "move-1", "swipe-2"))
 
 /**
  * newm's MoveResizeFloatingOverlay: a floating view follows the mouse (until a button) or one
@@ -136,7 +135,6 @@ private val confSwipeGestureFactor = configuredValue("swipe.gesture_factor", 4.0
 private val confSwipeGridOvr = configuredValue("swipe.grid_ovr", 0.2)
 private val confSwipeGridM = configuredValue("swipe.grid_m", 1.0)
 private val confGridMinDist = configuredValue("grid.min_dist", .05)
-private val confGestureBindingSwipe = configuredValue<List<String?>>("gesture_bindings.swipe", listOf(null, "swipe-3"))
 
 /** newm's SwipeOverlay: three fingers move the view over the workspace's tiles, along one axis, snapping to whole tiles. */
 class SwipeOverlay(layout: Layout) : Overlay(layout) {
@@ -235,7 +233,6 @@ private val confZoomGridOvr = configuredValue("swipe_zoom.grid_ovr", 0.2)
 private val confZoomGridM = configuredValue("swipe_zoom.grid_m", 1.0)
 private val confZoomHyst = configuredValue("swipe_zoom.hyst", 0.2)
 private val confZoomGestureFactor = configuredValue("swipe_zoom.gesture_factor", 4.0)
-private val confGestureBindingSwipeToZoom = configuredValue<List<String?>>("gesture_bindings.swipe_to_zoom", listOf(null, "swipe-4"))
 
 /** newm's SwipeToZoomOverlay: four fingers up and down show more or fewer tiles (keeping the focused view in sight). */
 class SwipeToZoomOverlay(layout: Layout) : Overlay(layout) {
@@ -327,7 +324,6 @@ class SwipeToZoomOverlay(layout: Layout) : Overlay(layout) {
 }
 
 private val confLauncherGestureFactor = configuredValue("panels.launcher.gesture_factor", 200.0)
-private val confGestureBindingLauncher = configuredValue<List<String?>>("gesture_bindings.launcher", listOf(null, "swipe-5"))
 
 /** newm's LauncherOverlay: the launcher panel slides in (five fingers, or a key) and out again (Escape, or the gesture again). */
 class LauncherOverlay(layout: Layout) : Overlay(layout) {

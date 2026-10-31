@@ -45,7 +45,7 @@ private val confCornerRadius = configuredValue("view.corner_radius", 12.0)
  * (as Windows has them: Super+Shift+S chooses a part, Super+Print takes the screen, Print
  * chooses); screenshots { enabled = false } turns them off.
  */
-internal class Shots(private val wm: Layout) {
+internal class Shots(private val wm: Shell) {
     private val shots: Screenshots = wm.caulis.screenshots {
         // (No keys of Caulis's own: newm's keys call these.)
         keys(choose = null, screen = null, window = null, selective = null)

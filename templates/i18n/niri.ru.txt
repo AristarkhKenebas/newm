@@ -1,0 +1,16 @@
+# The notes of niri/config.kts in Russian.
+
+en: newm for people coming from niri: scrolling columns, a stack of walls per monitor, niri's keys and animations.
+ru: newm для тех, кто пришёл с niri: прокручиваемые колонки, стопка стен на каждом мониторе, клавиши и анимации niri.
+
+en: Everything below only changes what the preset gives; delete what you do not need.
+ru: Всё ниже только меняет то, что даёт пресет; лишнее можно удалить.
+
+en: Your niri configuration: its layout, binds, animations, input and outputs are taken.
+ru: Ваша конфигурация niri: из неё берутся раскладка, клавиши, анимации, ввод и мониторы.
+
+en: `newm cmd niri-import` shows what is taken and what is left out.
+ru: `newm cmd niri-import` покажет, что взято и что нет.
+
+en: Your own keys go over niri's.
+ru: Ваши клавиши важнее клавиш niri.

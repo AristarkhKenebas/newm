@@ -86,7 +86,7 @@ internal fun startTimeOfStat(stat: String): Long? =
  * (the lock screen panel asks for the user and password), org.newm.Gestures (gestures from
  * other programs). dasbus on a thread there; Caulis's own D-Bus on the compositor's thread here.
  */
-class DBusEndpoint(private val layout: Layout) {
+class DBusEndpoint(private val layout: Shell) {
     var gestureProvider: DBusGestureProvider? = null
     private var bus: dev.caulis.core.dbus.DBusScope? = null
     private val exported = ArrayList<AutoCloseable>()
@@ -264,6 +264,18 @@ fun newmCmd(args: List<String>) {
             while (true) Thread.sleep(10_000)
         }
         "launcher" -> send(mapOf("cmd" to "launcher", "app" to args.drop(1).joinToString(" ")))
+        // Lines as they come, until Ctrl+C (newm ends it soon after nobody asks).
+        "input" -> if (args.getOrNull(1) == "watch") {
+            println("Press the mouse's buttons, turn its wheels. Ctrl+C ends this. Typing keys are not shown.")
+            send(mapOf("cmd" to "input", "arg" to "start"))
+            Runtime.getRuntime().addShutdownHook(Thread({ runCatching { send(mapOf("cmd" to "input", "arg" to "stop")) } }, "newm-cmd-input"))
+            while (true) {
+                val lines = send(mapOf("cmd" to "input", "arg" to "poll"))?.get("msg")?.toString().orEmpty()
+                if (lines == "locked") println("(the screen is locked: nothing is listened to)")
+                else if (lines.isNotEmpty()) println(lines)
+                Thread.sleep(250)
+            }
+        } else println("newm cmd input watch: says which mouse buttons are pressed")
         else -> send(mapOf("cmd" to command, "arg" to args.drop(1).joinToString(" ")))?.get("msg")?.let(::println)
     }
 }

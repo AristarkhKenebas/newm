@@ -79,4 +79,14 @@ class BarReadingsTest {
         assertNull(cleanWeather("Unknown location; please try ~55.7,37.6"))
         assertNull(cleanWeather("\n\n"))
     }
+
+    @Test
+    fun `the battery is read each time unless UPower tells of it`() {
+        val second = 1_000_000_000L
+        kotlin.test.assertTrue(batteryDue(followed = false, asked = false, readAt = 5 * second, now = 6 * second))
+        kotlin.test.assertTrue(batteryDue(followed = true, asked = false, readAt = 0, now = second), "the first time")
+        kotlin.test.assertFalse(batteryDue(followed = true, asked = false, readAt = 5 * second, now = 6 * second))
+        kotlin.test.assertTrue(batteryDue(followed = true, asked = true, readAt = 5 * second, now = 6 * second), "told of a change")
+        kotlin.test.assertTrue(batteryDue(followed = true, asked = false, readAt = 5 * second, now = 35 * second), "now and then all the same")
+    }
 }

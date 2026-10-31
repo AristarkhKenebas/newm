@@ -17,6 +17,10 @@ class Workspace(
     // Hint at view.handle to focus when switching to this workspace (not guaranteed to exist anymore)
     var focusViewHint: Int? = null
 
+    // The wall's number (Super+digit) and the monitor it belongs to, by name (see [Walls]).
+    var wallNumber = 0
+    var home: String? = null
+
     fun swallow(other: Workspace): Boolean {
         if (posX + width <= other.posX) return false
         if (posY + height <= other.posY) return false

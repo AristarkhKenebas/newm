@@ -11,7 +11,7 @@ animations, input, gestures, layout, window rules, workspaces, permissions, misc
 How to read the last column: **same** — the same thing; **close** — it is there, a little
 different; **n/a** — does not fit newm, with the reason; **future** — not there yet.
 
-The biggest difference: newm has no numbered workspaces. Each monitor shows a part of an
+Numbered walls are newm's workspaces: `Super+digit`, `walls { }` (docs/en/settings.md, Walls). Each monitor shows a part of an
 endless wall of windows (zoom out to see more of it), or — with `screens { }` — the wall in
 whole screens of a few windows each, which is the closest to Hyprland's tiling.
 
@@ -28,7 +28,7 @@ whole screens of a few windows each, which is the closest to Hyprland's tiling.
 | `monitor = ...` | `output("DP-1") { ... }`, see Monitors | same |
 | `bind`, `unbind` | `bind("Super+Q", "close-window")`, `unbind("Super+Q")`, see Keys | same |
 | `windowrule`, `layerrule` | `view { rules { } }`, `windowRule { }`, `layerRule { }`, see Window rules | close |
-| `workspace = ...` | see Workspaces | n/a: no numbered workspaces |
+| `workspace = ...` | see Workspaces | `walls { keep = listOf(1, 2) }` |
 | `permission = ...` | `permissions { rule(...) }`, see Permissions | same |
 | `gesture = 3, horizontal, workspace` | `gestures { }`, see Gestures | close |
 | `device { name = ... }` | `input { device("name") { ... } }` | same |
@@ -200,7 +200,7 @@ newm's animations are named as Hyprland's, with Hyprland's curves and springs; s
 | `bindm` (mouse) | `mouse { superMove; moveButton; resizeButton }` | same |
 | `bindd` (description) | `bind(..., description = "...")`, shown by Super+/ | same |
 | `bindn`, `bindt`, `bindi`, `bindp`, `bindc`, `bindg` | — | future |
-| `workspace_back_and_forth`, `allow_workspace_cycles`, `workspace_center_on`, `hide_special_on_workspace_change` | — | n/a: no numbered workspaces |
+| `workspace_back_and_forth`, `hide_special_on_workspace_change` | `walls { backAndForth, hideSpecial }` | |
 | `pass_mouse_when_bound`, `scroll_event_delay`, `drag_threshold`, `focus_preferred_method`, `movefocus_cycles_*`, `window_direction_monitor_fallback`, `allow_pin_fullscreen`, `disable_keybind_grabbing`, `ignore_group_lock` | — | n/a or future |
 
 ## Dispatchers (what a key does)

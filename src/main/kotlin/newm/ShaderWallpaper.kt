@@ -31,7 +31,7 @@ private val log = Logger("wallpaper")
  */
 object ShaderWallpapers {
     /** newm's own, by name: in resources/newm/wallpapers. */
-    val BUILT_IN = listOf("dragon-eye", "ember-sky", "scales", "deep-forest", "molten")
+    val BUILT_IN = listOf("dragon-eye", "ember-sky", "scales", "deep-forest", "molten", "ice-lattice")
 
     // Each built-in's own settings and their defaults (what its code reads besides speed and intensity).
     private val DEFAULTS = mapOf(
@@ -40,6 +40,7 @@ object ShaderWallpapers {
         "scales" to mapOf("scaleSize" to 1.0),
         "deep-forest" to mapOf("spores" to 1.0),
         "molten" to mapOf("blobs" to 7.0),
+        "ice-lattice" to mapOf("cellSize" to 1.0, "sparkle" to 1.0),
     )
 
     /** The colours' seed with a shader wallpaper that names no colours: Jadefire's jade. */
@@ -50,9 +51,13 @@ object ShaderWallpapers {
 
     // The shader of [name] made last (a file's is followed: made once per name).
     private var made: Pair<String, WallpaperShader>? = null
+    private val pluginsMade = HashSet<String>()
 
     /** The shader for [name] (a built-in's name, or a file), its settings as configured; null if there is none such. */
     fun shader(layout: Layout, name: String): WallpaperShader? {
+        // (A plugin's went: its code with it.)
+        if (made?.first == name && name !in BUILT_IN && name in pluginsMade && name !in newm.plugins.PluginRegistry.wallpapers) made = null
+        if (name in newm.plugins.PluginRegistry.wallpapers) pluginsMade += name
         val base = made?.takeIf { it.first == name }?.second ?: make(layout, name)?.also { made = name to it } ?: return null
         val values = LinkedHashMap<String, Float>()
         DEFAULTS[name]?.forEach { (k, v) -> values[k] = v.toFloat() }
@@ -85,6 +90,10 @@ object ShaderWallpapers {
 
     private fun make(layout: Layout, name: String): WallpaperShader? {
         if (name in BUILT_IN) return builtIn(name)?.also { log.info { "Wallpaper shader: $name (newm's own)" } }
+        newm.plugins.PluginRegistry.wallpapers[name]?.let { code ->
+            log.info { "Wallpaper shader: $name (of a plugin)" }
+            return WallpaperShader(code)
+        }
         val path = layout.caulis.file(name)
         if (!java.nio.file.Files.isRegularFile(path)) {
             log.warn("The wallpaper shader \"$name\" is neither one of newm's (${BUILT_IN.joinToString()}) nor a file")

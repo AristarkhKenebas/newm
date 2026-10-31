@@ -15,21 +15,25 @@ version = "0.1.0-SNAPSHOT"
 val javaVersion = libs.versions.java.asProvider().get().toInt()
 val bytecodeVersion = libs.versions.java.bytecode.get().toInt()
 
-kotlin {
-    jvmToolchain(javaVersion)
-    compilerOptions {
-        // Set explicitly: Kotlin cannot write the toolchain's (JDK 27) bytecode yet and would fall
-        // back with a warning; java-bytecode in libs.versions.toml goes up once it can.
-        jvmTarget = JvmTarget.fromTarget(bytecodeVersion.toString())
-        // Any compiler warning fails the build (to keep the log clean); -Pnewm.strictWarnings=false to allow them.
-        allWarningsAsErrors = providers.gradleProperty("newm.strictWarnings").map { it != "false" }.orElse(true)
+// All of newm's modules (see settings.gradle.kts), this one too: the same Java, the same strictness.
+allprojects {
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension> {
+            jvmToolchain(javaVersion)
+            compilerOptions {
+                // Set explicitly: Kotlin cannot write the toolchain's (JDK 27) bytecode yet and would fall
+                // back with a warning; java-bytecode in libs.versions.toml goes up once it can.
+                jvmTarget = JvmTarget.fromTarget(bytecodeVersion.toString())
+                // Any compiler warning fails the build (to keep the log clean); -Pnewm.strictWarnings=false to allow them.
+                allWarningsAsErrors = providers.gradleProperty("newm.strictWarnings").map { it != "false" }.orElse(true)
+            }
+        }
     }
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.release = bytecodeVersion
-    // javac's warnings fail the build too (-Pnewm.strictWarnings=false: not).
-    if (providers.gradleProperty("newm.strictWarnings").orNull != "false") options.compilerArgs.add("-Werror")
+    tasks.withType<JavaCompile>().configureEach {
+        options.release = bytecodeVersion
+        // javac's warnings fail the build too (-Pnewm.strictWarnings=false: not).
+        if (providers.gradleProperty("newm.strictWarnings").orNull != "false") options.compilerArgs.add("-Werror")
+    }
 }
 
 // The Kotlin compiler's jars (hundreds of megabytes once loaded) are not on newm's class path:
@@ -59,9 +63,15 @@ configurations.runtimeClasspath {
 }
 
 dependencies {
+    implementation(project(":newm-config"))
+    implementation(project(":newm-util"))
+    implementation(project(":newm-system"))
+    implementation(project(":newm-tray"))
+    implementation(project(":newm-ui-kit"))
     implementation(libs.caulis.wm)
     implementation(libs.caulis.compose)
     implementation(libs.caulis.screenshot)
+    implementation(libs.caulis.lua)
     // config.lua.
     implementation(libs.luaj)
     // config.kts, compiled by newm itself.
@@ -296,4 +306,10 @@ tasks.startScripts {
         check(launch in withJava) { "the start script changed: newm's restart loop is not in it" }
         script.writeText(withJava.replace(launch, restart))
     }
+}
+
+// The settings pages go along: the launcher searches them ("?blur"), read only when asked.
+tasks.processResources {
+    from("docs/en/settings.md") { into("newm/docs/en") }
+    from("docs/ru/settings.md") { into("newm/docs/ru") }
 }

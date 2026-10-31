@@ -137,7 +137,7 @@ fun sessionHint(): String? {
 const val USAGE = """newm — a Wayland compositor: windows on an endless wall, made for touchpads.
 
   newm                     start newm (on a text console: the whole screen; inside a Wayland session: a window)
-  newm cmd <command>       talk to the running newm: lock, debug, config, update-config, open-launcher, clean, ...
+  newm cmd <command>       talk to the running newm: lock, debug, config, update-config, open-launcher, clean, plugin, ...
   newm install-session     add newm to the login screen's sessions (and /etc/newm: the configuration new users get);
                            without a systemd user session it starts newm inside dbus-run-session
                            (--dbus-run-session / --no-dbus-run-session: always / never)
@@ -151,13 +151,13 @@ object Templates {
     val FILES = listOf(
         "config.kts", "README.md", "examples/config.lua", "examples/config.json",
         "bars/classic.kts", "bars/waybar/config.jsonc", "bars/waybar/style.css", "showcase/config.kts",
-        "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts",
+        "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts",
     )
 
-    private val READY = listOf("showcase/config.kts", "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts")
+    private val READY = listOf("showcase/config.kts", "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts")
 
     // The ready configurations with notes of their own: their file to their table's name.
-    private val WITH_NOTES = mapOf("config.kts" to "config", "showcase/config.kts" to "showcase", "light/config.kts" to "light", "bare/config.kts" to "bare", "calm/config.kts" to "calm", "classic/config.kts" to "classic")
+    private val WITH_NOTES = mapOf("config.kts" to "config", "showcase/config.kts" to "showcase", "light/config.kts" to "light", "bare/config.kts" to "bare", "calm/config.kts" to "calm", "classic/config.kts" to "classic", "glacier/config.kts" to "glacier", "niri/config.kts" to "niri")
 
     /** The ready configurations to choose from, those not in [dir] yet (a newer newm brought them; what is there stays). */
     fun addReadyOnes(dir: Path, language: String = TemplateText.systemLanguage()) {

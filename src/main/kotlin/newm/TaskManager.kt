@@ -83,7 +83,7 @@ private val confConfirm = configuredValue("task_manager.confirm", true)
  * Nothing exists while it is closed: the widget, its scene and its reads of /proc begin with
  * [open] and end with [close]. It is drawn when its numbers change, every `refresh` seconds.
  */
-internal class TaskManager(private val wm: Layout) {
+internal class TaskManager(private val wm: Shell) {
     private var widget: ComposeWidget? = null
     private var added: AutoCloseable? = null
     private var motion: AutoCloseable? = null

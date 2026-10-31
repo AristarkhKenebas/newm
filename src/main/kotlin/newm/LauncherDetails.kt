@@ -11,10 +11,9 @@ private val log = Logger("launcher")
 
 // launcher { details = true; detailKinds = listOf("app", "file"); openWithMost = 6; photoTypes = listOf(...) }
 private val confDetails = configuredValue("panels.launcher.details", true)
-private val confDetailKinds = configuredValue("panels.launcher.detail_kinds", listOf("app", "file"))
+private val confDetailKinds = configuredValue("panels.launcher.detail_kinds", listOf("app", "file", "calc"))
 private val confOpenWithMost = configuredValue("panels.launcher.open_with_most", 6)
 private val confPhotoTypes = configuredValue("panels.launcher.photo_types", listOf("jpg", "jpeg", "png", "webp", "gif", "bmp"))
-private val confOpenWith = configuredValue("panels.launcher.open_with", "xdg-open")
 private val confProviders = configuredValue("panels.launcher.detail_providers", emptyMap<String, Any?>())
 
 /** Something the detail panel of a launcher result can do: a line in its list of actions. */
@@ -47,10 +46,11 @@ fun interface LauncherDetailProvider {
 internal object LauncherDetails {
 
     /** Whether a result of [kind] has a panel at all (asked on each key: looks at nothing but the settings). */
-    fun available(kind: String): Boolean = confDetails() && (kind in confDetailKinds() || kind in confProviders())
+    fun available(kind: String): Boolean = confDetails() && (kind in confDetailKinds() || kind in confProviders() || newm.plugins.PluginRegistry.panels.containsKey(kind) || LauncherProviders.detailOf(kind) != null)
 
     /** The panel of [result]; on any thread but the compositor's. */
     fun of(result: DesktopApp, clipboard: (Layout, String) -> Unit, apps: List<DesktopApp>): LauncherDetail? {
+        newm.plugins.PluginRegistry.panels[result.kind]?.detail(result)?.let { return it }
         val own = confProviders()[result.kind]
         if (own != null) {
             val provider = own as? LauncherDetailProvider
@@ -58,11 +58,15 @@ internal object LauncherDetails {
             val made = runCatching { provider?.detail(result) }.onFailure { log.warn("A detail provider of the configuration failed: $it") }.getOrNull()
             if (made != null) return made
         }
+        LauncherProviders.detailOf(result.kind)?.let { provider ->
+            return runCatching { provider(result) }.onFailure { log.warn("A provider's panel failed: $it") }.getOrNull()
+        }
         if (result.kind !in confDetailKinds()) return null
         return runCatching {
             when (result.kind) {
                 "file" -> fileDetail(result, clipboard, apps)
                 "app" -> programDetail(result)
+                "calc" -> sumDetail(result, clipboard)
                 else -> null
             }
         }.onFailure { log.warn("A result's details cannot be read: $it") }.getOrNull()
@@ -92,6 +96,21 @@ internal object LauncherDetails {
         if (folder != null) actions += LauncherDetailAction(tr("Show the folder"), run = { l -> l.launch("${confOpenWith()} ${shellQuoted(folder.toString())}") })
         actions += LauncherDetailAction(tr("Copy the path"), run = { l -> clipboard(l, path.toString()) })
         return LauncherDetail(result.name, result.comment, picture = path.takeIf { isPhoto(it.toString()) }, facts = facts, actions = actions)
+    }
+
+    // A sum's result in other forms: whole numbers in the other bases, the rest rounded; each copied by Enter.
+    private fun sumDetail(result: DesktopApp, clipboard: (Layout, String) -> Unit): LauncherDetail {
+        val value = result.name.removePrefix("= ")
+        val number = value.toDoubleOrNull()
+        val forms = ArrayList<String>()
+        forms += value
+        if (number != null && number == Math.rint(number) && kotlin.math.abs(number) < 1e15) {
+            for (base in listOf(16, 8, 2)) forms += UnitConverter.baseText(number.toLong(), base)
+        } else if (number != null) {
+            forms += String.format(java.util.Locale.ROOT, "%.2f", number)
+            forms += String.format(java.util.Locale.ROOT, "%e", number)
+        }
+        return LauncherDetail(result.name, "", actions = forms.map { f -> LauncherDetailAction(f, run = { l -> clipboard(l, f) }) })
     }
 
     private fun programDetail(result: DesktopApp): LauncherDetail {

@@ -6,13 +6,23 @@ newm is Kotlin, on the [Caulis](https://github.com/AristarkhKenebas/caulis) comp
 library.
 
 ```
-src/main/kotlin/newm/   newm itself: the layout, gestures, overlays, bar, lock screen, launcher
+src/main/kotlin/newm/   the compositor itself: the layout (Layout*.kt), windows (View*.kt), gestures,
+                        overlays, bar, lock screen, launcher, config.kts's DSL (NewmDsl.kt, Dsl*.kt)
+api/newm-config/        settings by dotted path, JSON, key notation
+api/newm-util/          small helpers: the words, the template's text, running a command
+services/newm-system/   battery, network, Wi-Fi, Bluetooth, sound, power profiles, media (D-Bus)
+services/newm-tray/     the tray's watcher and items (D-Bus)
+ui/newm-ui-kit/         icons, shared by views and services
 templates/              what newm writes to ~/.config/newm (config.kts, examples, bars)
 nix/                    the package (package.nix, deps.json), the NixOS and home-manager modules
 docs/                   this documentation (en, ru)
 dev/newm-dev            newm from its sources, for working on newm inside newm
 legacy/                 the original Python newm, for reference
 ```
+
+Bars, panels and services reach the window manager through the `Shell` interface
+(`Shell.kt`), never `Layout`: what config.kts gets stays `Layout`, and `forConfigured()` is the one
+place the two meet. A module knows nothing of the ones above it; each has a README.md.
 
 ## Build and test
 

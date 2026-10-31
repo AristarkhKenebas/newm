@@ -50,7 +50,7 @@ the screen, half each. Logo+S again gives each the whole screen back. Another wa
 | Logo+T | the next window of a stack (windows on the same tiles) |
 | Logo (tapped alone) | the overview: every window at once |
 | Logo+− / Logo+= (or U / N) | zoom out (see more windows) / in |
-| Logo+0 | fit: the window fills the screen |
+| Logo+Shift+F | fit: the window fills the screen |
 | Logo+S | **two windows side by side** on one screen (the focused one and its neighbour), and back |
 | Logo+Shift+H / J / K / L (or arrows) | move the window on the wall |
 | Logo+Ctrl+H / J / K / L (or arrows) | make the window narrower / taller / shorter / wider, by tiles |
@@ -284,7 +284,7 @@ algorithm. What is different on purpose:
 - **Bars at the left or right** of the screen keep their room too.
 - Fullscreen left by moving or zooming away tells the program it is not fullscreen any more.
 - Additions that change nothing by default: `view { fillFirst, resizePushes, crispResize,
-  fitDrawnSize, fade, unfocusedOpacity }`, `fitFocusedView` (Logo+0), `sideBySide` (Logo+S),
+  fitDrawnSize, fade, unfocusedOpacity }`, `fitFocusedView` (Logo+Shift+F), `sideBySide` (Logo+S),
   special workspaces, scratchpads, the bar, lock screen, launcher, notifications, clipboard,
   screenshots, animations by name and autostart.
 

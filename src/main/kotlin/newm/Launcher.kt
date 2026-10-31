@@ -1,12 +1,10 @@
 package newm
 
+import newm.bar.forConfigured
 import newm.ui.kit.*
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -24,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
@@ -37,11 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -61,188 +55,38 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.caulis.core.appearance.ColorScheme
 import dev.caulis.log.Logger
 import newm.bar.BarColors
-import newm.bar.IconTheme
 import androidx.compose.foundation.gestures.scrollBy
 import kotlinx.coroutines.launch
-import java.nio.file.Files
-import java.nio.file.Path
 
 private val log = Logger("launcher")
 
 // launcher { frequent = 6; remember = true; hide = listOf(...); runTyped = false; entries { }; keys { } }
 private val confFrequent = configuredValue("panels.launcher.frequent", 6)
-private val confRemember = configuredValue("panels.launcher.remember", true)
+internal val confRemember = configuredValue("panels.launcher.remember", true)
 private val confHide = configuredValue("panels.launcher.hide", emptyList<String>())
 private val confRunTyped = configuredValue("panels.launcher.run_typed", false)
 private val confEntries = configuredValue("panels.launcher.entries", emptyList<Map<String, Any?>>())
 private val confKeys = configuredValue("panels.launcher.keys", emptyMap<String, Any?>())
 // launcher { typos = 1 }: how many letters a word typed may have wrong and still find (0: none).
-private val confTypos = configuredValue("panels.launcher.typos", 1)
+internal val confTypos = configuredValue("panels.launcher.typos", 1)
 // launcher { search = listOf(...) }: what the search finds besides programs.
-internal val LAUNCHER_SOURCES = listOf("programs", "actions", "files", "calculator", "command")
+internal val LAUNCHER_SOURCES = listOf("programs", "actions", "files", "calculator", "command") + LauncherBuiltins.NAMES
 private val confSearch = configuredValue("panels.launcher.search", LAUNCHER_SOURCES)
-private val confCommandPrefix = configuredValue("panels.launcher.command_prefix", ">")
+internal val confCommandPrefix = configuredValue("panels.launcher.command_prefix", ">")
 private val confRecentFiles = configuredValue("panels.launcher.recent_files", 200)
-private val confOpenWith = configuredValue("panels.launcher.open_with", "xdg-open")
-private val confPerKind = configuredValue("panels.launcher.per_kind", 6)
+internal val confOpenWith = configuredValue("panels.launcher.open_with", "xdg-open")
+internal val confPerKind = configuredValue("panels.launcher.per_kind", 6)
 // launcher { pinned = listOf("firefox", "foot"); recent = 0 }: programs always first, and those started last.
 private val confPinned = configuredValue("panels.launcher.pinned", emptyList<String>())
 private val confRecent = configuredValue("panels.launcher.recent", 0)
 // launcher { view = "list" }: "list" (newm's), "grid" (pages of icons), "categories" (XDG categories beside the list); compact: smaller rows.
-private val confView = configuredValue("panels.launcher.view", "list")
+internal val confView = configuredValue("panels.launcher.view", "list")
 private val confCompact = configuredValue("panels.launcher.compact", false)
 private val confGridColumns = configuredValue("panels.launcher.grid_columns", 6)
 private val confGridRows = configuredValue("panels.launcher.grid_rows", 4)
 private val confCategories = configuredValue<Map<String, Any?>>("panels.launcher.categories", DEFAULT_LAUNCHER_CATEGORIES)
-
-/** The launcher's view now: "list", "grid" or "categories" (anything else: list). */
-internal fun launcherView(): String = confView().trim().lowercase().takeIf { it in setOf("list", "grid", "categories") } ?: "list"
-
-/**
- * What a key of `launcher { keys { "C-n" { next() } } }` can do: choose the next or the
- * previous entry, the first or the last, start the chosen one, run what was typed as a
- * command, close the launcher.
- */
-class LauncherControl internal constructor(
-    private val step: (Int) -> Unit,
-    private val jump: (Boolean) -> Unit,
-    private val startChosen: () -> Unit,
-    private val runText: () -> Unit,
-    private val closeIt: () -> Unit,
-    private val showDetails: () -> Unit = {},
-    private val closeDetails: () -> Unit = {},
-) {
-    fun next() = step(1)
-    fun previous() = step(-1)
-    fun first() = jump(true)
-    fun last() = jump(false)
-    fun start() = startChosen()
-    fun runTyped() = runText()
-    fun close() = closeIt()
-    /** The chosen result's detail panel opens (or closes): see launcher { details }. */
-    fun details() = showDetails()
-    fun back() = closeDetails()
-
-    companion object {
-        /** A launcher action by its name in config.json / config.lua ("next", "previous", "run_typed", ...), or null. */
-        fun byName(name: String): ((LauncherControl) -> Unit)? = when (name.trim().replace('-', '_').lowercase()) {
-            "next", "down" -> { c -> c.next() }
-            "previous", "prev", "up" -> { c -> c.previous() }
-            "first" -> { c -> c.first() }
-            "last" -> { c -> c.last() }
-            "start", "choose" -> { c -> c.start() }
-            "run_typed", "runtyped", "run" -> { c -> c.runTyped() }
-            "close", "exit" -> { c -> c.close() }
-            "details" -> { c -> c.details() }
-            "back" -> { c -> c.back() }
-            else -> null
-        }
-    }
-}
-
-/** Whether the key event [e] is [combo] in newm's notation ("C-n", "C-S-Tab", "A-j"; "C-N" is "C-S-n"). */
-internal fun keyEventIs(combo: String, e: androidx.compose.ui.input.key.KeyEvent): Boolean {
-    val parts = combo.trim().split('-')
-    if (parts.isEmpty() || parts.last().isEmpty()) return false
-    val mods = parts.dropLast(1).toMutableSet()
-    var name = parts.last()
-    if (name.length == 1 && name[0].isLetter() && name != name.lowercase()) {
-        mods += "S"
-        name = name.lowercase()
-    }
-    val key = composeKeyOf(name) ?: return false
-    return e.key == key && e.isCtrlPressed == ("C" in mods) && e.isShiftPressed == ("S" in mods) &&
-        e.isAltPressed == ("A" in mods || "1" in mods) && e.isMetaPressed == ("L" in mods)
-}
-
-private val LETTER_KEYS = listOf(Key.A, Key.B, Key.C, Key.D, Key.E, Key.F, Key.G, Key.H, Key.I, Key.J, Key.K, Key.L, Key.M,
-    Key.N, Key.O, Key.P, Key.Q, Key.R, Key.S, Key.T, Key.U, Key.V, Key.W, Key.X, Key.Y, Key.Z)
-private val DIGIT_KEYS = listOf(Key.Zero, Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
-
-// A key's name (xkb's, as in keys { }) as Compose knows it.
-private fun composeKeyOf(name: String): Key? = when {
-    name.length == 1 && name[0] in 'a'..'z' -> LETTER_KEYS[name[0] - 'a']
-    name.length == 1 && name[0] in '0'..'9' -> DIGIT_KEYS[name[0] - '0']
-    else -> when (name.lowercase()) {
-        "tab" -> Key.Tab
-        "return", "enter" -> Key.Enter
-        "escape", "esc" -> Key.Escape
-        "up" -> Key.DirectionUp
-        "down" -> Key.DirectionDown
-        "left" -> Key.DirectionLeft
-        "right" -> Key.DirectionRight
-        "home" -> Key.MoveHome
-        "end" -> Key.MoveEnd
-        "prior", "page_up", "pageup" -> Key.PageUp
-        "next", "page_down", "pagedown" -> Key.PageDown
-        "delete" -> Key.Delete
-        "backspace" -> Key.Backspace
-        "space" -> Key.Spacebar
-        else -> null
-    }
-}
-
-/** How often each program was started from the launcher (~/.local/state/newm/launcher.json): the frequent ones come first. */
-internal object LaunchCounts {
-    /** How many of the programs started last are kept (launcher { recent } shows up to so many). */
-    const val RECENT_KEPT = 24
-
-    private val file: Path by lazy {
-        val state = System.getenv("XDG_STATE_HOME")?.takeIf { it.startsWith("/") } ?: "${System.getenv("HOME") ?: System.getProperty("user.home")}/.local/state"
-        Path.of(state, "newm", "launcher.json")
-    }
-    private val counts: MutableMap<String, Int> by lazy {
-        try {
-            Json.parseObject(Files.readString(file)).mapValuesTo(HashMap()) { (it.value as? Number)?.toInt() ?: 0 }
-        } catch (_: Exception) {
-            HashMap()
-        }
-    }
-
-    fun of(app: DesktopApp): Int = if (!confRemember()) 0 else counts[app.id.ifEmpty { app.name }] ?: 0
-
-    // The programs started last, newest first (~/.local/state/newm/launcher-recent.json; kept only with remember).
-    private val recentFile: Path by lazy { file.resolveSibling("launcher-recent.json") }
-    private val recentIds: MutableList<String> by lazy {
-        try {
-            Json.parseArray(Files.readString(recentFile)).mapNotNullTo(ArrayList()) { it as? String }
-        } catch (_: Exception) {
-            ArrayList()
-        }
-    }
-
-    /** The programs started last (their ids, newest first), at most [most]. */
-    fun recent(most: Int): List<String> = if (!confRemember() || most <= 0) emptyList() else recentIds.take(most)
-
-    fun started(app: DesktopApp) {
-        // launcher { remember = false }: nothing written, nothing counted.
-        if (!confRemember()) return
-        val key = app.id.ifEmpty { app.name }
-        counts[key] = (counts[key] ?: 0) + 1
-        // (The newest first; only as many kept as could ever be shown.)
-        recentIds.remove(key)
-        recentIds.add(0, key)
-        while (recentIds.size > RECENT_KEPT) recentIds.removeAt(recentIds.size - 1)
-        try {
-            privateFolder(file.parent)
-            Files.writeString(recentFile, Json.write(recentIds))
-            Files.writeString(file, Json.write(counts))
-        } catch (e: Exception) {
-            log.warn("The launcher's counts cannot be kept: $e")
-        }
-    }
-}
-
-// What the search finds now (launcher { search }): see [universalResults].
-private fun searchEverything(all: List<DesktopApp>, query: String, sources: Set<String>, files: List<RecentFile>): List<DesktopApp> =
-    universalResults(all, if ("actions" in sources) launcherActions() else emptyList(), files, query, sources,
-        confTypos(), confPerKind(), confCommandPrefix(), confOpenWith(), copy = { l, text ->
-            log.info { "The sum's result copied" }
-            l.caulis.clipboard.setClipboard(dev.caulis.core.TextOnClipboard(text))
-        })
 
 /**
  * newm's launcher (Logo+D, five fingers): a search in the upper middle of the screen. Type a
@@ -250,7 +94,7 @@ private fun searchEverything(all: List<DesktopApp>, query: String, sources: Set<
  * Logo+D again closes it. With nothing typed: the programs you start most, then all.
  */
 @Composable
-internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, closing: Boolean = false) {
+internal fun LauncherPanel(wm: Shell, apps: List<DesktopApp>, opened: Int, closing: Boolean = false) {
     val colors = wm.barModel.colorsNow()
     // (What was typed and where the caret is: Right at its end opens a panel, elsewhere it moves the caret.)
     var field by remember(opened) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue("")) }
@@ -313,11 +157,13 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
     // What is typed, read as graphs (launcher { graphs { } }): see LauncherGraphs.
     val graphQuery = remember(query) { LauncherGraphs.read(query) }
     LauncherGraphDriver(extras, query, graphQuery)
-    val shown = remember(all, query, recentFiles, graphQuery) {
+    // What the slow searches found for what is typed (see LauncherProviders).
+    val slowFound = rememberSlowResults(wm, query, sources)
+    val shown = remember(all, query, recentFiles, graphQuery, slowFound) {
         if (query.isBlank()) {
             if (frequentMost > 0) all.sortedWith(compareByDescending<DesktopApp> { it.id == "entry:reopen" }.thenByDescending { LaunchCounts.of(it) }.thenBy { it.name.lowercase() })
             else all.sortedWith(compareByDescending<DesktopApp> { it.id == "entry:reopen" }.thenBy { it.name.lowercase() })
-        } else listOfNotNull(graphQuery?.takeIf { it.curves.isNotEmpty() }?.let { LauncherGraphs.resultFor(query) }) + searchEverything(all, query, sources, recentFiles.orEmpty())
+        } else listOfNotNull(graphQuery?.takeIf { it.curves.isNotEmpty() }?.let { LauncherGraphs.resultFor(query) }) + searchEverything(all, query, sources, recentFiles.orEmpty(), wm, slowFound)
     }
     val kindsShown = remember(shown) { shown.map { it.group }.distinct().size }
     val frequent = if (query.isBlank() && frequentMost > 0 && shown.firstOrNull()?.id != "entry:reopen") shown.takeWhile { LaunchCounts.of(it) > 0 }.take(frequentMost).size else 0
@@ -375,7 +221,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
             // (A file's name or a command typed is nobody's business in the log: only what kind it was.)
             log.info { if (app.kind == "entry") "Launcher entry: ${app.name}" else "Launcher: a result of kind ${app.kind}" }
             wm.exitOverlay()
-            run(wm)
+            run(wm.forConfigured())
         } else {
             log.info { "Starting ${app.name}" }
             wm.launchApp(app.command)
@@ -464,7 +310,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
                                 }
                                 if (e.key == Key.Enter || e.key == Key.NumPadEnter) actions.getOrNull(extras.actionAt)?.let { action ->
                                     wm.exitOverlay()
-                                    action.run(wm)
+                                    action.run(wm.forConfigured())
                                     return@onPreviewKeyEvent true
                                 }
                             } else if (e.key == Key.DirectionRight && atEnd && (ctrl || plain && !grid && !(byCategory && query.isEmpty()))) {
@@ -580,6 +426,7 @@ internal fun LauncherPanel(wm: Layout, apps: List<DesktopApp>, opened: Int, clos
             LauncherDetailSide(extras, colors, text, wm)
             }
             }
+            if (query.isEmpty() && confLauncherHints()) LauncherHints(sources, colors, text)
         }
     }
 }
@@ -591,7 +438,7 @@ private fun Label(title: String, colors: BarColors) {
 }
 
 @Composable
-private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Layout, intro: Int, compact: Boolean = false, onHover: () -> Unit, onClick: () -> Unit, onDetails: (() -> Unit)? = null) {
+private fun AppRow(app: DesktopApp, selected: () -> Boolean, colors: BarColors, text: TextStyle, icons: MutableMap<String, ImageBitmap?>, wm: Shell, intro: Int, compact: Boolean = false, onHover: () -> Unit, onClick: () -> Unit, onDetails: (() -> Unit)? = null) {
     // The first rows come in one after another ([intro]: its place; -1: shown at once).
     // (Without the animation "launcherList": all there at once.)
     val coming = intro >= 0 && NewmAnimations["launcherList"].on
