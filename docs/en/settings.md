@@ -42,7 +42,7 @@ setting in use.
 | `pauseAfter` | `120` | it stands still after so many seconds without input (`0`: never), and while the screen is dimmed |
 | `resolution` | `0` | how sharp: `1.0` every pixel, `0.5` half each way (a quarter of the GPU's work); `0`: 1.0 up to 2560x1600, 0.5 above |
 | `speed`, `intensity` | `1.0`, `1.0` | its pace and its strength |
-| `shaderValues` | the shader's | its own settings by name: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7) |
+| `shaderValues` | the shader's | its own settings by name: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7); ice-lattice `cellSize` (1), `sparkle` (1) |
 | `shaderColors` | the shader's | its colours: jade, amber, ember, the dark (`listOf("#3ddc97", "#f2b33d", "#e8552d", "#060908")`) |
 
 ## warmup { }

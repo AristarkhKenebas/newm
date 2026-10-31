@@ -43,7 +43,7 @@
 | `pauseAfter` | `120` | замирают через столько секунд без ввода (`0`: никогда) и пока экран притушен |
 | `resolution` | `0` | чёткость: `1.0` — каждый пиксель, `0.5` — вдвое меньше по каждой стороне (четверть работы видеокарты); `0`: 1.0 до 2560x1600, 0.5 больше |
 | `speed`, `intensity` | `1.0`, `1.0` | их темп и яркость |
-| `shaderValues` | свои у шейдера | его собственные настройки по имени: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7) |
+| `shaderValues` | свои у шейдера | его собственные настройки по имени: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7); ice-lattice `cellSize` (1), `sparkle` (1) |
 | `shaderColors` | свои у шейдера | его цвета: нефрит, янтарь, угли, тьма (`listOf("#3ddc97", "#f2b33d", "#e8552d", "#060908")`) |
 
 ## warmup { }

@@ -29,6 +29,15 @@ window gets its new size, so it stays usable. Tap Logo alone to see all of them 
 <p align="center"><img src="docs/assets/wallpapers/dragon-eye.webp" alt="The dragon-eye wallpaper following the pointer" width="560"><br>
 <sub>A moving wallpaper that follows the pointer, in newm's own <a href="docs/en/brand.md">Jadefire</a> look — <a href="docs/en/showcase.md">the showcase configuration</a></sub></p>
 
+## Ready looks
+
+One file each, with a note on every line. Copy one over your `config.kts` and save.
+
+<table>
+<tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/showcase.png" alt="showcase"></a><br><sub><b>showcase</b>: the dragon's eye, everything at the max</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/glacier.png" alt="glacier"></a><br><sub><b>glacier</b>: blue ice that wakes under the pointer</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/light.png" alt="light"></a><br><sub><b>light</b>: small and fast</sub></td></tr>
+<tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/calm.png" alt="calm"></a><br><sub><b>calm</b>: quiet colours, slow movement</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/classic.png" alt="classic"></a><br><sub><b>classic</b>: one solid strip, as always</sub></td><td width="33%" align="center"><sub><b>bare</b>: only windows, no bar, about 200 MB idle</sub><br><br><a href="docs/en/templates.md">All of them →</a></td></tr>
+</table>
+
 ## What it has
 
 - **Touchpad gestures** that follow your fingers: move, zoom, the overview, the launcher.
