@@ -17,6 +17,7 @@ internal object NiriPreset {
     /** niri's defaults in newm's names. */
     val SETTINGS: Map<String, Any?> = mapOf(
         "screens" to mapOf("enabled" to false),
+        "mouse" to mapOf("defaults" to false),
         "columns" to mapOf(
             "enabled" to true, "gaps" to 16.0, "default_width" to 0.5, "preset_widths" to listOf(1.0 / 3, 0.5, 2.0 / 3),
             "preset_heights" to listOf(1.0 / 3, 0.5, 2.0 / 3), "center_focused" to "never", "always_center_single" to false,

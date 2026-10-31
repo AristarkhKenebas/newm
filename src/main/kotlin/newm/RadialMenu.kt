@@ -44,7 +44,8 @@ object RadialItems {
         return AutoCloseable { added -= item }
     }
 
-    internal fun added(): List<RadialItem> = added.toList()
+    internal fun added(): List<RadialItem> =
+        added + newm.plugins.PluginRegistry.radial.map { RadialItem(it.label, it.icon, it.action) }
 }
 
 /** Which sector a direction falls in: the first straight up, then clockwise. */

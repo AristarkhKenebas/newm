@@ -324,7 +324,7 @@ mouse {
 
     // Any button or wheel, with any keys. `newm cmd input watch` says what each button is called.
     // Usual ones, without a line here: Super + side wheel goes along the screens (with Shift the
-    // window goes along, with Ctrl it gets wider); Super + thumb buttons too. Alone they stay the programs'.
+    // window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
     // defaults = false                     // none of these usual ones
     // bind("Super+WheelClick", "overview")
     // bind("ThumbBack", "launch", "foot", pass = true)   // the program gets the press as well

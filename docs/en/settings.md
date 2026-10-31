@@ -391,6 +391,10 @@ newm's own launcher:
 | `findRoots` | `listOf("~")` | where it looks |
 | `findSkip` | `listOf("node_modules", "build", "target", "__pycache__", "venv")` | folders it does not enter |
 | `findMost` | `40000` | how many names it looks at, at most |
+| `findFound` | `200` | how many files one search finds at most |
+| `emojiMost` | `60` | how many emoji one search shows at most |
+| `settingsMost` | `30` | how many settings one search shows at most |
+| `slowAfterMillis` | `150` | milliseconds typed text rests before the slow searches start |
 | `settingsPrefix` | `"?"` | `?blur` searches these settings (this page, in your language); Enter copies a line for the configuration; Right offers to open it |
 | `recent` | `0` | how many of the programs you started last come next (after the pinned ones); `0`: none. Kept in `~/.local/state/newm/launcher-recent.json` only with `remember` |
 | `details` | `true` | → on a result opens its detail panel beside the list instead of starting it (← or Escape go back, Enter still starts it, Tab goes through the panel's actions; the panel follows ↑ and ↓). A photo: a quick look and its facts; other files: size, date, type, "open with", the folder, copy the path; a program: its own actions (New Window, ...), categories, command. With a caret inside what you typed → moves the caret as always. In the grid and the categories Ctrl+→ opens it |
@@ -454,7 +458,7 @@ The keys' help (Logo+/): the groups beside the list, a search, and every key tha
 | `sideListFrom` | `620` | from this width on the groups stand beside the list |
 | `stackBelow` | `440` | with a list narrower than this, a line's keys stand under its words |
 | `pressToFind` | `true` | a key with Super finds its line; `false`: it closes the help |
-| `enterRuns` | `true` | Enter (or the small arrow on the chosen line) does what the line says; lines of the mouse, of menus and of Caulis's own keys only tell |
+| `enterRuns` | `false` | Enter (or the small arrow on the chosen line) does what the line says; lines of the mouse, of menus and of Caulis's own keys only tell |
 | `neverRun` | `listOf("logout")` | actions Enter never does, by name |
 | `hide` | none | groups left out, by name (`"launcher"`, `"chooser"`, `"clipboard_history"`, `"mouse"`, ...) or title |
 | `releaseSeconds` | `5` | seconds after closing until its scene goes and its memory is given back (`0`: as any menu, `keepHiddenMenusSeconds`) |

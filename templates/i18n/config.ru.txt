@@ -1040,8 +1040,8 @@ ru: Любая кнопка или колесо с любыми клавишам
 en: Usual ones, without a line here: Super + side wheel goes along the screens (with Shift the
 ru: Обычные, и без строки здесь: Super + боковое колесо идёт по экранам (с Shift
 
-en: window goes along, with Ctrl it gets wider); Super + thumb buttons too. Alone they stay the programs'.
-ru: окно едет следом, с Ctrl становится шире); Super + кнопки под большим пальцем тоже. Без Super они остаются программам.
+en: window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
+ru: окно едет следом, с Ctrl становится шире); Super + кнопки под большим пальцем идут по стенам. Без Super они остаются программам.
 
 en: none of these usual ones
 ru: без этих обычных привязок

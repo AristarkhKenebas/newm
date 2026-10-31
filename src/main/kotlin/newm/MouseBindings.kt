@@ -35,8 +35,8 @@ internal val MOUSE_DEFAULTS: Map<String, Map<String, Any?>> = run {
         "Super+Shift+WheelRight" to a("window-to-next-screen", 150),
         "Super+Ctrl+WheelLeft" to a("window-narrower", 80),
         "Super+Ctrl+WheelRight" to a("window-wider", 80),
-        "Super+ThumbBack" to a("previous-screen"),
-        "Super+ThumbForward" to a("next-screen"),
+        "Super+ThumbBack" to a("previous-wall"),
+        "Super+ThumbForward" to a("next-wall"),
     )
 }
 

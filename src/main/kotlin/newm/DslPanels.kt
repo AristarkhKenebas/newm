@@ -252,6 +252,18 @@ class LauncherPanelSection internal constructor(values: MutableMap<String, Any?>
     var findSkip by setting<List<String>>("find_skip")
     var findMost by setting<Int>("find_most")
 
+    /** How many files one search by name finds at most (200). */
+    var findFound by setting<Int>("find_found")
+
+    /** How many emoji one search shows at most (60). */
+    var emojiMost by setting<Int>("emoji_most")
+
+    /** How many settings one search shows at most (30). */
+    var settingsMost by setting<Int>("settings_most")
+
+    /** Milliseconds typed text rests before the slow searches (files) start (150). */
+    var slowAfterMillis by setting<Long>("slow_after_ms")
+
     /** What starts a command in the search ("> htop"); "" for none. */
     var commandPrefix by setting<String>("command_prefix")
 

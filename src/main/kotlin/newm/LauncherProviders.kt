@@ -91,7 +91,7 @@ internal fun rememberSlowResults(wm: Shell, query: String, sources: Set<String>)
             if (found.isNotEmpty()) found = emptyList()
             return@LaunchedEffect
         }
-        kotlinx.coroutines.delay(SLOW_AFTER_MILLIS)
+        kotlinx.coroutines.delay(confSlowAfter())
         val job = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
         val results = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             asked.flatMap { (p, text) -> LauncherProviders.ask(p, LauncherAsk(text, wm, cancelled = { job?.isActive != true })) }
@@ -101,7 +101,7 @@ internal fun rememberSlowResults(wm: Shell, query: String, sources: Set<String>)
     return found
 }
 
-private const val SLOW_AFTER_MILLIS = 150L
+private val confSlowAfter = configuredValue("panels.launcher.slow_after_ms", 150L)
 
 /** With nothing typed: what the search can do, in a few words. */
 @androidx.compose.runtime.Composable

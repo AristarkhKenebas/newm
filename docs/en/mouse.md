@@ -69,7 +69,7 @@ The usual ones, without any line of yours:
 | Super + `WheelLeft` / `WheelRight` | previous and next screen (150 ms apart: a free-spinning wheel does not race) |
 | Super+Shift + `WheelLeft` / `WheelRight` | the window onto the previous or next screen |
 | Super+Ctrl + `WheelLeft` / `WheelRight` | the window narrower or wider |
-| Super + `ThumbBack` / `ThumbForward` | previous and next screen |
+| Super + `ThumbBack` / `ThumbForward` | previous and next wall |
 
 Alone, the side wheel scrolls in the program and the thumb buttons go back and forward in it.
 

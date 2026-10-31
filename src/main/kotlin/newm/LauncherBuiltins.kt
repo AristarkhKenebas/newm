@@ -17,6 +17,9 @@ internal val confFindPrefix = configuredValue("panels.launcher.find_prefix", "/"
 private val confFindRoots = configuredValue("panels.launcher.find_roots", listOf("~"))
 private val confFindSkip = configuredValue("panels.launcher.find_skip", listOf("node_modules", "build", "target", "__pycache__", "venv"))
 private val confFindMost = configuredValue("panels.launcher.find_most", 40_000)
+private val confFindFound = configuredValue("panels.launcher.find_found", 200)
+private val confEmojiMost = configuredValue("panels.launcher.emoji_most", 60)
+private val confSettingsMost = configuredValue("panels.launcher.settings_most", 30)
 internal val confSettingsPrefix = configuredValue("panels.launcher.settings_prefix", "?")
 
 /** [text] on the clipboard. */
@@ -90,7 +93,7 @@ internal object LauncherBuiltins {
 
     fun emoji(text: String): List<DesktopApp> {
         val words = text.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        return EmojiTable.rows().asSequence().filter { row -> words.all { w -> LauncherSearch.variants(w).any { it in row.words } } }.take(60).map { row ->
+        return EmojiTable.rows().asSequence().filter { row -> words.all { w -> LauncherSearch.variants(w).any { it in row.words } } }.take(confEmojiMost()).map { row ->
             DesktopApp(row.words.substringBefore(',').ifBlank { row.emoji }, row.words.substringAfter(',', "").trim(), row.emoji, "", id = "emoji:${row.emoji}", kind = "emoji", run = { l -> emojiChosen(l, row.emoji) })
         }.toList()
     }
@@ -112,7 +115,7 @@ internal object LauncherBuiltins {
         val home = (System.getenv("HOME") ?: System.getProperty("user.home")).orEmpty().trimEnd('/')
         val roots = confFindRoots().map { Path.of(if (it == "~" || it.startsWith("~/")) home + it.drop(1) else it) }
         val quoted = confOpenWith()
-        return FileFinder.find(roots, ask.text, confFindSkip().toSet(), confFindMost(), 200, ask.cancelled).sortedBy { it.fileName.toString().length }.take(confPerKind().coerceAtLeast(1) * 4).map { p ->
+        return FileFinder.find(roots, ask.text, confFindSkip().toSet(), confFindMost(), confFindFound(), ask.cancelled).sortedBy { it.fileName.toString().length }.take(confPerKind().coerceAtLeast(1) * 4).map { p ->
             val folder = p.parent?.toString().orEmpty()
             DesktopApp(p.fileName.toString(), if (home.isNotEmpty() && folder.startsWith(home)) "~" + folder.removePrefix(home) else folder, p.toString(), "", id = "file:$p", kind = "file",
                 run = { l -> l.launch("$quoted ${shellQuoted(p.toString())}") })
@@ -125,7 +128,7 @@ internal object LauncherBuiltins {
         if (text.isBlank()) return emptyList()
         return SettingsTable.rows().mapNotNull { row ->
             LauncherSearch.score(row.name, "${row.section} ${row.words}", "", text, 1)?.let { it to row }
-        }.sortedBy { it.first }.take(30).map { (_, row) ->
+        }.sortedBy { it.first }.take(confSettingsMost()).map { (_, row) ->
             DesktopApp(if (row.section.isEmpty()) row.name else "${row.section} › ${row.name}", row.words, row.snippet(), row.default, id = "settings:${row.section}.${row.name}", kind = "settings", run = { l ->
                 log.info { "A setting's line copied" }
                 copyText(l, row.snippet())
