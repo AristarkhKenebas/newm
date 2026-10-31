@@ -46,7 +46,7 @@ private const val KEY_OWE_TM = 0x1000
 private const val KEY_EAP_SUITE_B = 0x2000
 
 /** How an access point is protected, from its Flags, WpaFlags and RsnFlags. */
-internal fun securityOf(flags: Int, wpaFlags: Int, rsnFlags: Int): WifiSecurity {
+fun securityOf(flags: Int, wpaFlags: Int, rsnFlags: Int): WifiSecurity {
     val keys = wpaFlags or rsnFlags
     return when {
         keys and (KEY_8021X or KEY_EAP_SUITE_B) != 0 -> WifiSecurity.ENTERPRISE
@@ -400,7 +400,7 @@ class NetworkManager(private val caulis: Caulis) {
  * [sections] (a profile's settings, as GetSettings gave them) given [password] for the
  * network, to Update the profile with; false: a profile whose password cannot be set here.
  */
-internal fun withPassword(sections: MutableMap<String, MutableMap<String, Variant>>, security: WifiSecurity, password: String): Boolean {
+fun withPassword(sections: MutableMap<String, MutableMap<String, Variant>>, security: WifiSecurity, password: String): Boolean {
     val part = sections["802-11-wireless-security"]
     // (The password stored by NetworkManager itself, its flags 0 (NMSettingSecretFlags NONE): a
     // profile made by nm-applet, plasma-nm or GNOME may say a secret agent keeps it (psk-flags
@@ -420,7 +420,7 @@ internal fun withPassword(sections: MutableMap<String, MutableMap<String, Varian
 }
 
 // The security part of a new profile, as the access point's flags ask (the password only here, in the D-Bus call's body).
-internal fun securitySettings(security: WifiSecurity, password: String?): Map<String, Variant>? = when (security) {
+fun securitySettings(security: WifiSecurity, password: String?): Map<String, Variant>? = when (security) {
     WifiSecurity.OPEN -> null
     WifiSecurity.OWE -> mapOf("key-mgmt" to Variant("s", "owe"))
     WifiSecurity.WEP -> password?.let { mapOf("key-mgmt" to Variant("s", "none"), "wep-key0" to Variant("s", it), "wep-key-type" to Variant("u", 1)) }

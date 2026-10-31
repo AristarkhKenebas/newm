@@ -1,5 +1,6 @@
 package newm.bar
 
+import newm.configuredValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,6 +12,19 @@ import java.nio.file.Path
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+
+val confGetVolume = configuredValue<String?>("sound.get_volume", null)
+// sound { volumeEverySeconds = 10; followVolume = true }: how often the volume is asked (a program
+// run each time), and whether the sound server's own news of changes is followed (pactl subscribe).
+val confVolumeEvery = configuredValue("sound.volume_every_seconds", 10)
+val confFollowVolume = configuredValue("sound.follow_volume", true)
+val confBrightnessDevice = configuredValue<String?>("brightness.device", null)
+val confGetBrightness = configuredValue<String?>("brightness.get", null)
+// network { wifiName }: a command saying the Wi-Fi's name (unset: nmcli, else iwgetid).
+val confWifiName = configuredValue<String?>("network.wifi_name", null)
+// network { wifiNameEverySeconds = 15; scanOnOpen = true }: how often the Wi-Fi's name is asked
+// (never scanning the air for it), and whether opening the Wi-Fi popup looks for networks.
+val confWifiNameEvery = configuredValue("network.wifi_name_every_seconds", 15)
 
 private val log = Logger("bar")
 
@@ -37,7 +51,7 @@ data class Volume(val percent: Int, val muted: Boolean)
  * thread of its own every [periodSeconds] (never on the compositor's: nmcli and wpctl take
  * a while), and set on the compositor's thread, where Compose reads it.
  */
-class Status internal constructor(
+class Status constructor(
     private val periodSeconds: Long,
     // Hands what was read to the compositor's thread (tests: at once).
     private val post: (() -> Unit) -> Unit,
@@ -46,7 +60,7 @@ class Status internal constructor(
     constructor(caulis: Caulis, periodSeconds: Long = 2) : this(periodSeconds, { action -> caulis.post { action() } })
 
     /** The PATH the programs (wpctl, pactl, nmcli) are looked up in; null: newm's own (tests: their fake ones). */
-    internal var toolPath: String? = null
+    var toolPath: String? = null
 
     var battery by mutableStateOf<Battery?>(null)
         private set
@@ -352,7 +366,7 @@ class Status internal constructor(
  * line's level and time ("E 21:18:46.935935"), the source place that said it
  * ("mod.rt ../pipewire/src/modules/module-rt.c:295:pw_rtkit_bus_get:"), and other numbers.
  */
-internal fun volumeReason(raw: String): String = raw.split("; ").map { part ->
+fun volumeReason(raw: String): String = raw.split("; ").map { part ->
     val m = Regex("^(.*? ended with -?\\d+)(?:: (.*))?$").find(part)
     if (m == null) return@map part.replace(Regex("\\d+"), "#")
     val message = toolMessage(m.groupValues[2]).replace(Regex("\\d+"), "#").trim()
@@ -360,6 +374,6 @@ internal fun volumeReason(raw: String): String = raw.split("; ").map { part ->
 }.distinct().joinToString("; ")
 
 /** A tool's line without its log level, time and source place ("E 21:18:46.93 mod.rt ../x.c:295:f: "). */
-internal fun toolMessage(line: String): String = line.trim()
+fun toolMessage(line: String): String = line.trim()
     .replace(Regex("^[EWIDT] [0-9:.]+\\s+"), "")
     .replace(Regex("^\\S+ \\S+:\\d+:\\w+: "), "")

@@ -23,7 +23,7 @@ data class SystemLoad(val cpuPercent: Int?, val memoryUsedKib: Long?, val memory
  * while a bar shows "cpu", "memory" or "temperature" ([start] when one is shown, [stop] when
  * none is) — and sets [load] on the compositor's thread through [post].
  */
-class SystemStats internal constructor(
+class SystemStats constructor(
     private val post: (() -> Unit) -> Unit,
     private val root: Path = Path.of("/"),
 ) : AutoCloseable {
@@ -66,7 +66,7 @@ class SystemStats internal constructor(
     override fun close() = stop()
 
     // One reading (the processor's use since the one before: the first is null).
-    internal fun read(): SystemLoad {
+    fun read(): SystemLoad {
         val cpu = runCatching { Files.readAllLines(root.resolve("proc/stat")).firstOrNull { it.startsWith("cpu ") } }.getOrNull()?.let { line ->
             val (idle, total) = cpuTimes(line) ?: return@let null
             val percent = if (lastTotal >= 0 && total > lastTotal) (100 - (idle - lastIdle) * 100 / (total - lastTotal)).toInt().coerceIn(0, 100) else null

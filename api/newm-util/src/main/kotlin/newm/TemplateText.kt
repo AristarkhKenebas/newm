@@ -47,7 +47,7 @@ object TemplateText {
     }
 
     /** A table's text read: English note → its words. */
-    internal fun parse(text: String, language: String): Map<String, String> {
+    fun parse(text: String, language: String): Map<String, String> {
         val out = LinkedHashMap<String, String>()
         var english: String? = null
         for ((n, raw) in text.lines().withIndex()) {

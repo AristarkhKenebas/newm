@@ -2,7 +2,7 @@ package newm.bar
 
 // newm's words in Russian (see Tr.kt).
 
-internal val RU: Map<String, String> = mapOf(
+val RU: Map<String, String> = mapOf(
     // the bar
     "Programs" to "Программы",
     "No window" to "Нет окна",

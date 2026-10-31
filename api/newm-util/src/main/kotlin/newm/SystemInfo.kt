@@ -70,7 +70,7 @@ object SystemInfo {
     private val wifiAsking = java.util.concurrent.atomic.AtomicBoolean(false)
 
     // How the name is asked (tests: a slow one).
-    internal var wifiCommand = listOf("nmcli", "-t", "-f", "active,ssid", "dev", "wifi", "list", "--rescan", "no")
+    var wifiCommand = listOf("nmcli", "-t", "-f", "active,ssid", "dev", "wifi", "list", "--rescan", "no")
 
     /** The Wi-Fi: "JVB (93%)"; empty without one. */
     fun wifi(): String {

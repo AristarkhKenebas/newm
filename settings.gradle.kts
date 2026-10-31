@@ -8,6 +8,10 @@ plugins {
 // newm's modules besides this project (the compositor itself): see docs/en/development.md.
 include(":newm-config")
 project(":newm-config").projectDir = file("api/newm-config")
+include(":newm-util")
+project(":newm-util").projectDir = file("api/newm-util")
+include(":newm-system")
+project(":newm-system").projectDir = file("services/newm-system")
 
 dependencyResolutionManagement {
     repositories {

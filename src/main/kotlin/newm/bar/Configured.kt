@@ -87,61 +87,6 @@ internal fun inBackground(task: () -> Unit) {
     commands.execute { runCatching(task).onFailure { log.warn("A command of the configuration failed: $it") } }
 }
 
-/**
- * [command]'s output, run by sh (a pipe and the like work); null when it failed or did not end
- * within [seconds] (then it is stopped, with what it started). Not on the compositor's thread: it waits.
- */
-internal fun commandOutput(command: String, seconds: Long = 5, needSuccess: Boolean = true): String? = try {
-    val p = dev.caulis.ffi.Processes.start(ProcessBuilder("sh", "-c", command).redirectErrorStream(true))
-    p.outputStream.close()
-    val out = outputOf(p, seconds)
-    if (out == null) {
-        p.descendants().forEach { it.destroyForcibly() }
-        p.destroyForcibly()
-        log.warn("\"$command\" took longer than $seconds s and was stopped")
-        null
-    } else if (needSuccess && p.exitValue() != 0) {
-        log.trace { "\"$command\" ended with ${p.exitValue()}" }
-        null
-    } else out
-} catch (e: Exception) {
-    log.trace { "\"$command\" cannot run: $e" }
-    null
-}
-
-// The most of a command's output read (bytes); the rest is not.
-private const val MAX_OUTPUT = 1_000_000
-
-/**
- * What [p] writes until it ends (null: it did not within [seconds]). Read as it comes, never
- * waiting on the pipe itself: a program it started in the background ("cmd &") may keep the
- * pipe open long after, and a thread waiting there would wait for ever (one more each time).
- */
-internal fun outputOf(p: Process, seconds: Long): String? {
-    val input = p.inputStream
-    val out = java.io.ByteArrayOutputStream()
-    val buffer = ByteArray(8192)
-    val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds)
-    try {
-        while (true) {
-            val ready = input.available()
-            if (ready > 0) {
-                val n = input.read(buffer, 0, minOf(ready, buffer.size))
-                if (n < 0) break
-                if (out.size() < MAX_OUTPUT) out.write(buffer, 0, minOf(n, MAX_OUTPUT - out.size()))
-                continue
-            }
-            // (Ended, and all it wrote before it ended read.)
-            if (!p.isAlive && input.available() == 0) break
-            if (System.nanoTime() > deadline) return null
-            Thread.sleep(10)
-        }
-    } finally {
-        runCatching { input.close() }
-    }
-    return out.toString(Charsets.UTF_8)
-}
-
 /** [command] run by sh, its output thrown away: true when it succeeded within [seconds]. */
 internal fun commandSucceeds(command: String, seconds: Long = 3): Boolean = commandOutput(command, seconds) != null
 
@@ -185,27 +130,15 @@ internal val confBarWheelLines = configuredValue<Number>("mouse.bar_wheel_lines"
 // sound { wheelStep = 2; setVolume; getVolume }: the volume from the bar.
 internal val confVolumeStep = configuredValue("sound.wheel_step", 2)
 internal val confSetVolume = configuredValue<String?>("sound.set_volume", null)
-internal val confGetVolume = configuredValue<String?>("sound.get_volume", null)
-// sound { volumeEverySeconds = 10; followVolume = true }: how often the volume is asked (a program
-// run each time), and whether the sound server's own news of changes is followed (pactl subscribe).
-internal val confVolumeEvery = configuredValue("sound.volume_every_seconds", 10)
-internal val confFollowVolume = configuredValue("sound.follow_volume", true)
 
 // brightness { wheelStep = 5; minimum = 1; device; set; get }: the screen's brightness from the bar.
 internal val confBrightnessStep = configuredValue("brightness.wheel_step", 5)
 internal val confBrightnessMinimum = configuredValue("brightness.minimum", 1)
-internal val confBrightnessDevice = configuredValue<String?>("brightness.device", null)
 internal val confSetBrightness = configuredValue<String?>("brightness.set", null)
-internal val confGetBrightness = configuredValue<String?>("brightness.get", null)
 
 /** The lowest brightness the bar sets (percent, 0..100). */
 internal fun brightnessMinimum(): Int = confBrightnessMinimum().coerceIn(0, 100)
 
-// network { wifiName }: a command saying the Wi-Fi's name (unset: nmcli, else iwgetid).
-internal val confWifiName = configuredValue<String?>("network.wifi_name", null)
-// network { wifiNameEverySeconds = 15; scanOnOpen = true }: how often the Wi-Fi's name is asked
-// (never scanning the air for it), and whether opening the Wi-Fi popup looks for networks.
-internal val confWifiNameEvery = configuredValue("network.wifi_name_every_seconds", 15)
 internal val confScanOnOpen = configuredValue("network.scan_on_open", true)
 
 // battery { low = 20; critical = 10; onCritical { } }: when the battery is drawn in warning colours, and what runs when it is nearly empty.
