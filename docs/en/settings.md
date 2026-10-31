@@ -453,6 +453,7 @@ The launcher's keys without `keys { }`: ↓, Tab, Ctrl+N and Ctrl+J choose the n
 | `keepHiddenMenusSeconds` | `60` | a menu, the launcher, the clipboard list or the cards not shown for this long give their memory back (made anew when they show, as the first time); `0`: kept |
 | `keepPixelsSeconds` | `2` | bars, menus and cards not drawn for this long keep their picture on the GPU only, not also in memory (width x height x 4 bytes: 33 MB for a launcher on 4K); `0`: also in memory |
 | `waitForClientGpu` | `false` | a program's picture its GPU still draws waits for it, the one before stays on screen: one slow program does not make all windows miss a refresh (Linux 6.0; only GPU buffers) |
+| `maxRenderMillis` | `0` | frames are begun this long before the screen's next refresh: up to one refresh less delay, but a frame taking longer shows a refresh later; `0`: as soon as the last was shown |
 
 ## cursor { }
 

@@ -206,6 +206,9 @@ class CompositorSection internal constructor(values: MutableMap<String, Any?>) :
     /** A menu, the launcher or cards not shown for this many seconds give their memory back; made anew when shown (60; 0: kept). */
     var keepHiddenMenusSeconds by setting<Int>("keep_hidden_menus_seconds")
 
+    /** Frames are begun this long before the next refresh: up to a refresh less delay; a frame taking longer shows a refresh later (0: as soon as the last was shown). */
+    var maxRenderMillis by setting<Int>("max_render_ms")
+
     /** A program's picture its GPU still draws waits for it, the one before stays: one slow program does not make all windows miss a refresh (false; Linux 6.0). */
     var waitForClientGpu by setting<Boolean>("wait_for_client_gpu")
 
