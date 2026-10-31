@@ -407,9 +407,8 @@ private val confClipboardPinHelp = configuredValue("clipboard.pin_key", "C-p")
 private val confClipboardChooseHelp = configuredValue("clipboard.on_choose", "copy")
 
 /** The help's lines now (read when it opens: the configuration may have changed). */
-internal fun Layout.keyHelpEntriesNow(): List<KeyHelpEntry> = (keyHelpEntries(keyHelpSources()) + newm.plugins.PluginRegistry.keyHelp).also { log.info { "The keys' help: ${it.size} lines" } }
 internal fun Layout.keyHelpEntriesNow(): List<KeyHelpEntry> =
-    keyHelpVisible((keyHelpEntries(keyHelpSources()) + keyHelpOwnLines()).sortedBy { it.group.ordinal }).also { log.info { "The keys' help: ${it.size} lines" } }
+    keyHelpVisible((keyHelpEntries(keyHelpSources()) + keyHelpOwnLines() + newm.plugins.PluginRegistry.keyHelp).sortedBy { it.group.ordinal }).also { log.info { "The keys' help: ${it.size} lines" } }
 
 /**
  * A combination as newm writes it ("L-S-h", "L-", "L-a L-b") in words: a list of steps, each
