@@ -300,12 +300,23 @@ internal fun Layout.main() {
     every(1000) {
         (topBars + bottomBars).forEach(Bar::refresh)
         watchHeldFrames()
+        // (What no event tells of comes this way, a moment later.)
+        barsLookNow()
     }
-    // The wall and the focused window, as the bars show them; a popup goes with its bar.
-    every(200) {
-        val bars = topBars + bottomBars
-        bars.forEach(Bar::look)
-        barModel.popup?.let { p -> if (p.bar !in bars || p.bar.place() == null || lockShown()) barModel.close() }
+    // The bars follow what they show when it changes (nothing to do on a desktop at rest).
+    barsFollow = true
+    caulis.onReload { newm.bar.forgetFonts() }
+    caulis.onFocusChanged { barsLookSoon() }
+    caulis.onWindowChanged { barsLookSoon() }
+    caulis.onWorkspaceChanged { barsLookSoon() }
+    caulis.desktop.onLockChanged { barsLookSoon() }
+    var layoutSeen = caulis.keyboardLayoutNow
+    caulis.onKey {
+        if (keyboardLayoutNow != layoutSeen) {
+            layoutSeen = keyboardLayoutNow
+            barsLookSoon()
+        }
+        false
     }
     queue.start()
     panelLauncher.start()
@@ -337,6 +348,25 @@ internal fun Layout.main() {
         }
     }
 }
+
+// The wall and the focused window, as the bars show them; a popup goes with its bar.
+internal fun Layout.barsLookNow() {
+    val bars = topBars + bottomBars
+    bars.forEach(Bar::look)
+    barModel.popup?.let { p -> if (p.bar !in bars || p.bar.place() == null || lockShown()) barModel.close() }
+}
+
+// Soon, once for all that changes meanwhile (a moving layout changes its state at each frame).
+internal fun Layout.barsLookSoon() {
+    if (!barsFollow || barsLookPending) return
+    barsLookPending = true
+    caulis.after(BARS_LOOK_MILLIS) {
+        barsLookPending = false
+        barsLookNow()
+    }
+}
+
+private const val BARS_LOOK_MILLIS = 200L
 
 internal fun Layout.terminateNow() {
     idleInhibit.stop()

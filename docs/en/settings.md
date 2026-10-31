@@ -502,6 +502,9 @@ A plugin or module adds lines with `KeyHelpRegistry.add("name") { listOf(KeyHelp
 | `inputThread` | `true` | keyboards, mice and touchpads are read on a thread of their own (on screens; not nested or headless): while newm is busy for a moment no input is held back, and the cursor keeps moving (moved from that thread); `false`: on newm's own |
 | `glVendorByDriver` | `true` | only the EGL driver made for the GPU in use is loaded (NVIDIA's for nvidia-drm, Mesa's for the others), not every one installed — ~35 MB less where both are; only at the start |
 | `keepHiddenMenusSeconds` | `60` | a menu, the launcher, the clipboard list or the cards not shown for this long give their memory back (made anew when they show, as the first time); `0`: kept |
+| `keepPixelsSeconds` | `2` | bars, menus and cards not drawn for this long keep their picture on the GPU only, not also in memory (width x height x 4 bytes: 33 MB for a launcher on 4K); `0`: also in memory |
+| `waitForClientGpu` | `false` | a program's picture its GPU still draws waits for it, the one before stays on screen: one slow program does not make all windows miss a refresh (Linux 6.0; only GPU buffers) |
+| `maxRenderMillis` | `0` | frames are begun this long before the screen's next refresh: up to one refresh less delay, but a frame taking longer shows a refresh later; `0`: as soon as the last was shown |
 
 ## cursor { }
 

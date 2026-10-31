@@ -43,6 +43,9 @@ From now on every change people would notice gets a line under [Unreleased] in t
 - The bar: a small graph beside the processor and memory (`topBar { systemGraph = listOf("cpu", "memory") }`), and a focus timer
   (module `"focus"`, action `focus-timer`, `focusTimer { }`): work with do not disturb on, then a break. Plugins add
   modules with `BarModules.register` or `BarModules.text`.
+- `pywm { maxRenderMillis = 8 }` (0 by default: off): frames begin that long before the next refresh, up to one refresh less delay; a frame that takes longer shows a refresh later.
+- `pywm { waitForClientGpu = true }` (off by default): a program's picture its GPU still draws waits for it, the one before staying on screen; one slow program does not make all windows stutter.
+- `pywm { keepPixelsSeconds = 2 }`: bars, menus and cards at rest keep their picture on the GPU only, which saves up to 33 MB for a launcher on a 4K screen. `0` keeps it also in memory, as before.
 - A second look of newm's own, Glacier: `theme = "glacier"` gives glacier blue and pale ice on a deep night
   blue across the bar, menus, cards, launcher and lock screen (and in `colors { source = "glacier" }`, the
   colours menu), a focus border of flowing ice (`focus { shader = "glacier" }`), and terminal colours in
@@ -57,6 +60,9 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ### Changed
 - A new animation no longer waits for the one running: pressing keys quickly, the view and the windows turn towards the new place at once from where they are on the screen, without a jump (`animations { retarget = false }`: as before).
+- The battery is read every 30 s instead of every 2 s while UPower runs and tells of its changes (on some laptops each read wakes the embedded controller). Without UPower it is read as often as before.
+- The icon themes take about 5 MB less memory: only the folders with icons are remembered, not a list of every file.
+- A desktop at rest wakes less: the bars follow what they show when it changes instead of looking five times a second (still once a second for what no event tells of), and notification cards' clock runs only while there are cards.
 - Every ready configuration has every arrow set: Super+arrows go, Super+Shift+arrows move the window,
   Super+Ctrl+arrows resize it (also Super+Ctrl+H/J/K/L), Super+Alt+arrows go across monitors and
   Super+Shift+Ctrl+arrows take the window along. So do newm's built-in defaults and the

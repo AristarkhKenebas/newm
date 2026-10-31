@@ -32,8 +32,9 @@ object IconTheme {
         ICON_THREADS, ICON_THREADS, 5, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue(),
     ) { r -> Thread(r, "newm-icons").apply { isDaemon = true } }.apply { allowCoreThreadTimeOut(true) }
 
-    // Every icon file of a theme folder by its name ("firefox" -> its files).
-    private val indexes = ConcurrentHashMap<Path, Map<String, List<Path>>>()
+    // The folders with icon files of each theme folder.
+    private val folders = ConcurrentHashMap<Path, List<Path>>()
+    private val KINDS = listOf(".svg", ".png")
     private val pictures = ConcurrentHashMap<String, ImageBitmap>()
     private val missing = ConcurrentHashMap.newKeySet<String>()
 
@@ -74,21 +75,31 @@ object IconTheme {
         }
     }.orEmpty()
 
-    // The icon files under [root] by name (a theme folder, or a program's own folder of icons).
-    private fun index(root: Path): Map<String, List<Path>> = indexes.getOrPut(root) {
-        val map = HashMap<String, MutableList<Path>>()
+    // The folders under [root] with icon files in them (a theme folder, or a program's own folder
+    // of icons). Only these are kept: a list of every file was a third of all the memory newm's
+    // Java objects take, for the few icons ever looked for.
+    private fun foldersOf(root: Path): List<Path> = folders.getOrPut(root) {
+        val found = LinkedHashSet<Path>()
         if (Files.isDirectory(root)) try {
             Files.walk(root, 4).use { files ->
                 for (file in files) {
                     val name = file.fileName?.toString() ?: continue
-                    if (!name.endsWith(".png") && !name.endsWith(".svg")) continue
-                    map.getOrPut(name.substringBeforeLast('.')) { ArrayList() }.add(file)
+                    if (name.endsWith(".png") || name.endsWith(".svg")) file.parent?.let(found::add)
                 }
             }
         } catch (e: Exception) {
             log.trace { "Icons in $root cannot be read: $e" }
         }
-        map
+        log.trace { "Icons in $root: ${found.size} folders" }
+        found.toList()
+    }
+
+    // The files of the icon [name] under [root]. (A name is never a path: what programs send is not trusted.)
+    private fun filesOf(root: Path, name: String): List<Path> {
+        if (name.isEmpty() || '/' in name || '\u0000' in name) return emptyList()
+        val files = ArrayList<Path>(2)
+        for (folder in foldersOf(root)) for (kind in KINDS) folder.resolve(name + kind).takeIf(Files::exists)?.let(files::add)
+        return files
     }
 
     /** The file of the icon [name] at about [size] pixels ([extraDir]: a program's own folder first), or null. */
@@ -100,8 +111,8 @@ object IconTheme {
             add(Path.of("/usr/share/pixmaps"))
         }
         for (root in roots) {
-            val files = index(root)[name] ?: continue
-            return best(files, size)
+            val files = filesOf(root, name)
+            if (files.isNotEmpty()) return best(files, size)
         }
         return null
     }

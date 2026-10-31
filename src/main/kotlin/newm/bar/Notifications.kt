@@ -116,7 +116,7 @@ class NotificationCenter(private val model: BarModel) {
     fun start() {
         if (confRemember()) load()
         wm.caulis.onFocusChanged { window -> history.focus(window?.pid ?: 0, window?.appId.orEmpty(), System.currentTimeMillis()) }
-        wm.every(200) { tick() }
+        wm.every(1000) { tick() }
         // The old ones: every few minutes (and once now, for what was read back).
         wm.every(180_000) { trim() }
         trim()
@@ -321,6 +321,7 @@ class NotificationCenter(private val model: BarModel) {
         // At most three (notifications.max_cards): the oldest goes to the history.
         cards.filter { !it.leaving }.drop(mostCards()).forEach { closeCard(it.id) }
         cardsFade.show()
+        followCards()
     }
 
     // How long [n]'s card stays (Long.MAX_VALUE: until closed).
@@ -450,7 +451,26 @@ class NotificationCenter(private val model: BarModel) {
     }
 
     // Five times a second: the cards' time (not while the pointer is over one), the read ones.
+    // Cards count down: their clock runs only while there are any (an empty desktop stays asleep).
+    private var cardsClock: AutoCloseable? = null
+
+    private fun followCards() {
+        if (cards.isEmpty()) {
+            cardsClock?.close()
+            cardsClock = null
+        } else if (cardsClock == null) {
+            // (From now on: not what passed before there was a card.)
+            lastTick = System.currentTimeMillis()
+            cardsClock = wm.every(CARDS_TICK_MILLIS) { tick() }
+        }
+    }
+
     private fun tick() {
+        tickNow()
+        followCards()
+    }
+
+    private fun tickNow() {
         val now = System.currentTimeMillis()
         val dt = (now - lastTick).coerceIn(0, 1000)
         lastTick = now
@@ -462,7 +482,7 @@ class NotificationCenter(private val model: BarModel) {
             log.info { if (quiet) "Quiet hours: do not disturb" else "Quiet hours over" }
             if (doNotDisturb) for (c in cards.toList()) closeCard(c.id)
         }
-        // (Five times a second: with no card and no notification there is nothing to count down
+        // (With no card and no notification there is nothing to count down
         // or read, and nothing is looked at — not even the focus.)
         if (dirtySince > 0 && now - dirtySince > 1000) save()
         if (cards.isEmpty() && history.items.isEmpty()) return
@@ -546,6 +566,8 @@ class NotificationCenter(private val model: BarModel) {
     }
 
     companion object {
+        private const val CARDS_TICK_MILLIS = 200L
+
         const val NAME = "org.freedesktop.Notifications"
         const val PATH = "/org/freedesktop/Notifications"
         const val IFACE = "org.freedesktop.Notifications"

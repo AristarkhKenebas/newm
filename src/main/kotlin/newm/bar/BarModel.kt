@@ -276,7 +276,7 @@ class BarModel(val wm: newm.Shell) {
         // The charger plugged in or out, the level changed: read at once (not at the next look, seconds later).
         // (UPower's own signals only: another program could send the same ones.)
         wm.caulis.systemBus?.let { bus ->
-            val upower = NameWatch(bus, "org.freedesktop.UPower") { owner -> log.trace { "UPower ${if (owner != null) "is running" else "is not running"}" } }
+            val upower = NameWatch(bus, "org.freedesktop.UPower") { owner -> status.batteryFollowed = owner != null; log.trace { "UPower ${if (owner != null) "is running" else "is not running"}" } }
             bus.onSignal(PROPERTIES_IFACE, "PropertiesChanged", sender = "org.freedesktop.UPower") { m ->
                 if (upower.sent(m) && m.path?.startsWith("/org/freedesktop/UPower") == true) status.refreshSoon()
             }

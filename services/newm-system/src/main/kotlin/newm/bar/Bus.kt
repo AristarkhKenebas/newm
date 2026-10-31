@@ -47,7 +47,7 @@ class NameWatch(bus: DBusScope, val name: String, private val changed: (String?)
     private var answered = false
 
     init {
-        bus.onSignal("org.freedesktop.DBus", "NameOwnerChanged", "/org/freedesktop/DBus", sender = "org.freedesktop.DBus") { m ->
+        bus.onSignal("org.freedesktop.DBus", "NameOwnerChanged", "/org/freedesktop/DBus", "org.freedesktop.DBus", name) { m ->
             if (m.body.getOrNull(0) == name) set((m.body.getOrNull(2) as? String)?.ifEmpty { null })
         }
         bus.call("org.freedesktop.DBus", ObjectPath("/org/freedesktop/DBus"), "org.freedesktop.DBus", "GetNameOwner", "s", listOf(name)) { reply ->
