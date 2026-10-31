@@ -78,6 +78,7 @@ class Animation(
         if (state != null) {
             if (generation != layout.layoutGeneration) return false
             layout.state = state
+            layout.keepHiddenWalls(state)
         }
         return true
     }
