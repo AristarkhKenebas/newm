@@ -168,7 +168,7 @@ private fun configuredTerminal(): String? = Config.lookup("terminal")?.toString(
  * it floats) and which one had the focus, written to ~/.local/state/newm/session.json; at the
  * next start the programs start again and each window goes back to its place as it opens.
  */
-internal class SessionKeeper(private val wm: Layout) {
+class SessionKeeper(private val wm: Layout) {
     private val file: Path by lazy {
         val state = System.getenv("XDG_STATE_HOME")?.takeIf { it.startsWith("/") } ?: "${System.getenv("HOME") ?: System.getProperty("user.home")}/.local/state"
         Path.of(state, "newm", "session.json")

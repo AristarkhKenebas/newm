@@ -18,18 +18,18 @@ private val log = Logger("layout")
  * each is and what is in view, and every change is an animation from one state to the next.
  * pywm drew it; here Caulis does, with newm as its WindowDirector.
  */
-class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
+class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, Shell {
 
     val keyProcessor = KeyProcessor()
-    val dbusEndpoint = DBusEndpoint(this)
+    override val dbusEndpoint = DBusEndpoint(this)
 
     /** What keeps the computer awake besides Wayland (D-Bus, MPRIS, logind), and in words for the bar. */
-    val idleInhibit = IdleInhibitState(this)
+    override val idleInhibit = IdleInhibitState(this)
 
     /** newm's own lock screen and launcher. */
-    val panelsUi = Panels(this)
+    override val panelsUi = Panels(this)
     val authBackend = AuthBackend(this)
-    val panelLauncher = PanelsLauncher(::every) { command, directory -> caulis.spawn(command, directory) }
+    override val panelLauncher = PanelsLauncher(::every) { command, directory -> caulis.spawn(command, directory) }
     internal var gestureProviders: List<GestureProvider> = emptyList()
     internal var cGestures: CGestureProvider? = null
 
@@ -43,16 +43,16 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     // A drag of the overview started: the gesture it makes moves the window without Super.
     internal var overviewDragging = false
 
-    var workspaces: List<Workspace> = listOf(Workspace(null, 0, 0, 1280, 720).also { it.handle = 0 })
+    override var workspaces: List<Workspace> = listOf(Workspace(null, 0, 0, 1280, 720).also { it.handle = 0 })
         internal set
 
-    var state = LayoutState(this)
+    override var state = LayoutState(this)
         internal set
 
-    var overlay: Overlay? = null
+    override var overlay: Overlay? = null
         internal set
 
-    val focusBorders = FocusBorders(this)
+    override val focusBorders = FocusBorders(this)
 
     // Hyprland's special workspaces (Caulis's), above the wall.
     internal val specials = NewmSpecialWorkspaces(this)
@@ -61,17 +61,17 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     internal var topBars: List<Bar> by androidx.compose.runtime.mutableStateOf<List<Bar>>(emptyList())
 
     /** How far down from a monitor's top the top bar reaches (0: none), for what must stay below it. */
-    fun topBarReach(): Int = topBars.mapNotNull { bar -> bar.place()?.let { it.bottom - bar.monitor.area.y } }.maxOrNull() ?: 0
+    override fun topBarReach(): Int = topBars.mapNotNull { bar -> bar.place()?.let { it.bottom - bar.monitor.area.y } }.maxOrNull() ?: 0
     internal var bottomBars: List<Bar> by androidx.compose.runtime.mutableStateOf<List<Bar>>(emptyList())
 
     /** The wallpaper's most telling colour (the colours are made from it), once it was read. */
-    var wallpaperSeed: dev.caulis.render.Color? = null
+    override var wallpaperSeed: dev.caulis.render.Color? = null
 
     /** newm's own bars now (top and bottom, every monitor). */
-    fun barsNow(): List<Bar> = topBars + bottomBars
+    override fun barsNow(): List<Bar> = topBars + bottomBars
 
     /** What newm's bars share: the tray, the computer's state, the popups (started with the first islands bar). */
-    val barModel: newm.bar.BarModel = newm.bar.BarModel(this)
+    override val barModel: newm.bar.BarModel = newm.bar.BarModel(this)
     internal val corners = Corners(this)
     internal var wallpaper: Pair<String?, Wallpaper?>? = null
     internal val queue = LayoutQueue(this)
@@ -79,12 +79,12 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     internal var idleInhibitUser = false
 
     /** Caffeine: the screen stays on (no dimming, locking or sleeping) until then (Long.MAX_VALUE: until turned off); null: off. */
-    var caffeineUntil by androidx.compose.runtime.mutableStateOf<Long?>(null)
+    override var caffeineUntil by androidx.compose.runtime.mutableStateOf<Long?>(null)
         internal set
-    val caffeineOn: Boolean get() = caffeineUntil?.let { it > System.currentTimeMillis() } == true
+    override val caffeineOn: Boolean get() = caffeineUntil?.let { it > System.currentTimeMillis() } == true
 
     /** Caffeine for [minutes] (0: until turned off; null: off now). */
-    fun caffeine(minutes: Int?) {
+    override fun caffeine(minutes: Int?) {
         caffeineUntil = minutes?.let { if (it <= 0) Long.MAX_VALUE else System.currentTimeMillis() + it * 60_000L }
         log.info { if (minutes == null) "Caffeine off" else if (minutes <= 0) "Caffeine on" else "Caffeine for $minutes min" }
     }
@@ -111,7 +111,7 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     internal var lastShownFocused: View? = null
         get() = field?.takeIf { !it.destroyed }
     /** The layout's state of this frame (the lock screen's and the launcher's way in). */
-    var layoutDown = LayoutDown(0.0)
+    override var layoutDown = LayoutDown(0.0)
         internal set
 
     // The monitors' room left by bar programs, as last seen.
@@ -172,18 +172,18 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     // --- pywm's part ---------------------------------------------------------------------------
 
     /** Runs [action] every [millis] on the compositor's thread; close the result to stop. */
-    fun every(millis: Long, action: () -> Unit): AutoCloseable = caulis.every(millis) { action() }
+    override fun every(millis: Long, action: () -> Unit): AutoCloseable = caulis.every(millis) { action() }
 
     /** The view of [window] (made when it is first placed). */
-    fun viewOf(window: Window): View? = viewsByWindow[window]
+    override fun viewOf(window: Window): View? = viewsByWindow[window]
 
-    fun focusWindow(window: Window) {
+    override fun focusWindow(window: Window) {
         // (A window waiting for a modal dialog: Caulis gives the dialog the focus.)
         caulis.desktop.focus(window)
     }
 
     /** Draws anew. */
-    fun damage() {
+    override fun damage() {
         desktopOrNull()?.requestRedraw()
     }
 
@@ -372,7 +372,7 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     /** The windows left out when the session came back (more than session { maxWindows }): opened now. */
     fun restoreRest() = session.restoreRest()
 
-    fun launchApp(cmd: String) {
+    override fun launchApp(cmd: String) {
         exitOverlay()
         caulis.launch(cmd)
     }
@@ -383,25 +383,106 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         return workspace.handle == wsHandle
     }
 
+    // --- what the bars, panels and services ask for (Shell) ---------------------------------------
+
+    override fun exitOverlay() {
+        log.trace { "Going to exit overlay..." }
+        val o = overlay ?: return log.trace { "...aborted" }
+        if (o === destroyingOverlay) return log.trace { "...already going" }
+        log.trace { "...destroy" }
+        destroyingOverlay = o
+        o.destroy()
+    }
+
+    /** The launcher, or (open already) away with it. */
+    override fun enterLauncherOverlay() {
+        if (overlay is LauncherOverlay) exitOverlay() else enterOverlay(LauncherOverlay(this))
+    }
+
+    /** A screenshot: the chooser (a part of the screen first, as Super+Shift+S on Windows). */
+    override fun screenshot() = shotsNow().choose()
+
+    override fun focusView(view: View) {
+        animateTo({ s ->
+            view.focus()
+            null to s.focusingView(view)
+        }, "camera")
+    }
+
+    /** The next (or, with -1, the previous) window in turn (CRAG666's cycle_views, newm PR #180). */
+    override fun cycleViews(steps: Int, activeWorkspace: Boolean) = moveNextView(steps, activeWorkspace)
+
+    override fun toggleOverview(onlyActiveWorkspace: Boolean) {
+        animateTo({ s ->
+            val overview = if (onlyActiveWorkspace) !s.workspaceState(activeWorkspace()).isInOverview() else !s.allInOverview()
+            // Leaving it: the window under the pointer is the one chosen (Super, a look, the
+            // pointer on another, Super again), else the focused one.
+            val focused = if (!overview) (viewUnderPointer()?.also { if (!it.isFocused()) it.focus() } ?: findFocusedView()) else null
+            null to s.withOverviewSet(overview, if (onlyActiveWorkspace) activeWorkspace() else null, focused)
+        }, "overview")
+    }
+
+    /** Starts [command] inside newm (as in a shell). */
+    override fun launch(command: String) = caulis.launch(command)
+
+    override fun closeFocusedView() {
+        views.values.firstOrNull { it.isFocused() }?.close()
+    }
+
+    /** The view onto the next screen ([by] 1) or the one before (-1), its first window focused. */
+    override fun focusScreen(by: Int) {
+        if (!Screens.on()) return basicMove(if (Screens.down()) 0 else by, if (Screens.down()) by else 0)
+        val ws = activeWorkspace()
+        val wsState = state.workspaceState(ws)
+        val screens = wsState.readScreens()
+        val cell = findFocusedView()?.let { wsState.viewStateOrNull(it)?.screen } ?: Screens.cellAt(wsState.i + .5, wsState.j + .5)
+        val k = screens.indexOfFirst { it.cell == cell }
+        // (In reading order; from the view on no screen: the first one after it, or before.)
+        val target = (if (k >= 0) screens.getOrNull(k + by) else {
+            val after = screens.indexOfFirst { Screens.READING.compare(it.cell, cell) > 0 }.let { if (it < 0) screens.size else it }
+            screens.getOrNull(if (by > 0) after + by - 1 else after + by)
+        })?.windows?.firstOrNull() ?: return
+        views[target]?.let(::focusView)
+    }
+
+    override fun trustedUnlock() {
+        if (isLocked()) {
+            log.info { "Unlocked" }
+            caulis.desktop.unlockInternally()
+            lockAnimating = false
+            panelsUi.unlocked()
+            safelyEnterMode(null)
+            animateTo({ s -> null to s.copy(lockPerc = 0.0, backgroundOpacity = 1.0) }, "lock")
+        }
+    }
+
+    override fun terminate() {
+        // session { restoreAtLogin }: the windows kept for the next login (`restart keep` kept them already).
+        if (!restartRequested && session.keepsForLogin) session.save(reason = "login")
+        animateTo({ s -> s.copy(final = true) to s.copy(final = true, backgroundOpacity = 0.0) }, NewmAnimations.resolveSeconds("quit", confBlendT()), ::terminateNow)
+    }
+
+    override fun ensureLocked(anim: Boolean, dim: Boolean) = lockTheScreen(anim, dim)
+
     // --- the API for the configuration: 1. getters ---------------------------------------------------
 
-    fun activeWorkspace(): Workspace = activeWorkspacePair.second ?: activeWorkspacePair.first
+    override fun activeWorkspace(): Workspace = activeWorkspacePair.second ?: activeWorkspacePair.first
 
     fun tiles(workspace: Workspace? = null): List<View> = views.values.filter { it.isTiled(state) && isViewOnWorkspace(it, workspace) }
 
     fun floats(workspace: Workspace? = null): List<View> = views.values.filter { it.isFloat(state) && isViewOnWorkspace(it, workspace) }
 
-    fun panels(workspace: Workspace? = null): List<View> = views.values.filter { it.isPanel() && isViewOnWorkspace(it, workspace) }
+    override fun panels(workspace: Workspace?): List<View> = views.values.filter { it.isPanel() && isViewOnWorkspace(it, workspace) }
 
     /** Every window's view now (panels too). */
     internal fun viewsNow(): List<View> = views.values.toList()
 
     /** The windows kept over a restart. */
-    internal val session by lazy { SessionKeeper(this) }
+    override val session by lazy { SessionKeeper(this) }
 
     fun views(workspace: Workspace? = null): List<View> = views.values.filter { !it.isPanel() && isViewOnWorkspace(it, workspace) }
 
-    fun findFocusedView(): View? = views.values.firstOrNull { it.isFocused() }
+    override fun findFocusedView(): View? = views.values.firstOrNull { it.isFocused() }
 
     // --- 2. general purpose ----------------------------------------------------------------------------
 
@@ -442,16 +523,16 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     internal fun shotsNow(): Shots = shots ?: Shots(this).also { shots = it }.also { it.apply() }
 
     /** The clipboard's history (Logo+V): what was copied lately, to copy again. */
-    val clipboardHistory by lazy { ClipboardHistory(this) }
+    override val clipboardHistory by lazy { ClipboardHistory(this) }
 
-    fun toggleClipboard() = clipboardHistory.toggle()
+    override fun toggleClipboard() = clipboardHistory.toggle()
 
     /** The task manager (nothing of it exists while it is closed). */
     internal val taskManager by lazy { TaskManager(this) }
 
     /** The keys' help: every key of the configuration and what it does (Logo+/). */
     internal var keyHelpOpen by androidx.compose.runtime.mutableStateOf(false)
-    var keyHelpShown: Boolean
+    override var keyHelpShown: Boolean
         get() = keyHelpOpen
         set(value) {
             if (value && !keyHelpOpen) keyHelpOpened++
@@ -463,7 +544,7 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
         }
 
     /** How many times the keys' help opened (it reads the keys anew each time). */
-    internal var keyHelpOpened by androidx.compose.runtime.mutableIntStateOf(0)
+    override var keyHelpOpened by androidx.compose.runtime.mutableIntStateOf(0)
         internal set
 
     // The keys' help's widget.
@@ -472,11 +553,13 @@ class Layout(val caulis: Caulis) : Animate<LayoutDown>(), Animatable {
     /** The keys' help coming and going (done by the compositor). */
     internal val keyHelpFade = newm.bar.Fade("keyHelp", inMillis = 260, outMillis = 180)
 
-    fun toggleKeyHelp() {
+    override fun toggleKeyHelp() {
         // (Not over the lock screen: the keyboard stays its own.)
         if (!keyHelpShown && lockShown()) return
         keyHelpShown = !keyHelpShown
     }
+
+    override fun keyHelpEntries(): List<KeyHelpEntry> = keyHelpEntriesNow()
 
     /** Every key bound now and its words, as the configuration says ("" where it gave none). */
     fun keyHelp(): List<Pair<String, String>> = keyHelpSources().bindings

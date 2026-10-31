@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import newm.screenshot
 import newm.ui.kit.*
 
 // The bar's quick settings and colours popups.

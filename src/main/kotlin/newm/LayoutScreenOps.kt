@@ -138,19 +138,3 @@ fun Layout.nextScreenLayout(name: String? = null) {
         true
     }
 }
-
-/** The view onto the next screen ([by] 1) or the one before (-1), its first window focused. */
-fun Layout.focusScreen(by: Int = 1) {
-    if (!Screens.on()) return basicMove(if (Screens.down()) 0 else by, if (Screens.down()) by else 0)
-    val ws = activeWorkspace()
-    val wsState = state.workspaceState(ws)
-    val screens = wsState.readScreens()
-    val cell = findFocusedView()?.let { wsState.viewStateOrNull(it)?.screen } ?: Screens.cellAt(wsState.i + .5, wsState.j + .5)
-    val k = screens.indexOfFirst { it.cell == cell }
-    // (In reading order; from the view on no screen: the first one after it, or before.)
-    val target = (if (k >= 0) screens.getOrNull(k + by) else {
-        val after = screens.indexOfFirst { Screens.READING.compare(it.cell, cell) > 0 }.let { if (it < 0) screens.size else it }
-        screens.getOrNull(if (by > 0) after + by - 1 else after + by)
-    })?.windows?.firstOrNull() ?: return
-    views[target]?.let(::focusView)
-}

@@ -6,10 +6,6 @@ import dev.caulis.log.Logger
 
 private val log = Logger("layout")
 
-fun Layout.closeFocusedView() {
-    views.values.firstOrNull { it.isFocused() }?.close()
-}
-
 fun Layout.toggleFocusedViewFloating() {
     animateTo({ s ->
         val view = findFocusedView() ?: return@animateTo null to s

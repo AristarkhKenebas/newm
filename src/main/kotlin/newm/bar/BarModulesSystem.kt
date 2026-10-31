@@ -34,7 +34,6 @@ import dev.caulis.log.Logger
 import java.util.Locale
 import newm.Bar
 import newm.Layout
-import newm.launch
 import newm.ui.kit.*
 
 // The bar's modules about the computer: network, sound, battery, media, system, weather, power.

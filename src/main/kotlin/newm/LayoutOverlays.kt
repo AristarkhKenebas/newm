@@ -44,15 +44,6 @@ fun Layout.forceCloseOverlay() {
     }
 }
 
-fun Layout.exitOverlay() {
-    log.trace { "Going to exit overlay..." }
-    val o = overlay ?: return log.trace { "...aborted" }
-    if (o === destroyingOverlay) return log.trace { "...already going" }
-    log.trace { "...destroy" }
-    destroyingOverlay = o
-    o.destroy()
-}
-
 /** [o] failed to start: it is gone, whatever it began (its timers) ended. */
 fun Layout.overlayFailed(o: Overlay) {
     try {
@@ -74,9 +65,4 @@ fun Layout.onOverlayDestroyed() {
     focusBorders.damage()
     log.trace { "Resetting gesture" }
     resetGesture()
-}
-
-/** The launcher, or (open already) away with it. */
-fun Layout.enterLauncherOverlay() {
-    if (overlay is LauncherOverlay) exitOverlay() else enterOverlay(LauncherOverlay(this))
 }

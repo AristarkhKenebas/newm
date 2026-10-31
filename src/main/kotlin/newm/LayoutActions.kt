@@ -7,16 +7,6 @@ import kotlin.math.max
 
 private val log = Logger("layout")
 
-fun Layout.toggleOverview(onlyActiveWorkspace: Boolean = false) {
-    animateTo({ s ->
-        val overview = if (onlyActiveWorkspace) !s.workspaceState(activeWorkspace()).isInOverview() else !s.allInOverview()
-        // Leaving it: the window under the pointer is the one chosen (Super, a look, the
-        // pointer on another, Super again), else the focused one.
-        val focused = if (!overview) (viewUnderPointer()?.also { if (!it.isFocused()) it.focus() } ?: findFocusedView()) else null
-        null to s.withOverviewSet(overview, if (onlyActiveWorkspace) activeWorkspace() else null, focused)
-    }, "overview")
-}
-
 fun Layout.toggleFullscreen(definedState: Boolean? = null) {
     val activeWs = activeWorkspace()
     animateTo({ s0 ->
@@ -138,9 +128,6 @@ fun Layout.sideBySide() {
     }, "windowsMove")
 }
 
-/** A screenshot: the chooser (a part of the screen first, as Super+Shift+S on Windows). */
-fun Layout.screenshot() = shotsNow().choose()
-
 /** A screenshot of the screen with the pointer, at once (saved and copied). */
 fun Layout.screenshotScreen() = shotsNow().screen()
 
@@ -188,13 +175,6 @@ fun Layout.basicScale(deltaS: Int) {
     val ws = activeWorkspace()
     animateTo({ s ->
         null to s.replacingWorkspaceState(ws) { copy(size = max(1.0, size + deltaS)) }
-    }, "camera")
-}
-
-fun Layout.focusView(view: View) {
-    animateTo({ s ->
-        view.focus()
-        null to s.focusingView(view)
     }, "camera")
 }
 
@@ -247,9 +227,6 @@ fun Layout.moveNextView(dv: Int = 1, activeWorkspace: Boolean = true) {
     }
 }
 
-/** The next (or, with -1, the previous) window in turn (CRAG666's cycle_views, newm PR #180). */
-fun Layout.cycleViews(steps: Int = 1, activeWorkspace: Boolean = true) = moveNextView(steps, activeWorkspace)
-
 /** The window before (newm PR #165's move_prev_view). */
 fun Layout.movePrevView(activeWorkspace: Boolean = true) = moveNextView(-1, activeWorkspace)
 
@@ -261,9 +238,6 @@ fun Layout.gotoView(index: Int, activeWorkspace: Boolean = true) {
 // The windows in turn, less those swallowed (hidden behind the window that took their place).
 internal fun Layout.shownViews(workspace: Workspace?): List<View> =
     views(workspace).filter { v -> state.findViewOrNull(v)?.first?.swallowed == null }
-
-/** Starts [command] inside newm (as in a shell). */
-fun Layout.launch(command: String) = caulis.launch(command)
 
 fun Layout.moveWorkspace(ds: Int = 1) {
     val ws = activeWorkspace()

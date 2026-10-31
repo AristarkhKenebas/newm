@@ -386,9 +386,3 @@ fun Layout.barHeights(ws: Workspace, state: LayoutState): Pair<Double, Double> {
     }
     return top to bottom
 }
-
-fun Layout.terminate() {
-    // session { restoreAtLogin }: the windows kept for the next login (`restart keep` kept them already).
-    if (!restartRequested && session.keepsForLogin) session.save(reason = "login")
-    animateTo({ s -> s.copy(final = true) to s.copy(final = true, backgroundOpacity = 0.0) }, NewmAnimations.resolveSeconds("quit", confBlendT()), ::terminateNow)
-}

@@ -14,7 +14,7 @@ import newm.ui.kit.*
 private val log = Logger("keys")
 
 /** The groups of the keys' help, in their order (the titles in English: [tr] translates them). */
-internal enum class KeyHelpGroup(val title: String) {
+enum class KeyHelpGroup(val title: String) {
     PROGRAMS("Programs"),
     WINDOWS("Windows"),
     SCREENS("Screens & layouts"),
@@ -33,7 +33,7 @@ internal enum class KeyHelpGroup(val title: String) {
 }
 
 /** One line of the help: its [group], its [keys] (each a combination in words: "Super+Shift+H") and [what] it does, in English. */
-internal data class KeyHelpEntry(val group: KeyHelpGroup, val keys: List<String>, val what: String)
+data class KeyHelpEntry(val group: KeyHelpGroup, val keys: List<String>, val what: String)
 
 /** What the help is made of (each read when it opens). */
 internal class KeyHelpSources(
@@ -396,7 +396,7 @@ private val confClipboardPinHelp = configuredValue("clipboard.pin_key", "C-p")
 private val confClipboardChooseHelp = configuredValue("clipboard.on_choose", "copy")
 
 /** The help's lines now (read when it opens: the configuration may have changed). */
-internal fun Layout.keyHelpEntries(): List<KeyHelpEntry> = keyHelpEntries(keyHelpSources()).also { log.info { "The keys' help: ${it.size} lines" } }
+internal fun Layout.keyHelpEntriesNow(): List<KeyHelpEntry> = keyHelpEntries(keyHelpSources()).also { log.info { "The keys' help: ${it.size} lines" } }
 
 /**
  * A combination as newm writes it ("L-S-h", "L-", "L-a L-b") in words: a list of steps, each

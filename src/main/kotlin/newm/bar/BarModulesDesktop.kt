@@ -34,11 +34,6 @@ import androidx.compose.ui.unit.sp
 import dev.caulis.log.Logger
 import newm.Bar
 import newm.Layout
-import newm.closeFocusedView
-import newm.cycleViews
-import newm.enterLauncherOverlay
-import newm.focusScreen
-import newm.toggleOverview
 import newm.ui.kit.*
 
 // The bar's modules about the desktop: the wall, the window, the clock, the tray, the keyboard layout.

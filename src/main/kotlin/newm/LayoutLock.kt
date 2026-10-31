@@ -7,18 +7,7 @@ import dev.caulis.wm.Caulis
 
 private val log = Logger("layout")
 
-internal fun Layout.trustedUnlock() {
-    if (isLocked()) {
-        log.info { "Unlocked" }
-        caulis.desktop.unlockInternally()
-        lockAnimating = false
-        panelsUi.unlocked()
-        safelyEnterMode(null)
-        animateTo({ s -> null to s.copy(lockPerc = 0.0, backgroundOpacity = 1.0) }, "lock")
-    }
-}
-
-fun Layout.ensureLocked(anim: Boolean = true, dim: Boolean = false) {
+internal fun Layout.lockTheScreen(anim: Boolean, dim: Boolean) {
     // What is newm's own on top goes first: the clipboard's history, the launcher (any
     // overlay), the keys' help, the bar's popup.
     clipboardHistory.close()
