@@ -26,7 +26,17 @@ internal data class WallLook(val dx: Double, val dy: Double, val alpha: Double) 
 internal class WallPlacing(val look: WallLook, val area: dev.caulis.geometry.Rect, val takesInput: Boolean)
 
 /** A wall on its way: from where it was shown when asked, to where it goes. */
-internal class WallSlide(val wall: Workspace, val from: WallLook, val to: WallLook, val start: Long, val seconds: Double, val curve: Curve, val leaving: Boolean, val speedX: Double = 0.0, val speedY: Double = 0.0) {
+internal class WallSlide(val wall: Workspace, val from: WallLook, val to: WallLook, start: Long, val seconds: Double, val curve: Curve, val leaving: Boolean, val speedX: Double = 0.0, val speedY: Double = 0.0) {
+    private var start = start
+    private var begun = false
+
+    // Its time counts from the first frame that shows it: a late frame takes nothing from the way.
+    fun begin(now: Long) {
+        if (begun) return
+        begun = true
+        start = now
+    }
+
     fun t(now: Long): Double = if (seconds <= 0.0) 1.0 else ((now - start) / 1e9 / seconds).coerceIn(0.0, 1.0)
 
     fun over(now: Long): Boolean = t(now) >= 1.0

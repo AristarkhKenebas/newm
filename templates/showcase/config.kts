@@ -72,6 +72,7 @@ animations {
     curve = "jade"                           // the global curve
     animation("windows", millis = 360, curve = "ember")   // windows spring into their places
     animation("windowsOut", millis = 220, curve = "ease-in-out")
+    animation("walls", millis = 300, curve = "settle")     // a change of wall: even all the way
     animation("camera", millis = 380, curve = "jade")      // the view gliding over the wall
     animation("overview", millis = 420, curve = "ember")
     animation("border", millis = 260, curve = "jade")      // the focus border's glide

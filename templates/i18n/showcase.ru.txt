@@ -266,3 +266,6 @@ ru: окно уходит туда
 
 en: that wall onto this monitor
 ru: та стена на этот монитор
+
+en: a change of wall: even all the way
+ru: смена стены: ровно на всём пути

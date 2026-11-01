@@ -126,6 +126,7 @@ internal class Walls(internal val wm: Layout) {
     /** Once a frame: walls that arrived are done, those that left are out of the scene. */
     fun everyFrame(now: Long = System.nanoTime()) {
         if (slides.isEmpty()) return
+        for (s in slides.values) s.begin(now)
         val done = slides.values.filter { it.over(now) }
         if (done.isEmpty()) return
         for (s in done) slides.remove(s.wall.handle)

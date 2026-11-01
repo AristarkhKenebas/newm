@@ -59,6 +59,7 @@ animations {
     curve = "ice"                            // the global curve
     animation("windows", millis = 320, curve = "thaw")   // windows glide into their places
     animation("windowsOut", millis = 180, curve = "ease-in-out")
+    animation("walls", millis = 300, curve = "settle")     // a change of wall: even all the way
     animation("camera", millis = 340, curve = "ice")     // the view going over the wall
     animation("overview", millis = 360, curve = "thaw")
     animation("border", millis = 220, curve = "ice")     // the focus border's glide

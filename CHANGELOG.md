@@ -10,6 +10,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Fixed
+- Going to a new wall could lose that wall's state: errors without end, no keys working.
+- A change of wall counts its time from its first frame, so a late first frame no longer skips the way.
+
 ### Added
 - `newm cmd log` shows the log's last lines, also with no newm running: `log 200`, `log problems`, `log follow`, `log path`. Levels change as `log input=3 bar=2`, `input=reset`, `reset`, `all=2`; `log levels` lists them. **Changed**: `newm cmd log` alone used to list the areas; that is `log levels` now. `log input 3` still works.
 - `newm cmd report` writes a bug report in one file, also with no newm running: versions, the configuration's path, the last crash report, the state and the logs, with secrets, home folders, user and computer names, addresses, window titles and Wi-Fi names taken out. `with-config` adds the configuration, `-` prints it.
