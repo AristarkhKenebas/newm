@@ -2,100 +2,100 @@
  "!comment": "This is a nixpkgs Gradle dependency lockfile. For more details, refer to the Gradle section in the nixpkgs manual.",
  "!version": 1,
  "https://aristarkhkenebas.github.io/caulis/maven/io/github": {
-  "aristarkhkenebas#caulis-compose/0.1.10": {
-   "jar": "sha256-9rx05SSwZyED5cssGXCRApQcIVxgdqByunluaHJGW70=",
-   "module": "sha256-787c8axeKlKY6KncrXLsJruM5qrtUPvnf0neTfvXZr0=",
-   "pom": "sha256-nRB4no9stm5hQ1QrRb6NkZ45G8Zh3/gk0mJWWhmpYLw="
+  "aristarkhkenebas#caulis-compose/0.1.11": {
+   "jar": "sha256-53Dk8EDJNjXjxt7z3qAFwSxqAZJjwOJ85NhnqhzkDv4=",
+   "module": "sha256-b9WG8lVVLk0QJr9FSTXK3YU2urZbVU0KTdQYBRjZqbU=",
+   "pom": "sha256-0POa1CDQ6diA5jz+8nsl9P8/K0LtIirhhvxGlnOl2k0="
   },
-  "aristarkhkenebas#caulis-core/0.1.10": {
-   "jar": "sha256-ThzVVaQiY9IVDLNOF1a4bkQ675n2k1QYywLyVI+MB9Y=",
-   "module": "sha256-Ic8yS8nySPiijY7TwlVUjK9vW4pERZ+bghRCIshl7m8=",
-   "pom": "sha256-VftAbJXljJoffe6JB+jkWYMaEoFsh9AMcrSEY1Qbr/M="
+  "aristarkhkenebas#caulis-core/0.1.11": {
+   "jar": "sha256-u2bKDlhsyZfJliRuXjJxo2WYmzUnQHUaEuzRBCQ1nGE=",
+   "module": "sha256-CgAfEyOW4e0tCwdm8XtOrkHbx1IS+NkQ/KjTQ0I4Iko=",
+   "pom": "sha256-YYlwYR5HhAKGy1lNsbsiC6NCzsuQKpydSKNZ65tnFww="
   },
-  "aristarkhkenebas#caulis-cursor/0.1.10": {
-   "jar": "sha256-QsYuhkFjl4ykaa+9zrtstTR882AEfo20zUBreNK1P14=",
-   "module": "sha256-A3P0/TgTCGYcAnOlM0j/W2HLPNwjTCfhHGna5eZjoWY=",
-   "pom": "sha256-PxPtAQgMurfDpx+s1NKKeJ9RKZ5mQgOeUJszim0U/+I="
+  "aristarkhkenebas#caulis-cursor/0.1.11": {
+   "jar": "sha256-wAcyyyMupNAmOwjMUwZdRO6H2PO93TelHiCVNtm+Kxc=",
+   "module": "sha256-N6x38OlopImyuBaqCWQPxtEfqBUqFefNQBTNSmdgC+g=",
+   "pom": "sha256-Eyxa72ZD7/ZXc4wXSoQVKcBeluv7LKCbM5WYbHOfrjQ="
   },
-  "aristarkhkenebas#caulis-dbus/0.1.10": {
-   "jar": "sha256-iY4qZ7bXz5pJQI3MtzZNwymlEJQJqlRTA4P2YNazDhk=",
-   "module": "sha256-HMcvb29fB+FQeKB1i/Y7+sBw4kB/74AG1pZ8ZHRrdyg=",
-   "pom": "sha256-PpfpwiL4v8oGB/smla2d9z0VFApGhBkfVilcWJsrf+0="
+  "aristarkhkenebas#caulis-dbus/0.1.11": {
+   "jar": "sha256-Va/AypV8gWf7w8z59eiI3w5RlY/6s/9XtjLPNfRY9xE=",
+   "module": "sha256-VNtf+JV2FqN9CJrAUMlkIULSbDYBXvVrksU9i+Hq38U=",
+   "pom": "sha256-+xUnvpulSRQnxUhD8Ny7lxAjUYfV0elHQDORvk2qIts="
   },
-  "aristarkhkenebas#caulis-geometry/0.1.10": {
-   "jar": "sha256-zxwcgMHglbZNfDZlQ4Mf6yFAvGDIZXj8XpRtrkFl1j0=",
-   "module": "sha256-TmOEokcJTyDlWtjJ2sgEdJVyYrvw/ngZLpzP1wz+qsQ=",
-   "pom": "sha256-ZYyzbvkyeDG+ZVdyrZ3lu6kIL9XBHfiRAoCf12Ibktc="
+  "aristarkhkenebas#caulis-geometry/0.1.11": {
+   "jar": "sha256-rLgGVGCQyuvdoe067WNvnwXM3fQIKIn5rOqJ2LMSIBQ=",
+   "module": "sha256-CdW1iJL1YSeGB5xtrUq2yZEWqC6pl5CjTGGCwhV1a/4=",
+   "pom": "sha256-iq7f1VcjkJ2v7BGTlPVh2CPnR8GDst96RhjEj+Y+ABk="
   },
-  "aristarkhkenebas#caulis-input/0.1.10": {
-   "jar": "sha256-RsJXT4Y3BRZza6sinZ8AvjR4Nu4kHaw9q47CMiRCoYk=",
-   "module": "sha256-eUSrvK6pDZyjEMYzp6XHS/y+o/EZQ8sdniIhf7opvRI=",
-   "pom": "sha256-TakJ5jZMw/9riQyckqudUm1nrDfOFSt7RUrCX1yARXo="
+  "aristarkhkenebas#caulis-input/0.1.11": {
+   "jar": "sha256-4LRQmU4+gllUmjd5Pib3hiwwHnqal67PzyVhJaN1We0=",
+   "module": "sha256-jCUbhQWhNL1IlmbDxf3m2PPiaQw3EIMu194qLquIAbU=",
+   "pom": "sha256-0dlivAA3E4JH0eDSlogWR+R7rxl2C3OoCzwLllIlVCA="
   },
-  "aristarkhkenebas#caulis-ipc/0.1.10": {
-   "jar": "sha256-gbRU+A+liPUP8ZEWi3k1IUJaGbY/Af2kmRdhn6la14U=",
-   "module": "sha256-Cige8tLfUHhRX6FYnb9/cFauFrsC+2vYAYNruh7k0uc=",
-   "pom": "sha256-eot5gDcEyYdnEghzS+Y8sTfIr1z7yhnTb6hlzRC/X7c="
+  "aristarkhkenebas#caulis-ipc/0.1.11": {
+   "jar": "sha256-OOw47OybQglyf7PPfReSlljG3uc/XZcqm5bsgjPR/mM=",
+   "module": "sha256-z6fTY7NN0iO4hVh9Qf7KMNsrpL0bJx70uc4Guv0QAzQ=",
+   "pom": "sha256-567fsL1L6FMTFVzEIH7lE7WSGd2IuE8qzghQHeCEDVU="
   },
-  "aristarkhkenebas#caulis-libinput/0.1.10": {
-   "jar": "sha256-J3U+dKUFE+GSVDMD+I+3X0oD2KTePwZvLv8HfxOSB4Q=",
-   "module": "sha256-UXR5v+SUbYKsdD2yLmy3StY6PDRP1gbbTaXmcQ9Z/04=",
-   "pom": "sha256-W9TqTal7vZ0ZeQ5RtPwHsaekZrrTPatNpfUnL50uFcA="
+  "aristarkhkenebas#caulis-libinput/0.1.11": {
+   "jar": "sha256-yXq32p6MGJzaanAFRsqZ8So6Ktf6VKPtBbkmYrc8gwc=",
+   "module": "sha256-TOE2Kr9Fi4Fqc00/z16LKemX/hE4S6fyBToaAg07b9o=",
+   "pom": "sha256-xHhQpmrphEGlE4NvffuiVgMBOQkRQ8gjGe1i/2Qyz+M="
   },
-  "aristarkhkenebas#caulis-log/0.1.10": {
-   "jar": "sha256-C6QItkN5LK2ep0A/avTVyUdSehzhoqXRII/ZsrNFr7o=",
-   "module": "sha256-gJ9dv7FFUPX+rQi5Cehw36u/+iweCmeLKKfs0WvumGs=",
-   "pom": "sha256-ebyWj5wltHt3EmvMdw/Vm+M+o5JkV0HWfytb9nXlAXU="
+  "aristarkhkenebas#caulis-log/0.1.11": {
+   "jar": "sha256-DfZY5bjGCs0fSlKNWceGF6W1gCtgmYiyAxnuwyRBEYI=",
+   "module": "sha256-Gu27drkxPQqZitBQoNBD4VY7/gC+0hML9twVzqWE6Ms=",
+   "pom": "sha256-h51vc7Gm6iIV6kXjHFGbcnUK6pwJfdYu4SKK7SxunHc="
   },
-  "aristarkhkenebas#caulis-lua/0.1.10": {
-   "jar": "sha256-X28TPaF7Y7kyJIyHAeRWy0yFgzAMuoSgtIlxrkfCGOU=",
-   "module": "sha256-Y6+288cxK1BGK96nGJ3SwkPbo9K3tGegBn9ygEVjU4s=",
-   "pom": "sha256-D+Su6cVXEitUDp9LA9ryWVkSCp19OFKnQ/b4IGHRQ0M="
+  "aristarkhkenebas#caulis-lua/0.1.11": {
+   "jar": "sha256-ZHN8xCFT9oiEFx3H5Ys3PkfVVnDfpJ3oO2f8h2gAnn8=",
+   "module": "sha256-IO/6ZStic4AHCtL4rAXSzPua3z9CCXxbJMQclbS6MSk=",
+   "pom": "sha256-4UprYV6M3nqgyhznMh1xEtcTsrzpVYPIjjXfqPeF4KU="
   },
-  "aristarkhkenebas#caulis-native/0.1.10": {
-   "jar": "sha256-3BL7Qq1voq+SS8SLKu0QE1dVMF9TtaFAiB5BaPcWTbU=",
-   "module": "sha256-B/8NSzgEDTzGYUmE8aPDxZyeVh3WvtppQ0TBZawPwrY=",
-   "pom": "sha256-m9q/NYU/uC6Y2qj7wBdjLCJpfJmHSG3C+h3oeBvJTSw="
+  "aristarkhkenebas#caulis-native/0.1.11": {
+   "jar": "sha256-axhL5/qV2B19k/3TJyLSczlbkI2Hn+eCNEF5ZVkAcX8=",
+   "module": "sha256-Ox4wou2xOcGKU3IJg7rL/3xQNxMs9+TIZocV3ojDyyI=",
+   "pom": "sha256-eKnSrv4pqeyP8HC2C5uqkonUZgRvaANP6/EtFw43sWo="
   },
-  "aristarkhkenebas#caulis-plugins/0.1.10": {
-   "jar": "sha256-H7CUBKL2tYyILInAVxvSKx8r/myy2bJ/P9NubOAcSwU=",
-   "module": "sha256-PxKDfOQ8cDf6X2kvswA5nnf6Al8G/UcHaKxhKuGv3ys=",
-   "pom": "sha256-MDCEzYgcGcuYLMyM56mPa5hVcPPDHsE+wzlsHnk0W/0="
+  "aristarkhkenebas#caulis-plugins/0.1.11": {
+   "jar": "sha256-WOzxmJCIwk1N/TmSjWdujeIvBv6nkX+oDbEDhsRfoEY=",
+   "module": "sha256-ELVRQ+b3yqKn77Qak4lQdlWPDInXDzlsJwpAtWhiDm0=",
+   "pom": "sha256-GAFvy0BN44MGELLMcMN+Lj0DNiHMRn60CJFNZDjq0M4="
   },
-  "aristarkhkenebas#caulis-protocol/0.1.10": {
-   "jar": "sha256-8wrNzvYETYswCfDeOSOABSHQveJ48YrQIt7Bpx3C6vQ=",
-   "module": "sha256-CSINX5Gm5OvtuBtsDcKrFFiKl2oxs16/20RR/2jotNE=",
-   "pom": "sha256-/zBnmc0sJR7hcU4DUkBtcEqNAEvopVg+vov2An9QAgY="
+  "aristarkhkenebas#caulis-protocol/0.1.11": {
+   "jar": "sha256-vbw8HM4teZQuHXz33c8jybpYeeIRrwsaIqwyDWCtCeM=",
+   "module": "sha256-wM+puEDchY9BIroRN5htqk5CeSeqLi1YrdOUw6AWQ4A=",
+   "pom": "sha256-071it39n7mYJh0EszM5Q20fYlf1c2sJ2oBIWWKW1WCA="
   },
-  "aristarkhkenebas#caulis-render/0.1.10": {
-   "jar": "sha256-hCN57P5YdXVRfdZh3WCBwhqDkrfAQ4E959rpKJquNrQ=",
-   "module": "sha256-XmACO6IAVQ6qjjfvw6rJcLbYPEuxmiYHs+DOG0M+6GU=",
-   "pom": "sha256-hvCbohfiw9FarBzojhgosiVMTFKuEP4Vw5G8IBFt1Q0="
+  "aristarkhkenebas#caulis-render/0.1.11": {
+   "jar": "sha256-8DUQdsTjsgVuS9MVyK3NyHn3gUhB41nXWhs4aStvUB0=",
+   "module": "sha256-vmS0IVMT8AAyo9GqO+iLH1gnsOiPJQ8uq7D1G2OH7VU=",
+   "pom": "sha256-AYpod3GhIQnOshZeIIqR8YcH2PJ2RuDlkczxsiZwwbo="
   },
-  "aristarkhkenebas#caulis-screenshot/0.1.10": {
-   "jar": "sha256-Cu71V4O7pPZlCvBWa/dNMXPYzNEgRM3UiTcAiX4rlS4=",
-   "module": "sha256-7x3LLBheFK2U8dgaO22gA5eDWNoOrQLfSTQAAXvnLvg=",
-   "pom": "sha256-Dk/0y/oWn1Pyr55Q39fEYOpMPWV1vXRe+wBPeWyrgVI="
+  "aristarkhkenebas#caulis-screenshot/0.1.11": {
+   "jar": "sha256-+qhoK7gFHXsJ3bJg7sB4iWHOLVDOZPU25B3mhBa1j6Y=",
+   "module": "sha256-t4esTxLnXFsVUYt8RCDdAe6r4KGlXZgsDLSDKXjgvRA=",
+   "pom": "sha256-fh2Vw1EEx8YZ/D+4HoWCTZCWQ2tMYp0l7OAYpkxk52s="
   },
-  "aristarkhkenebas#caulis-session/0.1.10": {
-   "jar": "sha256-LWHiHng8lyF6A5iteiBhzhD0JyWN2ZsgZIuU1yuefvU=",
-   "module": "sha256-0fe+8wL4qKeBJ0IB4FW1vYwCRkye24J7LCwxZm1tMd4=",
-   "pom": "sha256-71BCQL1MnVEcWia6NNXNIsMlfekIyDodFFtiqbNL0ZQ="
+  "aristarkhkenebas#caulis-session/0.1.11": {
+   "jar": "sha256-UBXGMFWVya51M7PQe7F8VcrfNg/oPJZl4P7GtHJ2vEA=",
+   "module": "sha256-t3ncXFPSEIy6K3ZcHxnGIZV3WCrc7TV8xYy+qPl0Cd8=",
+   "pom": "sha256-gWvUCwNC2W7iNOSn0dh6uWaiYBYr2M/RZU8KK5kog2A="
   },
-  "aristarkhkenebas#caulis-tiling/0.1.10": {
-   "jar": "sha256-MZZ2QE9VcSogpJYDuVlNDweTPWULss47QdEtJV2VKOU=",
-   "module": "sha256-uEE9f7ByawCrsxea067ymKcPbYzlDNbSaQSKPU9LWaE=",
-   "pom": "sha256-x0Fpuiih3cDvoI1Igczbr9kas9WDr8lERTiu2ttR/pw="
+  "aristarkhkenebas#caulis-tiling/0.1.11": {
+   "jar": "sha256-wk7waOh6rs/9t6zEliSgBg7JCBRccwIgw9GSsJmfsI0=",
+   "module": "sha256-XtZPpVYUyfKQA9ZocOWJ1Qs4z7Vx22a2+S0QwX0joPU=",
+   "pom": "sha256-BQ5OGIS5fdKNvWRnsTPxU2IlUai8yS57fUdtu7QQHs8="
   },
-  "aristarkhkenebas#caulis-wm/0.1.10": {
-   "jar": "sha256-H4eED05E7ZVxGXQOmIIpe5PYE4z6MrIahJ+G+S5HaCc=",
-   "module": "sha256-rn5GybNaeaDadQaveffxfR2jtw3n4+lfg/UEi/yHPGM=",
-   "pom": "sha256-8U47rupjjOMM81AZTVQ+E8G5w1L17I+pA81HWWiJsng="
+  "aristarkhkenebas#caulis-wm/0.1.11": {
+   "jar": "sha256-sypnF45cKZA23hfFRejLX1fmuxkoJ2rNZCqVPzAmifo=",
+   "module": "sha256-QDyf1wWueibMlpqY2N9Rn7F5tAK+R2ktFaX9qcYcoTw=",
+   "pom": "sha256-o7Qozc357xIj0/Xkus1pckYAPbjyMHo+MTe0n2SIK/8="
   },
-  "aristarkhkenebas#caulis-xwayland/0.1.10": {
-   "jar": "sha256-AzRf+kzZa2zdWpqMYC+irK4GkEsf+hJO2B6Nk+eRyOU=",
-   "module": "sha256-1npaCwqVb3X5XNyFP9zc6fQOMqLtvD+bnFQ2HUNklKo=",
-   "pom": "sha256-eP3nWhm9vvIuDPeLWezBoPP6mRYhGYwdlrI7gdSjNm4="
+  "aristarkhkenebas#caulis-xwayland/0.1.11": {
+   "jar": "sha256-0fBFU0Qb2cjVmX1/CTHYjhKGWA7sG36UPR6pnjgIRm8=",
+   "module": "sha256-cEKs65id4dKah3PdsWQ4Y0/gF4G/bPcqpL7KfbR64ts=",
+   "pom": "sha256-f+eZaWoPVUbAhcZvNfIz6lTc/LS8iLasbDM+SpI2Kl8="
   }
  },
  "https://dl.google.com/dl/android/maven2/androidx": {
