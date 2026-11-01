@@ -12,7 +12,7 @@ fun main(args: Array<String>) {
         "cmd" -> return newmCmd(args.drop(1))
         "install-session" -> kotlin.system.exitProcess(installSession(args.drop(1)))
         "-h", "--help", "help" -> return println(USAGE)
-        "-v", "--version", "version" -> return println("newm ${Layout::class.java.`package`?.implementationVersion ?: "(from sources)"} on Caulis")
+        "-v", "--version", "version" -> return println("newm $NEWM_VERSION on Caulis")
         null -> {}
         else -> {
             System.err.println("newm: \"${args.first()}\" is not a command\n\n$USAGE")
@@ -25,7 +25,11 @@ fun main(args: Array<String>) {
         // newm reads its own configuration (not Caulis's config.json or config.kts).
         useConfigFile = false
         // The log in a file too: ~/.local/state/newm/newm.log (the one before as newm.log.old).
-        logFile = logPath()
+        logFile = LogFiles.startLog()
+        // The file has what happens too, the console only problems: after a crash that took newm
+        // with it, the file still tells what came before (log { fileLevel }).
+        logFileLevel = 2
+        LogFiles.nativeCrashToReport()
         // No title bars: newm's look (a config may want programs' own: titleBars = true).
         titleBars = dev.caulis.core.TitleBars.NONE
         // Dark behind everything until the wallpaper has faded in (Caulis's own grey-blue otherwise).
@@ -64,7 +68,7 @@ fun main(args: Array<String>) {
         onStart { if (System.getenv("WAYLAND_DISPLAY") == null) sessionHint()?.let { notify(it, title = "newm") } }
         // The first time: where the keys are told.
         onStart {
-            val flag = logPathDir()?.resolve("welcomed")
+            val flag = LogFiles.folder()?.resolve("welcomed")
             if (flag != null && !java.nio.file.Files.exists(flag)) {
                 notify(newm.bar.tr("Super+/ shows every key. Super+D starts a program, Super+S puts two windows side by side. On a touchpad: three fingers move, four zoom."), title = newm.bar.tr("Welcome to newm"))
                 runCatching { java.nio.file.Files.writeString(flag, "") }.onFailure { hostLog.info { "$flag cannot be written, so the welcome comes again next time: $it" } }
@@ -78,6 +82,8 @@ fun main(args: Array<String>) {
         // Permission rules that say "ask" (permissions { }): asked with a card of newm's.
         askPermission = permissionAsker(layout)
 
+        // What to do, under the cards of problems.
+        noticeHint = ConfigHints::cardHint
         // The configuration's warnings while it is first taken on (a value of the wrong kind):
         // Caulis shows them only once it runs, so they are kept and shown then.
         val early = java.util.concurrent.CopyOnWriteArrayList<dev.caulis.log.Log.Entry>()
@@ -105,6 +111,9 @@ fun main(args: Array<String>) {
     }
     if (restartRequested) kotlin.system.exitProcess(RESTART_EXIT)
 }
+
+/** newm's version, from its jar. */
+internal val NEWM_VERSION: String get() = Layout::class.java.`package`?.implementationVersion ?: "(from sources)"
 
 /** True once `newm cmd restart` asked newm to end so that it is started again (exit code [RESTART_EXIT]). */
 @Volatile
@@ -138,6 +147,7 @@ private fun dev.caulis.wm.Caulis.applyHostSettingsNow(settings: Map<String, Any?
     // The window under the pointer gets the keys, unless the configuration says otherwise.
     if (pywm?.get("focus_follows_mouse") == null) focusFollowsMouse = true
     // Java updated under the running newm (a system update): said once, with what to do.
+    applyLogSection(this, settings)
     if (pywm?.get("java_updated_notice") == null) javaUpdatedNotice = "Java was updated: restart newm when convenient (newm cmd restart keep)"
     pywm?.let { applyPywmSettings(this, it) }
     (settings["outputs"] as? List<Map<String, Any?>>)?.let { applyOutputs(this, it) }
@@ -159,26 +169,4 @@ private class DeferredApi(make: () -> LayoutApi) : PyConfig.Handler, LayoutApiSo
     override fun view(handle: Int, method: String, args: List<Any?>, kwargs: Map<String, Any?>) = api.view(handle, method, args, kwargs)
     override fun viewData(view: View) = api.viewData(view)
     override fun viewOf(handle: Int) = api.viewOf(handle)
-}
-
-// ~/.local/state/newm (made if needed), or null.
-private fun logPathDir(): java.nio.file.Path? = try {
-    val state = System.getenv("XDG_STATE_HOME")?.takeIf { it.startsWith("/") }
-        ?: "${System.getenv("HOME") ?: System.getProperty("user.home")}/.local/state"
-    privateFolder(java.nio.file.Path.of(state, "newm"))
-} catch (_: Exception) {
-    null
-}
-
-// ~/.local/state/newm/newm.log, the last start's moved to newm.log.old (null if it cannot be made).
-private fun logPath(): java.nio.file.Path? = try {
-    val state = System.getenv("XDG_STATE_HOME")?.takeIf { it.startsWith("/") }
-        ?: "${System.getenv("HOME") ?: System.getProperty("user.home")}/.local/state"
-    // (Only its user may read it: the log tells what was done.)
-    val dir = privateFolder(java.nio.file.Path.of(state, "newm"))
-    val file = dir.resolve("newm.log")
-    if (java.nio.file.Files.exists(file)) java.nio.file.Files.move(file, dir.resolve("newm.log.old"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-    file
-} catch (_: Exception) {
-    null
 }

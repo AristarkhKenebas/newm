@@ -1093,3 +1093,33 @@ ru: модуль "focus" в панели: работа с «не беспоко�
 
 en: a small graph beside these modules' numbers, when placed
 ru: маленький график рядом с числами этих модулей, если они поставлены
+
+en: --- The log ----------------------------------------------------------------------------------
+ru: --- Журнал -------------------------------------------------------------------------------------
+
+en: 0 nearly nothing, 1 problems, 2 what happens, 3 every step
+ru: 0 почти ничего, 1 проблемы, 2 что происходит, 3 каждый шаг
+
+en: some areas in more detail (newm cmd log levels lists them)
+ru: некоторые области подробнее (их список: newm cmd log levels)
+
+en: the file moves aside at this size (0: no limit)
+ru: при таком размере файл откладывается и начинается новый (0: без предела)
+
+en: how many moved aside stay
+ru: сколько отложенных файлов хранить
+
+en: the file has at least this level
+ru: в файле как минимум этот уровень
+
+en: a report in ~/.local/state/newm/crashes when something stops newm
+ru: отчёт в ~/.local/state/newm/crashes, если что-то остановит newm
+
+en: how many lines of the log it takes along
+ru: сколько строк журнала в него попадёт
+
+en: how many reports stay
+ru: сколько отчётов хранить
+
+en: a card at the next start tells of the report
+ru: карточка при следующем запуске сообщит об отчёте

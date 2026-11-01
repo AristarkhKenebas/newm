@@ -179,6 +179,9 @@ class CompositorSection internal constructor(values: MutableMap<String, Any?>) :
     /** The main loop busy this long (ms) with one thing is logged with what it was (log area native, level 2); 0: not watched (50). */
     var stallReportMillis by setting<Int>("stall_report_ms")
 
+    /** The loop busy this long (ms) with one thing is logged as a problem, with what it was (1000 by default; 0: never). */
+    var stallWarnMillis by setting<Int>("stall_warn_ms")
+
     /** Memory the C library freed (Skia, the GPU driver) given back after the start and every [trimMemoryEveryMinutes] (true). */
     var trimMemory by setting<Boolean>("trim_memory")
 
