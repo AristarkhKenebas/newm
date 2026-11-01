@@ -571,6 +571,25 @@ class WallsTest {
     }
 
     @Test
+    fun `a window sent to an empty wall takes the whole of it, and what stays closes the gap`() = withNewm(slow(100, screens = true) + ("screens" to mapOf("enabled" to true, "windows_per_screen" to 4, "layout" to "grid"))) { t ->
+        t.open("a"); t.open("b"); t.open("c"); t.settle()
+        t.focus("c")
+        t.onLoop { t.layout.walls.windowTo(2, true) }
+        t.eventually { assertEquals(2, t.wallShown()) }
+        t.settleWalls(); t.settle()
+        t.eventually {
+            val r = t.onLoop { t.caulis.desktop.shownRect(t.window("c")) }!!
+            assertTrue(r.width > 1500 && r.height > 900, "fills the wall: $r")
+        }
+        t.onLoop { t.layout.walls.digit(1) }
+        t.settleWalls(); t.settle()
+        t.onLoop { t.layout.walls.digit(2) }
+        t.settleWalls(); t.settle()
+        val r = t.onLoop { t.caulis.desktop.shownRect(t.window("c")) }!!
+        assertTrue(r.width > 1500 && r.height > 900, "still: $r")
+    }
+
+    @Test
     fun `the overview goes along - in it another wall opens in the overview`() = withNewm(slow(800)) { t ->
         t.open("a")
         t.digit(2)

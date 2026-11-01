@@ -455,7 +455,7 @@ internal class Walls(internal val wm: Layout) {
         wall.home = like.outputs.firstOrNull { it != null }?.name
         hidden[wall.handle] = wall
         version++
-        wm.state.workspaceStates[wall.handle] = WorkspaceState(wall).also {
+        wm.state.workspaceStates[wall.handle] = freshWallState(wall).also {
             it.validateBars(wm, wm.state)
             it.constrain()
         }

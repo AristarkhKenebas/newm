@@ -74,6 +74,10 @@ internal fun Workspace.takeGeometry(g: WallGeometry) {
     outputs += g.outputs
 }
 
+/** A new wall's state: on screens the view is a whole screen from the start, as on the first wall. */
+internal fun freshWallState(wall: Workspace): WorkspaceState =
+    WorkspaceState(wall).let { if (Screens.on()) it.copy(i = 0.0, j = 0.0, size = 1.0) else it }
+
 /**
  * A state computed before a wall was made (an animation's end) knows nothing of it, and walls hold
  * their states there: put back what is missing, of the walls shown as of the hidden ones. Without
@@ -87,7 +91,7 @@ internal fun Layout.keepWalls(next: LayoutState) {
 private fun Layout.keepWall(next: LayoutState, wall: Workspace) {
     if (wall.handle in next.workspaceStates) return
     log.info { "A state from before wall ${wall.wallNumber} was made: the wall kept" }
-    next.workspaceStates[wall.handle] = WorkspaceState(wall).also {
+    next.workspaceStates[wall.handle] = freshWallState(wall).also {
         it.validateBars(this, next)
         it.constrain()
     }

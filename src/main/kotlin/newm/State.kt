@@ -40,7 +40,7 @@ class LayoutState(
         for (w in walls) {
             val old = workspaceStates[w.handle]
             workspaceStates[w.handle] = when {
-                old == null -> WorkspaceState(w)
+                old == null -> freshWallState(w)
                 old.ws !== w -> old.copy(ws = w)
                 else -> old
             }

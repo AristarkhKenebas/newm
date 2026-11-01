@@ -11,6 +11,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Fixed
+- A window sent to a new wall stayed at half its size in a corner: the new wall's view began zoomed out.
 - Going to a new wall could lose that wall's state: errors without end, no keys working.
 - A change of wall counts its time from its first frame, so a late first frame no longer skips the way.
 
