@@ -54,8 +54,8 @@ ru: всегда здесь; остальные появляются, когда
 en: Less kept in memory: nothing drawn ahead (a menu's first opening takes a moment longer), menus not shown give theirs back.
 ru: Меньше в памяти: ничего не рисуется заранее (первое открытие меню чуть дольше), скрытые меню отдают свою память.
 
-en: Screens of a few windows each, side by side on the wall; Super+Space changes how they lie.
-ru: Экраны по несколько окон, рядом на стене; Super+Space меняет, как они лежат.
+en: Screens of a few windows each, side by side on the wall; Super+S changes how they lie.
+ru: Экраны по несколько окон, рядом на стене; Super+S меняет, как они лежат.
 
 en: "grid", "rows", "master", "dwindle", "monocle"
 ru: "grid", "rows", "master", "dwindle", "monocle"
@@ -87,9 +87,6 @@ ru: свой лаунчер вместо него
 en: Going around: the window beside
 ru: По сторонам: соседнее окно
 
-en: windows on the same tiles
-ru: окна на одних и тех же плитках
-
 en: Seeing more or less of the wall
 ru: Видеть больше или меньше стены
 
@@ -105,9 +102,6 @@ ru: видеть меньше
 en: the window fills the screen
 ru: окно заполняет экран
 
-en: two windows side by side, and back
-ru: два окна рядом и обратно
-
 en: Moving a window on the wall
 ru: Двигать окно по стене
 
@@ -116,9 +110,6 @@ ru: Экраны: по несколько окон на каждом
 
 en: the screen's next layout
 ru: следующая раскладка экрана
-
-en: the window changes places with the next one
-ru: окно меняется местами со следующим
 
 en: the window becomes the screen's master
 ru: окно становится главным на экране
@@ -185,3 +176,18 @@ ru: клавиша newm убрана
 
 en: Or with code of your own inside { }:
 ru: Или со своим кодом внутри { }:
+
+en: back to the window before, wherever it is
+ru: назад к прежнему окну, где бы оно ни было
+
+en: the screen's windows in even shares again
+ru: окна экрана снова ровными долями
+
+en: the window on its whole screen, the bar still there, and back
+ru: окно на весь свой экран, панель видна, и обратно
+
+en: the keyboard's next layout (with grp:win_space_toggle above: unbind this)
+ru: следующая раскладка клавиатуры (если выше grp:win_space_toggle: уберите эту строку)
+
+en: the window goes there, you stay
+ru: окно идёт туда, вы остаётесь
