@@ -120,7 +120,7 @@ class KeyPress(keys: String) {
 }
 
 /** A sequence of presses ("L-a L-b") and what it does. */
-class KeyBinding(keys: String, private val action: () -> Unit) {
+class KeyBinding(private val keys: String, private val action: () -> Unit) {
     private val presses = keys.trim().split(" ").filter { it.isNotEmpty() }.map(::KeyPress)
     private var at = 0
 
@@ -131,7 +131,7 @@ class KeyBinding(keys: String, private val action: () -> Unit) {
                     try {
                         action()
                     } catch (e: Exception) {
-                        log.error("A key binding failed", e)
+                        log.error("The key binding \"$keys\" failed", e)
                     }
                     at = 0
                     return 1

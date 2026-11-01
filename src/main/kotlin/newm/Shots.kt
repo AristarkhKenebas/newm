@@ -81,7 +81,7 @@ internal class Shots(private val wm: Shell) {
         shots.sharpBackground = when (val bg = behind) {
             "none", "", "transparent", "wallpaper" -> null
             "theme" -> wm.barModel.colorsNow().island.let { dev.caulis.render.Color(it.red, it.green, it.blue, 1f) }
-            else -> runCatching { dev.caulis.render.Color.hex(bg) }.getOrNull()
+            else -> runCatching { dev.caulis.render.Color.hex(bg) }.onFailure { log.warn("screenshots: \"$bg\" is not a colour (#RRGGBB)") }.getOrNull()
         }
         shots.fileName = confFileName()
         shots.format = dev.caulis.screenshot.ShotFormat.parse(confFormat()) ?: dev.caulis.screenshot.ShotFormat.PNG.also { log.warn("screenshots.format \"${confFormat()}\" is not png or jpg: png") }

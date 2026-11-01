@@ -34,7 +34,8 @@ internal class BorderGlide(val from: Box, val seconds: Double, val curve: Curve,
         if (t >= 1.0) return target
         val c = try {
             curve.at(t)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            dev.caulis.log.Logger("appearance").warn("The focus border's curve failed (a straight line instead): $e")
             t
         }
         val first = base ?: target.also {

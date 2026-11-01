@@ -181,6 +181,7 @@ abstract class Animate<T> {
         val perc = if (time >= 1.0) 1.0 else try {
             a.curve.at(time)
         } catch (e: Exception) {
+            dev.caulis.log.Logger("layout").warn("Your animation's curve failed (a straight line instead): $e")
             time
         }
         animDamage()

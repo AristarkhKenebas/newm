@@ -148,7 +148,7 @@ internal class Warmup(private val wm: Shell) {
         if (index >= items.size) {
             item = -1
             widget.close()
-            runCatching { wm.panelsUi.prewarmLauncher() }
+            runCatching { wm.panelsUi.prewarmLauncher() }.onFailure { log.info { "The launcher could not be drawn ahead (it comes a little later when opened): $it" } }
             log.info { "Menus drawn ahead: ${items.size}" }
             freeAfterwards()
             return

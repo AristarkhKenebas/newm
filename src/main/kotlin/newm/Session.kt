@@ -275,7 +275,10 @@ class SessionKeeper(private val wm: Layout) {
         Thread.ofPlatform().daemon().name("newm-session-read").start {
             val saved = try {
                 Json.parseObject(Files.readString(file)).also { Files.deleteIfExists(file) }
-            } catch (_: Exception) {
+            } catch (_: java.nio.file.NoSuchFileException) {
+                null
+            } catch (e: Exception) {
+                log.warn("The windows kept in $file cannot be read, so they do not come back: $e")
                 null
             }
             wm.caulis.post {

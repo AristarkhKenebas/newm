@@ -50,7 +50,7 @@ internal object NewmLuaExtras : LuaPluginExtras {
                 newm.launcherPanel(args[0] as String) { result: DesktopApp ->
                     // (Panels are asked on another thread; a Lua state is the compositor's thread's.)
                     val answer = java.util.concurrent.CompletableFuture<Any?>()
-                    newm.post { answer.complete(runCatching { make(listOf(mapOf("title" to result.name, "value" to result.command))) }.getOrNull()) }
+                    newm.post { answer.complete(runCatching { make(listOf(mapOf("title" to result.name, "value" to result.command))) }.onFailure { dev.caulis.log.Logger("plugins").warn("A Lua plugin's preview panel failed: $it") }.getOrNull()) }
                     (answer.get(PANEL_WAIT_SECONDS, java.util.concurrent.TimeUnit.SECONDS) as? Map<*, *>)?.let(::panelOf)
                 },
             )

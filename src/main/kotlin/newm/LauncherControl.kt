@@ -119,7 +119,10 @@ internal object LaunchCounts {
     private val counts: MutableMap<String, Int> by lazy {
         try {
             Json.parseObject(Files.readString(file)).mapValuesTo(HashMap()) { (it.value as? Number)?.toInt() ?: 0 }
-        } catch (_: Exception) {
+        } catch (_: java.nio.file.NoSuchFileException) {
+            HashMap()
+        } catch (e: Exception) {
+            log.warn("The launcher's counts in $file cannot be read (they begin anew): $e")
             HashMap()
         }
     }
@@ -131,7 +134,10 @@ internal object LaunchCounts {
     private val recentIds: MutableList<String> by lazy {
         try {
             Json.parseArray(Files.readString(recentFile)).mapNotNullTo(ArrayList()) { it as? String }
-        } catch (_: Exception) {
+        } catch (_: java.nio.file.NoSuchFileException) {
+            ArrayList()
+        } catch (e: Exception) {
+            log.warn("The launcher's recent list in $recentFile cannot be read (it begins anew): $e")
             ArrayList()
         }
     }

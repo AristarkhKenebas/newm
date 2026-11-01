@@ -34,7 +34,8 @@ internal class WallSlide(val wall: Workspace, val from: WallLook, val to: WallLo
     fun at(now: Long): WallLook {
         val k = try {
             curve.at(t(now))
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            dev.caulis.log.Logger("walls").warn("The curve of a wall's change failed (a straight line instead): $e")
             t(now)
         }
         return WallLook(from.dx + (to.dx - from.dx) * k, from.dy + (to.dy - from.dy) * k, (from.alpha + (to.alpha - from.alpha) * k).coerceIn(0.0, 1.0))

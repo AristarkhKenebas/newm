@@ -137,8 +137,8 @@ private fun Calendar(model: BarModel, popup: Popup, colors: BarColors, text: Tex
     val month = today.withDayOfMonth(1).plusMonths(popup.monthOffset.toLong())
     val locale = dateLocale()
     // calendar { firstDay = "MONDAY" } (unset: the language's), weekend = [...], weekNumbers.
-    val firstDay = confFirstDay()?.let { day -> runCatching { DayOfWeek.valueOf(day.trim().uppercase()) }.getOrNull() } ?: WeekFields.of(locale).firstDayOfWeek
-    val weekendDays = confWeekend().mapNotNull { day -> runCatching { DayOfWeek.valueOf(day.trim().uppercase()) }.getOrNull() }.toSet()
+    val firstDay = confFirstDay()?.let { day -> runCatching { DayOfWeek.valueOf(day.trim().uppercase()) }.onFailure { log.warn("calendar.firstDay: \"$day\" is not a day (MONDAY, ...)") }.getOrNull() } ?: WeekFields.of(locale).firstDayOfWeek
+    val weekendDays = confWeekend().mapNotNull { day -> runCatching { DayOfWeek.valueOf(day.trim().uppercase()) }.onFailure { log.warn("calendar.weekend: \"$day\" is not a day (SATURDAY, ...)") }.getOrNull() }.toSet()
     val weekNumbers = confWeekNumbers()
     Column {
         androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) {

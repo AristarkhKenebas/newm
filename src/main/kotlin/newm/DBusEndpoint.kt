@@ -132,6 +132,7 @@ class DBusEndpoint(private val layout: Shell) {
             }
             Json.write(mapOf("msg" to result))
         } catch (e: Exception) {
+            log.warn("newm cmd ${json["cmd"]} failed: $e", e)
             Json.write(mapOf("exception" to e.toString()))
         }
     }

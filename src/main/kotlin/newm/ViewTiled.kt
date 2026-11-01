@@ -16,7 +16,7 @@ internal fun View.initTiled(up: Up, ws: Workspace): ViewDown {
     val wsState = forFirstWindow(wm.state.workspaceState(ws))
     // In columns: the width it will get, at once.
     if (Columns.on()) {
-        val placed = runCatching { wm.placeInColumn(this, ws, wsState.copy()) }.getOrNull()
+        val placed = runCatching { wm.placeInColumn(this, ws, wsState.copy()) }.onFailure { log.warn("Placing $this in a column failed (placed the usual way): $it", it) }.getOrNull()
         if (placed != null) {
             val result = reducerTiled(up, wm.state, placed, ws, wsState.copy(size = 1.0, j = 0.0), ignoreMinSize = true)
             result.box = Box.ZERO
@@ -26,7 +26,7 @@ internal fun View.initTiled(up: Up, ws: Workspace): ViewDown {
     }
     // On screens: the place it will get, asked for at once (a half, a quarter of the screen).
     if (Screens.on()) {
-        val placed = runCatching { wm.placeOnScreen(this, ws, wsState.copy()) }.getOrNull()
+        val placed = runCatching { wm.placeOnScreen(this, ws, wsState.copy()) }.onFailure { log.warn("Placing $this on a screen failed (placed the usual way): $it", it) }.getOrNull()
         if (placed != null) {
             val result = reducerTiled(up, wm.state, ViewState(i = placed.i, j = placed.j, w = placed.w, h = placed.h), ws, wsState.focusingScreen(placed.screen ?: Cell(0, 0)), ignoreMinSize = true)
             result.box = Box.ZERO

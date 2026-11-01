@@ -50,8 +50,8 @@ internal val confQuietUntil = configuredValue("notifications.quiet_until", "")
  */
 internal fun inQuietHours(from: String, until: String, now: java.time.LocalTime): Boolean {
     if (from.isBlank() || until.isBlank()) return false
-    val a = runCatching { java.time.LocalTime.parse(from.trim()) }.getOrNull() ?: return false
-    val b = runCatching { java.time.LocalTime.parse(until.trim()) }.getOrNull() ?: return false
+    val a = runCatching { java.time.LocalTime.parse(from.trim()) }.onFailure { log.warn("notifications: quiet hours from \"$from\" is not a time (\"22:00\"): they are off") }.getOrNull() ?: return false
+    val b = runCatching { java.time.LocalTime.parse(until.trim()) }.onFailure { log.warn("notifications: quiet hours until \"$until\" is not a time (\"07:30\"): they are off") }.getOrNull() ?: return false
     return when {
         a == b -> false
         a < b -> now >= a && now < b

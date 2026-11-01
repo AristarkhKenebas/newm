@@ -35,13 +35,13 @@ abstract class Overlay(protected val layout: Layout) {
         try {
             preDestroy()
         } catch (e: Exception) {
-            log.error("Overlay: cleaning up failed", e)
+            log.error("Overlay ${this::class.simpleName}: cleaning up failed", e)
         }
         ready = false
         val (wmState, dt) = try {
             exitTransition()
         } catch (e: Exception) {
-            log.error("Overlay: its exit failed, it ends at once", e)
+            log.error("Overlay ${this::class.simpleName}: its exit failed, it ends at once", e)
             null to null
         }
         if (wmState != null && dt != null) {

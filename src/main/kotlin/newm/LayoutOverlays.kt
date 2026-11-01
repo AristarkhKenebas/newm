@@ -50,7 +50,7 @@ fun Layout.overlayFailed(o: Overlay) {
     try {
         o.preDestroy()
     } catch (e: Exception) {
-        log.error("Cleaning up a failed overlay", e)
+        log.error("Cleaning up the failed overlay ${o::class.simpleName} failed too", e)
     }
     if (overlay === o) overlay = null
     if (destroyingOverlay === o) destroyingOverlay = null

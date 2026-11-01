@@ -215,7 +215,7 @@ class LayoutQueue(private val layout: Layout) {
                     try {
                         layout.startOverlay(first)
                     } catch (e: Exception) {
-                        log.error("An overlay failed to start: left", e)
+                        log.error("The overlay ${first::class.simpleName} failed to start: left", e)
                         currentOverlay = null
                         layout.overlayFailed(first)
                         layout.exitConstantDamage()
@@ -230,7 +230,7 @@ class LayoutQueue(private val layout: Layout) {
                     try {
                         first.start()
                     } catch (e: Exception) {
-                        log.error("An animation failed to start: left", e)
+                        log.error("The animation ${first::class.simpleName} failed to start: left", e)
                         currentAnimation = null
                         first.abandon()
                         layout.exitConstantDamage()
@@ -242,7 +242,7 @@ class LayoutQueue(private val layout: Layout) {
                 val done = try {
                     a.checkFinished()
                 } catch (e: Exception) {
-                    log.error("Unexpected while finishing an animation", e)
+                    log.error("Finishing the animation ${a::class.simpleName} failed", e)
                     a.abandon()
                     true
                 }

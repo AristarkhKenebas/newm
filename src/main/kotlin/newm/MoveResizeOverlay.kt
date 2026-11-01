@@ -62,6 +62,7 @@ class MoveResizeOverlay(layout: Layout, private val view: View) : Overlay(layout
         return try {
             animation.curve.at(time)
         } catch (e: Exception) {
+            log.warn("Your animation's curve failed (a straight line instead): $e")
             time
         }
     }

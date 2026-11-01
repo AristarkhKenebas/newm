@@ -112,7 +112,7 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
 
     override fun toString(): String {
         val up = upState ?: return "<View $handle>"
-        return "<View $handle (${parent?.let { "child(${it.handle})" } ?: "root"}): $title, $appId, $role, $pid, xwayland=$isXwayland, floating=${up.isFloating}, focused=${up.isFocused}, panel=$panel, size_constraints=${up.sizeConstraints.toList()}>"
+        return "<View $handle (${parent?.let { "child(${it.handle})" } ?: "root"}): \"${title.replace('"', '\'')}\", $appId, $role, $pid, xwayland=$isXwayland, floating=${up.isFloating}, focused=${up.isFocused}, panel=$panel, size_constraints=${up.sizeConstraints.toList()}>"
     }
 
     fun isFloat(state: LayoutState): Boolean {
@@ -143,14 +143,14 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
         internal fun rulesOf(wm: Layout, window: Window): Map<String, Any?> = try {
             confRulesCallback()(View(wm, window, -1)) ?: emptyMap()
         } catch (e: Exception) {
-            log.error("In rules callback (special workspace window)", e)
+            log.error("Your windowRule / rules callback failed on $window, in a special workspace: no rules for it", e)
             emptyMap()
         }
 
         internal fun specialWorkspaceRuleOf(wm: Layout, window: Window): String? = try {
             (confRulesCallback()(View(wm, window, -1))?.get("special_workspace") as? String)?.trim()?.takeIf { it.isNotEmpty() }
         } catch (e: Exception) {
-            log.error("In rules callback (special workspace)", e)
+            log.error("Your windowRule / rules callback failed on $window, asking for its special workspace", e)
             null
         }
     }
@@ -167,7 +167,7 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
             }
             (rules["opacity"] as? Number)?.let { opacity = it.toDouble() }
         } catch (e: Exception) {
-            log.error("In rules callback", e)
+            log.error("Your windowRule / rules callback failed on $this: no rules for it", e)
         }
     }
 
@@ -213,7 +213,7 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
 
     fun show(state: LayoutState): Pair<LayoutState?, LayoutState?> {
         if (mapped) {
-            log.warn("Unexpected - duplicate show")
+            log.warn("$this: shown twice (the second is ignored)")
             return null to null
         }
         if (destroyed) {

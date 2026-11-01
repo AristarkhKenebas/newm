@@ -206,7 +206,7 @@ internal class RadialMenu(private val layout: Layout) {
         try {
             item.action(layout)
         } catch (e: Exception) {
-            log.error("A radial menu item failed", e)
+            log.error("The radial menu's item \"${item.label}\" failed", e)
         }
     }
 

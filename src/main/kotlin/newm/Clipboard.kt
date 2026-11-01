@@ -310,7 +310,11 @@ class ClipboardHistory(internal val wm: Shell) {
         if (!confClipKeepPins()) return
         val texts = try {
             (Json.parse(java.nio.file.Files.readString(pinsFile)) as? List<*>).orEmpty().filterIsInstance<String>()
-        } catch (_: Exception) {
+        } catch (_: java.nio.file.NoSuchFileException) {
+            return
+        } catch (e: Exception) {
+            // (Its size and kind, never what is in it.)
+            log.warn("The pinned clipboard entries in $pinsFile cannot be read: ${e.javaClass.simpleName}")
             return
         }
         for (t in texts) entries += ClipEntry(t, null, null, 0, 0, at = 0L).also { it.pinned = true }

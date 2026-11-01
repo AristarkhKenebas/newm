@@ -67,7 +67,7 @@ fun main(args: Array<String>) {
             val flag = logPathDir()?.resolve("welcomed")
             if (flag != null && !java.nio.file.Files.exists(flag)) {
                 notify(newm.bar.tr("Super+/ shows every key. Super+D starts a program, Super+S puts two windows side by side. On a touchpad: three fingers move, four zoom."), title = newm.bar.tr("Welcome to newm"))
-                runCatching { java.nio.file.Files.writeString(flag, "") }
+                runCatching { java.nio.file.Files.writeString(flag, "") }.onFailure { hostLog.info { "$flag cannot be written, so the welcome comes again next time: $it" } }
             }
         }
         // What the one who started newm has to say (dev/newm-dev: "the new build crashed, the one before runs").
@@ -124,7 +124,7 @@ internal fun dev.caulis.wm.Caulis.applyHostSettings(settings: Map<String, Any?>)
     }
 }
 
-private val hostLog = dev.caulis.log.Logger("config")
+internal val hostLog = dev.caulis.log.Logger("config")
 
 @Suppress("UNCHECKED_CAST")
 private fun dev.caulis.wm.Caulis.applyHostSettingsNow(settings: Map<String, Any?>) {
