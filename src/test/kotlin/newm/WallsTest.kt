@@ -26,7 +26,7 @@ class WallsTest {
         "animations" to mapOf("preset" to "newm", "walls" to mapOf("millis" to millis)),
         "focus" to mapOf("distance" to 4.0),
         "walls" to walls,
-        "screens" to mapOf("enabled" to screens),
+        "screens" to mapOf("enabled" to screens, "windows_per_screen" to 2, "layout" to "columns"),
     )
 
     private fun Caulis.twoMonitors() {

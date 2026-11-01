@@ -51,7 +51,7 @@ class LayoutBehaviourTest {
     }
 
     @Test
-    fun `a child window opens below its parent, and closing it gives the focus back`() = withNewm(emptyMap()) { t ->
+    fun `a child window opens below its parent, and closing it gives the focus back`() = withNewm(mapOf("windows" to mapOf("child_placement" to "below"))) { t ->
         val w1 = t.open("w1")
         t.open("w2")
         t.open("w3")
@@ -302,7 +302,7 @@ class LayoutBehaviourTest {
 
     @Test
     fun `newm's wall too - the window above is cut at the bar, unless windowsUnderBar`() {
-        for (under in listOf(false, true)) withNewm(mapOf("screens" to mapOf("enabled" to false, "windows_under_bar" to under)) + bar()) { t ->
+        for (under in listOf(false, true)) withNewm(mapOf("screens" to mapOf("enabled" to false, "windows_under_bar" to under), "windows" to mapOf("child_placement" to "below")) + bar()) { t ->
             val upper = t.open("upper")
             t.open("lower", parent = upper)
             t.eventually { assertEquals(listOf(0.0, 1.0, 1.0, 1.0), t.tile("lower")) }

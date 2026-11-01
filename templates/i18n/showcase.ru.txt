@@ -249,9 +249,6 @@ ru: --- Клавиши ---------------------------------------------------------
 en: Super tapped alone: all windows
 ru: одна нажатая Super: все окна
 
-en: the screen's next layout (cycle above)
-ru: следующая раскладка экрана (cycle выше)
-
 en: the music, and back
 ru: музыка, и обратно
 

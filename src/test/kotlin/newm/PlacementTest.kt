@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 class PlacementTest {
 
     @BeforeTest
-    fun settings() = Config.loadConfig(emptyMap())
+    fun settings() = Config.loadConfig(mapOf("screens" to mapOf("overflow" to "right", "windows_per_screen" to 2, "layout" to "columns")))
 
     @AfterTest
     fun reset() = Config.loadConfig(emptyMap())
