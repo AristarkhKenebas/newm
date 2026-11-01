@@ -192,7 +192,8 @@ fun Layout.moveInStack(@Suppress("UNUSED_PARAMETER") delta: Int) {
 }
 
 fun Layout.move(deltaI: Int, deltaJ: Int) {
-    val (ws, box) = findFocusedBox()
+    // (No window focused, on screens: from where the view stands, an empty place or an empty wall.)
+    val (ws, box) = if (findFocusedView() == null && Screens.on()) activeWorkspace().let { w -> state.workspaceState(w).let { s -> w to doubleArrayOf(s.i, s.j, s.size, s.size) } } else findFocusedBox()
     val (i, j, w, h) = box.toList()
     val wsState = state.workspaceState(ws)
     if ((i + w > wsState.i + wsState.size && deltaI > 0) || (i < wsState.i && deltaI < 0) ||
@@ -205,16 +206,22 @@ fun Layout.move(deltaI: Int, deltaJ: Int) {
     }
     var best: Int? = null
     var bestScore = 1000.0
+    var bestRank = Int.MAX_VALUE
     for ((k, s) in wsState.views) {
         // (A swallowed window is hidden behind the one that took its place: never focused so.)
         if (!s.isTiled || s.swallowed != null) continue
         val sc = score(i, j, w, h, deltaI, deltaJ, s.i, s.j, s.w, s.h)
-        if (sc < bestScore) {
+        if (sc >= 1000.0) continue
+        // (As near as the best so far: the one focused last, windows { focusRemembers }.)
+        val rank = if (confFocusRemembers()) focusHistory.rank(k) else Int.MAX_VALUE
+        if (sc < bestScore - 1e-9 || (sc < bestScore + 1e-9 && rank < bestRank)) {
             bestScore = sc
+            bestRank = rank
             best = k
         }
     }
-    best?.let { views[it] }?.let(::focusView)
+    val found = best?.let { views[it] }
+    if (found != null) focusView(found) else walkOntoEmpty(ws, deltaI, deltaJ)
 }
 
 fun Layout.moveNextView(dv: Int = 1, activeWorkspace: Boolean = true) {

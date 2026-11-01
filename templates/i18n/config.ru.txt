@@ -17,14 +17,14 @@ ru: настройки останутся, пока её не исправить
 en: remove the // in front of a setting to use it.
 ru: настройки: уберите // перед настройкой, чтобы её включить.
 
-en: newm in short: windows are tiles on an endless wall. The screen shows a part of the wall —
-ru: newm коротко: окна — плитки на бесконечной стене. Экран показывает часть стены —
+en: newm in short: a digit chooses a wall, a wall is a big canvas of screens, windows arrange
+ru: newm коротко: цифра выбирает стену, стена это большой холст из экранов, окна раскладываются сами,
 
-en: zoom out (Logo+u, four fingers up) to see more of it, in (Logo+n) to see less. A new window
-ru: отдалите вид (Logo+u, четыре пальца вверх), чтобы видеть больше, приблизьте (Logo+n) — меньше. Новое окно
+en: themselves on a screen, four to a screen, and Logo with an arrow walks over the canvas as over a
+ru: по четыре на экран, а Logo со стрелкой ходит по холсту, как по карте:
 
-en: opens right of the one you are in. Logo alone shows everything (the overview).
-ru: открывается справа от того, в котором вы. Одна клавиша Logo показывает всё (обзор).
+en: map: with Shift the window comes along, with Ctrl it changes size. Logo alone shows everything.
+ru: с Shift окно идёт с собой, с Ctrl меняет размер. Logo отдельно показывает всё.
 
 en: The guide: https://github.com/AristarkhKenebas/newm/blob/master/docs/en/README.md
 ru: Руководство: https://github.com/AristarkhKenebas/newm/blob/master/docs/ru/README.md
@@ -263,8 +263,8 @@ ru: Где открываются окна.
 en: next to yours, the wall kept compact, nothing moves; "right-of-focused", "beside-focused", "end", "original" (newm's)
 ru: рядом с вашим, стена остаётся плотной, ничего не сдвигается; "right-of-focused", "beside-focused", "end", "original" (как в newm)
 
-en: a dialog or a photo viewer: "below" its window, "right", "over" (floating, as newm)
-ru: диалог или просмотр фото: "below" — под своим окном, "right", "over" (плавает, как в newm)
+en: a dialog floats over its window, a photo viewer goes below it; or "below", "right", "over" (floating, as newm)
+ru: диалог плавает над своим окном, просмотрщик фото встаёт под ним; или "below", "right", "over" (плавает, как в newm)
 
 en: closing it gives the focus back to its window
 ru: при закрытии фокус возвращается его окну
@@ -278,11 +278,11 @@ ru: но не для этих: их окна — самостоятельные
 en: The wall in whole screens: each screen holds a few windows, the next one opens on the next screen.
 ru: Стена из целых экранов: на каждом экране несколько окон, следующее открывается на следующем экране.
 
-en: how many windows share a screen (4: as Hyprland's quarters)
-ru: сколько окон делят экран (4 — четверти, как в Hyprland)
+en: how many windows share a screen; the next opens a new screen
+ru: сколько окон делят экран; следующее откроет новый экран
 
-en: "rows", "grid" (halves, quarters), "master" (as i3), "dwindle", "monocle"
-ru: "rows", "grid" (половины, четверти), "master" (как в i3), "dwindle", "monocle"
+en: whole, halves, quarters; or "columns", "rows", "master" (as i3), "dwindle", "monocle"
+ru: целиком, половины, четверти; или "columns", "rows", "master" (как в i3), "dwindle", "monocle"
 
 en: the master's share ("master")
 ru: доля главного окна ("master")
@@ -307,8 +307,8 @@ ru: соседний экран, который помещается, перее
 en: true: the wall goes on under the bar, as newm
 ru: true — стена продолжается под панелью, как в newm
 
-en: what Super+Space goes through
-ru: что перебирает Super+Space
+en: what Super+S goes through
+ru: что перебирает Super+S
 
 en: newm's free wall of tiles instead
 ru: вместо этого свободная стена плиток newm
@@ -441,9 +441,6 @@ ru: промежуток до краёв экрана
 en: "auto" (follows light or dark), "light", "dark"
 ru: "auto" (следует светлой или тёмной теме), "light", "dark"
 
-en: also "wall": a small map of your wall; "media", "cpu", "memory", "temperature", "screens", "weather"
-ru: ещё "wall": маленькая карта стены; "media", "cpu", "memory", "temperature", "screens", "weather"
-
 en: java.time patterns: "h:mm a", "HH:mm:ss"
 ru: шаблоны java.time: "h:mm a", "HH:mm:ss"
 
@@ -567,8 +564,8 @@ ru: указатель на снимке
 en: a command run with each file saved
 ru: команда, запускаемая с каждым сохранённым файлом
 
-en: Unset: the system's layouts (with Alt+Shift switching). Your own:
-ru: Не задано: раскладки системы (переключение Alt+Shift). Свои:
+en: Unset: the system's layouts (Super+Space or Alt+Shift switch them). Your own:
+ru: Не задано: раскладки системы (переключают Super+Space или Alt+Shift). Свои:
 
 en: Alt+Shift switches; "grp:caps_toggle": Caps Lock
 ru: Alt+Shift переключает; "grp:caps_toggle": Caps Lock
@@ -615,11 +612,8 @@ ru: Программы
 en: find and start a program
 ru: найти и запустить программу
 
-en: Going around: the window beside
-ru: По сторонам: соседнее окно
-
-en: windows on the same tiles
-ru: окна на одних и тех же плитках
+en: Going around: the window beside; past the last window, an empty screen
+ru: Перемещение: окно рядом; за последним окном пустой экран
 
 en: Seeing more or less of the wall
 ru: Видеть больше или меньше стены
@@ -633,17 +627,11 @@ ru: видеть больше
 en: see fewer
 ru: видеть меньше
 
-en: the window fills the screen
-ru: окно заполняет экран
-
-en: two windows side by side, and back
-ru: два окна рядом и обратно
-
 en: Moving a window on the wall
 ru: Двигать окно по стене
 
-en: Screens: a few windows each
-ru: Экраны: по несколько окон на каждом
+en: Screens: up to four windows each
+ru: Экраны: до четырёх окон на каждом
 
 en: the screen's next layout
 ru: следующая раскладка экрана
@@ -712,8 +700,8 @@ ru: Или со своим кодом внутри { }:
 en: --- Gestures (touchpads) ----------------------------------------------------------------------
 ru: --- Жесты (тачпады) ---------------------------------------------------------------------------
 
-en: Three fingers move over the wall, four zoom (up and down), five open the launcher,
-ru: Три пальца двигают по стене, четыре масштабируют (вверх и вниз), пять открывают лаунчер,
+en: Three fingers move over the wall, four zoom (up and down) and go along the walls (sideways), five open the launcher,
+ru: Три пальца двигают по стене, четыре меняют масштаб (вверх и вниз) и листают стены (вбок), пять открывают запускалку,
 
 en: Logo with one finger moves a window and with two resizes it.
 ru: Logo с одним пальцем двигает окно, с двумя — меняет его размер.
@@ -1037,11 +1025,11 @@ ru: "slide-vertical", "fade", "slide-fade", "none"
 en: Any button or wheel, with any keys. `newm cmd input watch` says what each button is called.
 ru: Любая кнопка или колесо с любыми клавишами. `newm cmd input watch` скажет, как называется кнопка.
 
-en: Usual ones, without a line here: Super + side wheel goes along the screens (with Shift the
-ru: Обычные, и без строки здесь: Super + боковое колесо идёт по экранам (с Shift
+en: Usual ones, without a line here: Super + the wheel goes along the screens (with Shift the window goes along,
+ru: Обычные, без строки здесь: Super + колесо листает экраны (с Shift окно идёт с собой,
 
-en: window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
-ru: окно едет следом, с Ctrl становится шире); Super + кнопки под большим пальцем идут по стенам. Без Super они остаются программам.
+en: with Ctrl the view comes nearer or goes further); Super + its click makes the window whole; Super + side wheel
+ru: с Ctrl вид ближе или дальше); Super + клик колесом разворачивает окно; Super + боковое колесо
 
 en: none of these usual ones
 ru: без этих обычных привязок
@@ -1093,3 +1081,54 @@ ru: модуль "focus" в панели: работа с «не беспоко�
 
 en: a small graph beside these modules' numbers, when placed
 ru: маленький график рядом с числами этих модулей, если они поставлены
+
+en: goes along the screens (with Shift the window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
+ru: листает экраны (с Shift окно идёт с собой, с Ctrl шире); Super + кнопки большого пальца листают стены. Без Super они остаются программам.
+
+en: a window closing: the window of its screen you were in before; "nearest": the nearest
+ru: окно закрылось: окно этого экрана, где вы были до него; "nearest": ближайшее
+
+en: of several windows that way, a key goes to the one you were in last
+ru: из нескольких окон в ту сторону клавиша идёт к тому, где вы были последним
+
+en: Logo+arrow with no window that way: one step onto an empty screen, a new window opens there
+ru: Logo+стрелка, а в ту сторону окон нет: шаг на пустой экран, новое окно откроется там
+
+en: a short line says so
+ru: об этом скажет короткая строка
+
+en: a screen's new layout is named for a moment
+ru: новая раскладка экрана на миг называется
+
+en: Logo+Z ends by itself when a neighbour on the screen gets the focus
+ru: Logo+Z заканчивается сам, когда фокус получает сосед по экрану
+
+en: the digit of this wall: back to the wall before
+ru: цифра этой стены: назад на прежнюю стену
+
+en: the fingers that go along the walls sideways ("": none)
+ru: какие пальцы листают стены вбок ("": никакие)
+
+en: back to the window before, wherever it is
+ru: назад к прежнему окну, где бы оно ни было
+
+en: the window on its whole screen, the bar still there, and back
+ru: окно на весь свой экран, панель видна, и обратно
+
+en: the keyboard's next layout (with grp:win_space_toggle above: unbind this)
+ru: следующая раскладка клавиатуры (если выше grp:win_space_toggle: уберите эту строку)
+
+en: the screen's windows in even shares again
+ru: окна экрана снова ровными долями
+
+en: the window goes there, you stay
+ru: окно идёт туда, вы остаётесь
+
+en: the view exactly on the window's screen
+ru: вид ровно на экран окна
+
+en: windows on the same tiles (the free wall)
+ru: окна на одних плитках (свободная стена)
+
+en: "wall": the walls' numbers and a small map of yours; also "media", "cpu", "memory", "temperature", "screens", "weather"
+ru: "wall": номера стен и маленькая карта вашей; ещё "media", "cpu", "memory", "temperature", "screens", "weather"

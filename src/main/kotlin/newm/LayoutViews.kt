@@ -19,6 +19,8 @@ fun Layout.destroyView(view: View) {
     if (justLost) lostFocus = null
     if (closingFocused === view) closingFocused = null
     if (focusedView === view) focusedView = null
+    // (Its place in the order is asked for below, by the others'.)
+    focusHistory.forget(view.handle)
     val (s, wsState, closedWs) = state.findViewOrNull(view) ?: run {
         // (A view destroyed before it was shown.)
         views.remove(view.handle)
@@ -39,6 +41,10 @@ fun Layout.destroyView(view: View) {
             bestView = back.handle
         }
 
+        // windows { focusAfterClose = "recent" }: the window of its screen focused last (one it swallowed comes back instead).
+        if (bestView == null && confFocusAfterClose() == "recent" && s.isTiled && s.screen != null && wsState.viewStates.values.none { it.swallowed == view.handle }) {
+            bestView = focusHistory.lastOn(wsState, s.screen!!, view.handle)
+        }
         if (bestView == null) {
             var bestScore = 1000.0
             for ((k, other) in wsState.views) {

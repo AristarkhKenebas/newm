@@ -84,7 +84,7 @@ internal fun Layout.placeNew(view: View, workspace: Workspace, wsState: Workspac
     if (child != null) {
         val p = tiledOf(child)
         // (Free room there already: it goes there, nothing moves; else what is in the way makes room.)
-        when (confChildPlacement().takeIf { p != null }) {
+        when (view.childPlacement().takeIf { p != null }) {
             "below" -> return (pyRound(p!!.i) to pyRound(p.j + p.h)).takeIf { (i, j) -> isFree(wsState, i, j, w, h) }
                 ?.also { log.info { "Child window ${view.appId} below its parent, at ${it.first}, ${it.second} (free)" } }
                 ?: insertAt(wsState, pyRound(p.i), pyRound(p.j + p.h), w, h, columns = false).also { log.info { "Child window ${view.appId} below its parent, at ${it.first}, ${it.second}" } }
@@ -136,9 +136,12 @@ internal fun Layout.placeOnScreen(view: View, workspace: Workspace, wsState: Wor
     val screens = wsState.readScreens()
     screens.forEach { s -> s.windows.remove(view.handle) }
     fun tiledOf(v: View?): Int? = generateSequence(v) { it.parent }.firstOrNull { a -> a !== view && wsState.viewStates[a.handle]?.let { it.isTiled && it.swallowed == null } == true }?.handle
-    val child = view.openedAsChildOf()?.takeIf { confChildPlacement() != "over" }?.let(::tiledOf)
+    val child = view.openedAsChildOf()?.takeIf { view.childPlacement() != "over" }?.let(::tiledOf)
+    // The view stands on an empty place (Super+arrow past the windows): the new window makes its screen there.
+    val viewCell = Screens.cellAt(wsState.i + .5, wsState.j + .5)
+    val onEmpty = child == null && Screens.walkOntoEmpty() && !Screens.inLine() && wsState.size <= 1.0 + 1e-6 && screens.isNotEmpty() && screens.none { it.cell == viewCell }
     val placement = if (child != null) "child" else confPlaceBesideFocused()?.let { if (it) "beside-focused" else "original" } ?: confNewPlacement()
-    val anchor = child ?: tiledOf(view.focusedAtOpen) ?: tiledOf(findFocusedView()?.takeIf { it !== view })
+    val anchor = if (onEmpty) null else child ?: tiledOf(view.focusedAtOpen) ?: tiledOf(findFocusedView()?.takeIf { it !== view })
         ?: workspace.focusViewHint?.takeIf { h -> h != view.handle && wsState.viewStates[h]?.isTiled == true }
     fun room(s: Screen) = s.windows.size < Screens.capacity(Screens.layoutOf(s))
     fun newScreenAfter(s: Screen?) {
@@ -148,6 +151,10 @@ internal fun Layout.placeOnScreen(view: View, workspace: Workspace, wsState: Wor
     val anchorScreen = anchor?.let { a -> screens.indexOfFirst { a in it.windows } }?.takeIf { it >= 0 }
     val known = placement in Placement.NAMES || placement == "child"
     when {
+        onEmpty -> {
+            screens += Screen(null, mutableListOf(view.handle), viewCell)
+            log.info { "The view on the empty place at $viewCell: a new screen there" }
+        }
         placement == "child" && anchorScreen != null -> Placement.placeChildOnScreens(screens, anchorScreen, anchor, view.handle)
         placement == Placement.COMPACT || !known ->
             Placement.placeOnScreens(screens, anchorScreen, anchor?.takeIf { anchorScreen != null }, view.handle, Screens.cellAt(wsState.i + .5, wsState.j + .5))

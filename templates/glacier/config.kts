@@ -124,12 +124,12 @@ clipboard { enabled = true; size = 80 }
 // --- Layout: screens of four windows --------------------------------------------------------------
 windows {
     newPlacement = "compact"
-    childPlacement = "below"
+    childPlacement = "auto"
 }
 screens {
     windowsPerScreen = 4
     layout = "grid"                          // "columns", "rows", "master", "dwindle", "monocle"
-    cycle = listOf("grid", "columns", "master", "monocle")   // what Super+Space goes through
+    cycle = listOf("grid", "columns", "master", "monocle")   // what Super+S goes through
     masterRatio = 0.6
 }
 
@@ -172,6 +172,7 @@ energy {
 // --- Keys: Super+/ shows them all -------------------------------------------------------------
 keys {
     bind("Super+Return",          "launch", terminal, description = "Open a terminal")
+    bind("Super+T",               "launch", terminal, description = "Open a terminal")
     bind("Super+D",               "launcher")
     bind("Super+E",               "launch", fileManager, description = "Files")
     bind("Super+B",               "launch", browser, description = "Web browser")
@@ -185,9 +186,6 @@ keys {
     bind("Super+J",               "focus-down")
     bind("Super+K",               "focus-up")
     bind("Super+L",               "focus-right")
-    bind("Super+Tab",             "next-window")
-    bind("Super+Shift+Tab",       "previous-window")
-    bind("Super+T",               "next-in-stack")             // windows on the same tiles
 
     // Moving the window: with Shift
     bind("Super+Shift+Left",      "move-window-left")
@@ -204,6 +202,7 @@ keys {
     bind("Super+Ctrl+Right",      "window-wider")
     bind("Super+Ctrl+Up",         "window-shorter")
     bind("Super+Ctrl+Down",       "window-taller")
+    bind("Super+Ctrl+Equal",      "even-windows")
     bind("Super+Ctrl+H",          "window-narrower")
     bind("Super+Ctrl+L",          "window-wider")
     bind("Super+Ctrl+K",          "window-shorter")
@@ -223,21 +222,26 @@ keys {
         val digit = n % 10
         bind("Super+$digit",       "go-to-digit", "$n")
         bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Ctrl+$digit",  "window-to-wall-silent", "$n")
         bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
     }
+    bind("Super+BracketLeft",     "previous-wall")
+    bind("Super+BracketRight",    "next-wall")
+    bind("Super+Shift+BracketLeft", "column-to-wall-up")
+    bind("Super+Shift+BracketRight", "column-to-wall-down")
 
     // Seeing more or less of the wall
+    bind("Super+Tab",             "recent-window")
+    bind("Alt+Tab",               "recent-window")
+    bind("Super+Shift+Tab",       "previous-window")
     bind("Super",                 "overview")                  // Super tapped alone: all windows
     bind("Super+Minus",           "zoom-out")                  // see more
     bind("Super+Equal",           "zoom-in")                   // see fewer
     bind("Super+U",               "zoom-out")
     bind("Super+N",               "zoom-in")
     bind("Super+Shift+F",         "fit-window")                // the window fills the screen
-    bind("Super+S",               "side-by-side")              // two windows side by side, and back
 
     // Screens: four windows each
-    bind("Super+Space",           "next-layout")               // the screen's next layout
-    bind("Super+Shift+Space",     "swap-on-screen")            // the window changes places with the next one
     bind("Super+Ctrl+Return",     "promote-to-master")         // the window becomes the screen's master
     bind("Super+PageDown",        "next-screen")
     bind("Super+PageUp",          "previous-screen")
@@ -246,7 +250,11 @@ keys {
 
     // Windows
     bind("Super+Q",               "close-window")
+    bind("Alt+F4",                "close-window")
     bind("Super+F",               "fullscreen")
+    bind("Super+Z",               "maximize-window")
+    bind("Super+S",               "next-layout")
+    bind("Super+Space",           "next-keyboard-layout")
     bind("Super+V",               "clipboard")                 // the clipboard's history
     bind("Super+Shift+V",         "float")                     // the window floats, and back
 

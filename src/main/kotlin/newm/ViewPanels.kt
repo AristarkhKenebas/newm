@@ -36,7 +36,7 @@ internal fun View.decideFloating(): Floating {
         if (c[0] > 0 && c[2] > 0 && c[0] == c[1] && c[2] == c[3]) floats = true
     }
     // A child window: floating over its parent (newm: every window with a parent), or tiled beside it.
-    if (openedAsChildOf() != null && confChildPlacement() == "over") floats = true
+    if (openedAsChildOf() != null && childPlacement() == "over") floats = true
     // A rule says last (view.rules: float = false tiles a dialog or a fixed-size window too).
     (rules["float"] as? Boolean)?.let { rule ->
         if (rule != floats) log.info { "Rule: ${if (rule) "floating" else "tiled"} although it would ${if (floats) "float" else "tile"}: $this" }

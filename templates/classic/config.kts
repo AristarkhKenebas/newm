@@ -54,6 +54,7 @@ val terminal = defaultTerminal()
 
 keys {
     bind("Super+Return",          "launch", terminal, description = "Open a terminal")
+    bind("Super+T",               "launch", terminal, description = "Open a terminal")
     bind("Super+D",               "launcher")
     bind("Super+H",               "focus-left")
     bind("Super+J",               "focus-down")
@@ -79,6 +80,7 @@ keys {
     bind("Super+Ctrl+Right",      "window-wider")
     bind("Super+Ctrl+Up",         "window-shorter")
     bind("Super+Ctrl+Down",       "window-taller")
+    bind("Super+Ctrl+Equal",      "even-windows")
     bind("Super+Alt+Left",        "focus-monitor-left")
     bind("Super+Alt+Right",       "focus-monitor-right")
     bind("Super+Alt+Up",          "focus-monitor-up")
@@ -92,11 +94,23 @@ keys {
         val digit = n % 10
         bind("Super+$digit",       "go-to-digit", "$n")
         bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Ctrl+$digit",  "window-to-wall-silent", "$n")
         bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
     }
+    bind("Super+BracketLeft",     "previous-wall")
+    bind("Super+BracketRight",    "next-wall")
+    bind("Super+Shift+BracketLeft", "column-to-wall-up")
+    bind("Super+Shift+BracketRight", "column-to-wall-down")
+    bind("Super+Tab",             "recent-window")
+    bind("Alt+Tab",               "recent-window")
+    bind("Super+Shift+Tab",       "previous-window")
     bind("Super",                 "overview")
     bind("Super+Q",               "close-window")
+    bind("Alt+F4",                "close-window")
     bind("Super+F",               "fullscreen")
+    bind("Super+Z",               "maximize-window")
+    bind("Super+S",               "next-layout")
+    bind("Super+Space",           "next-keyboard-layout")
     bind("Super+V",               "clipboard")
     bind("Super+M",               "special-workspace")
     bind("Super+Shift+M",         "to-special-workspace")

@@ -50,4 +50,37 @@ class TemplateKeysTest {
             for ((key, action) in letters) assertTrue(has(source, "Super+Ctrl+$key", action), "$template: Super+Ctrl+$key should be $action")
         }
     }
+
+    @Test
+    fun `each has the new keys - back, whole, layout and the free Super+Space`() {
+        val wanted = listOf(
+            "Super+Tab" to "recent-window", "Alt+Tab" to "recent-window", "Super+Shift+Tab" to "previous-window",
+            "Super+Z" to "maximize-window", "Super+S" to "next-layout", "Super+Space" to "next-keyboard-layout", "Alt+F4" to "close-window",
+            "Super+Ctrl+Equal" to "even-windows", "Super+BracketLeft" to "previous-wall", "Super+BracketRight" to "next-wall",
+            "Super+Shift+BracketLeft" to "column-to-wall-up", "Super+Shift+BracketRight" to "column-to-wall-down",
+        )
+        for (template in templates) {
+            val source = text(template)
+            for ((keys, action) in wanted) assertTrue(has(source, keys, action), "$template: $keys should be $action")
+            assertTrue(Regex("""(?m)^\s*bind\("Super\+T",\s+"launch", terminal""").containsMatchIn(source), "$template: Super+T opens a terminal")
+            assertTrue("""bind("Super+Ctrl+${'$'}digit",  "window-to-wall-silent"""".let { it in source }, "$template: Super+Ctrl+digit sends the window, you stay")
+            assertTrue(Regex("""(?m)^\s*bind\("Super\+Shift\+Space"""").find(source) == null, "$template: Super+Shift+Space stays free")
+        }
+    }
+
+    @Test
+    fun `no key is bound twice in one template`() {
+        for (template in templates) {
+            val keys = Regex("""(?m)^\s*bind\("([^"]+)"""").findAll(text(template)).map { it.groupValues[1] }.toList()
+            assertTrue(keys.size == keys.toSet().size, "$template: ${keys.groupBy { it }.filter { it.value.size > 1 }.keys}")
+        }
+    }
+
+    @Test
+    fun `the built-in keys are the template's`() {
+        val config = Config.let { defaultConfig(Layout(dev.caulis.wm.Caulis().apply { useConfigFile = false })) }
+        @Suppress("UNCHECKED_CAST")
+        val help = (config["key_help"] as List<Pair<String, String>>).map { it.first }.toSet()
+        for (combo in listOf("L-Tab", "A-Tab", "L-z", "L-s", "L-space", "A-F4", "L-C-equal", "L-bracketleft", "L-t", "L-C-1")) assertTrue(combo in help, combo)
+    }
 }

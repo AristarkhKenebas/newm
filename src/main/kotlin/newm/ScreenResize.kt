@@ -53,6 +53,11 @@ internal const val EDGE_EPS = 1e-4
  * keeps these sizes until its windows or layout change. True if anything moved.
  */
 internal fun WorkspaceState.resizeOnScreen(handle: Int, edgeX: Int, edgeY: Int, dx: Double, dy: Double): Boolean {
+    // (Resizing a window made whole: it goes back to its part first.)
+    viewStates[handle]?.takeIf { it.maximized != null }?.let {
+        it.maximized = null
+        tileScreens()
+    }
     val screens = readScreens()
     val screen = screens.firstOrNull { handle in it.windows } ?: return false
     val (oi, oj) = Screens.origin(screen.cell)

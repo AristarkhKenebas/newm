@@ -549,4 +549,10 @@ val RU: Map<String, String> = mapOf(
     "up / down" to "вверх / вниз",
     // (After "Keyboard: %s (a click switches)": the longer one is tried first.)
     "Keyboard: %s" to "Клавиатура: %s",
+    "An empty screen: a new window opens here" to "Пустой экран: новое окно откроется здесь",
+    "Layout: %s" to "Раскладка окон: %s",
+    "Back to the window before, wherever it is" to "Назад к прежнему окну, где бы оно ни было",
+    "The window on its whole screen, and back" to "Окно на весь свой экран, и обратно",
+    "The screen's windows in even shares" to "Окна экрана ровными долями",
+    "Next keyboard layout" to "Следующая раскладка клавиатуры",
 )

@@ -81,7 +81,8 @@ internal fun View.reducerTiled(up: Up, state: LayoutState, selfState: ViewState,
     if (!wsState.isFullscreen()) {
         val stackIdx = selfState.stackData.index
         stackLen = selfState.stackData.length
-        if (stackLen > 1) {
+        // (On screens only a window made whole lies over others: nothing to fan out.)
+        if (stackLen > 1 && selfState.screen == null) {
             i += 0.05 * stackIdx / (stackLen - 1)
             j += 0.05 * usableWidth / usableHeight * stackIdx / (stackLen - 1)
             w -= 0.05
@@ -159,6 +160,10 @@ internal fun View.reducerTiled(up: Up, state: LayoutState, selfState: ViewState,
     if (!isFocused()) result.opacity *= confViewUnfocusedOpacity()
     // Opening: see-through until it has appeared; closing (no size any more) too (newm issue 183).
     if (confFade()) result.opacity *= if (selfState.w == 0.0 || selfState.h == 0.0) 0.0 else selfState.appear
+    // Behind a window made whole on its screen: not seen, even through a see-through terminal.
+    if (selfState.screen != null && selfState.maximized == null && !isFocused() && !wsState.isInOverview() &&
+        wsState.viewStates.values.any { it.maximized != null && it.screen == selfState.screen }
+    ) result.opacity = 0.0
     result.box = Box(result.box.x + ws.posX, result.box.y + ws.posY, result.box.w, result.box.h)
 
     if (selfState.swallowed != null) {

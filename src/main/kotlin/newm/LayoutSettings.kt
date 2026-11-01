@@ -18,6 +18,7 @@ internal val confReturnFocusToParent = configuredValue("windows.return_focus_to_
 internal val confFitDrawnSize = configuredValue("view.fit_drawn_size", false)
 // What a gesture does, shown at the bottom while it runs.
 internal val confGestureHints = configuredValue("gestures.hints", true)
+internal val confWallSwipe = configuredValue("gestures.wall_swipe", "swipe-4")
 internal val confLockProgram = configuredValue<String?>("panels.lock.program", null)
 internal val confBackgroundPath = configuredValue<String?>("background.path", "resource:wallpaper.jpg")
 internal val confBackgroundMaxSide = configuredValue("background.max_side", 0)

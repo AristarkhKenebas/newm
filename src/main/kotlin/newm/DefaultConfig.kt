@@ -14,6 +14,7 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
     log.warn("No configuration and no shipped config.kts: newm's built-in defaults")
     val keys: List<Triple<String, String, Layout.() -> Unit>> = listOf(
         Triple("L-Return", "Open a terminal") { caulis.launch(defaultTerminal()) },
+        Triple("L-t", "Open a terminal") { caulis.launch(defaultTerminal()) },
         Triple("L-d", "Find and start a program") { enterLauncherOverlay() },
 
         Triple("L-h", "Window to the left") { move(-1, 0) },
@@ -24,13 +25,17 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
         Triple("L-Down", "Window below") { move(0, 1) },
         Triple("L-Up", "Window above") { move(0, -1) },
         Triple("L-Right", "Window to the right") { move(1, 0) },
-        Triple("L-Tab", "Next window") { cycleViews(1) },
-        Triple("L-t", "Next window of a stack") { moveInStack(1) },
+        Triple("L-Tab", "Back to the window before, wherever it is") { focusHistory.step() },
+        Triple("A-Tab", "Back to the window before, wherever it is") { focusHistory.step() },
+        Triple("L-S-Tab", "Previous window") { cycleViews(-1) },
 
         Triple("L-", "All windows (tap Super alone)") { toggleOverview() },
         Triple("L-u", "Zoom out") { basicScale(1) },
         Triple("L-n", "Zoom in") { basicScale(-1) },
-        Triple("L-s", "Two windows side by side, and back") { sideBySide() },
+        Triple("L-minus", "Zoom out (see more)") { basicScale(1) },
+        Triple("L-equal", "Zoom in (see fewer)") { basicScale(-1) },
+        Triple("L-s", "Next layout of the screen") { nextScreenLayout() },
+        Triple("L-z", "The window on its whole screen, and back") { toggleMaximize() },
 
         Triple("L-S-h", "Move the window left") { moveFocusedView(-1, 0) },
         Triple("L-S-j", "Move the window down") { moveFocusedView(0, 1) },
@@ -41,8 +46,7 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
         Triple("L-S-Up", "Move the window up") { moveFocusedView(0, -1) },
         Triple("L-S-Right", "Move the window right") { moveFocusedView(1, 0) },
 
-        Triple("L-space", "Next layout of the screen") { nextScreenLayout() },
-        Triple("L-S-space", "Swap the window with the next one on its screen") { swapOnScreen(1) },
+        Triple("L-space", "Next keyboard layout") { caulis.switchKeyboardLayout(caulis.keyboardLayoutNow + 1) },
         Triple("L-C-Return", "Make the window the screen's master") { promoteToMaster() },
         Triple("L-Next", "Next screen") { focusScreen(1) },
         Triple("L-Prior", "Previous screen") { focusScreen(-1) },
@@ -58,9 +62,15 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
             listOf<Triple<String, String, Layout.() -> Unit>>(
                 Triple("L-$digit", "Wall number $n") { walls.digit(n) },
                 Triple("L-S-$digit", "Window onto wall number $n") { walls.windowToDigit(n) },
+                Triple("L-C-$digit", "Window onto wall number $n, staying here") { walls.windowTo(n, follow = false) },
                 Triple("L-A-$digit", "Wall number $n onto this monitor") { walls.pullHere(n) },
             )
         }.toTypedArray(),
+
+        Triple("L-bracketleft", "Previous wall") { walls.step(-1) },
+        Triple("L-bracketright", "Next wall") { walls.step(1) },
+        Triple("L-S-bracketleft", "The window onto the wall above") { walls.windowStep(-1) },
+        Triple("L-S-bracketright", "The window onto the wall below") { walls.windowStep(1) },
 
         Triple("L-S-C-Left", "Window onto the monitor to the left") { moveFocusedViewToMonitor(-1, 0) },
         Triple("L-S-C-Right", "Window onto the monitor to the right") { moveFocusedViewToMonitor(1, 0) },
@@ -76,7 +86,10 @@ fun defaultConfig(layout: Layout): Map<String, Any?> {
         Triple("L-C-Up", "Window shorter") { resizeFocusedView(0, -1) },
         Triple("L-C-Down", "Window taller") { resizeFocusedView(0, 1) },
 
+        Triple("L-C-equal", "The screen's windows in even shares") { evenWindows() },
+
         Triple("L-q", "Close the window") { closeFocusedView() },
+        Triple("A-F4", "Close the window") { closeFocusedView() },
         Triple("L-f", "Fullscreen, and back") { toggleFullscreen() },
         Triple("L-v", "Clipboard history") { toggleClipboard() },
         Triple("L-S-v", "Float, and back") { toggleFocusedViewFloating() },

@@ -147,8 +147,8 @@ ru: --- Раскладка: экраны по четыре окна ------------
 en: "columns", "rows", "master", "dwindle", "monocle"
 ru: "columns", "rows", "master", "dwindle", "monocle"
 
-en: what Super+Space goes through
-ru: что перебирает Super+Space
+en: what Super+S goes through
+ru: что перебирает Super+S
 
 en: the wall behind darker
 ru: стена позади темнее
@@ -177,9 +177,6 @@ ru: --- Клавиши: Super+/ показывает все --------------------
 en: Going around: the arrows or H, J, K, L
 ru: Перемещение: стрелки или H, J, K, L
 
-en: windows on the same tiles
-ru: окна на тех же плитках
-
 en: Moving the window: with Shift
 ru: Перенос окна: с Shift
 
@@ -207,17 +204,8 @@ ru: видно меньше
 en: the window fills the screen
 ru: окно заполняет экран
 
-en: two windows side by side, and back
-ru: два окна рядом, и обратно
-
 en: Screens: four windows each
 ru: Экраны: по четыре окна
-
-en: the screen's next layout
-ru: следующая раскладка экрана
-
-en: the window changes places with the next one
-ru: окно меняется местами со следующим
 
 en: the window becomes the screen's master
 ru: окно становится главным на экране

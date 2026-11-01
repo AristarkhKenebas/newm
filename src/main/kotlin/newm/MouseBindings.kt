@@ -29,6 +29,13 @@ internal val MOUSE_DEFAULTS: Map<String, Map<String, Any?>> = run {
     }
     // (150 ms between steps: a free-spinning wheel does not race through every screen.)
     linkedMapOf(
+        "Super+WheelUp" to a("previous-screen", 150),
+        "Super+WheelDown" to a("next-screen", 150),
+        "Super+Shift+WheelUp" to a("window-to-previous-screen", 150),
+        "Super+Shift+WheelDown" to a("window-to-next-screen", 150),
+        "Super+Ctrl+WheelUp" to a("zoom-in", 150),
+        "Super+Ctrl+WheelDown" to a("zoom-out", 150),
+        "Super+WheelClick" to a("maximize-window"),
         "Super+WheelLeft" to a("previous-screen", 150),
         "Super+WheelRight" to a("next-screen", 150),
         "Super+Shift+WheelLeft" to a("window-to-previous-screen", 150),
