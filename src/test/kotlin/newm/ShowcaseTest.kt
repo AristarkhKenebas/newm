@@ -32,7 +32,7 @@ class ShowcaseTest {
         assertEquals("jadefire", values["theme"])
         @Suppress("UNCHECKED_CAST")
         assertEquals("dragon-eye", (values["background"] as Map<String, Any?>)["shader"])
-        for (language in TemplateText.LANGUAGES) run(TemplateText.translate(showcase, language, "showcase"))
+        for (language in TemplateText.languagesOf("showcase")) run(TemplateText.translate(showcase, language, "showcase"))
     }
 
     @Test
@@ -60,7 +60,7 @@ class ShowcaseTest {
     fun `every note has its words in every language, and no words are left over`() {
         val notes = TemplateText.notes(showcase)
         assertTrue(notes.size > 40, "${notes.size} notes")
-        for (language in TemplateText.LANGUAGES) {
+        for (language in TemplateText.languagesOf("showcase")) {
             val table = TemplateText.table(language, "showcase")
             assertEquals(emptyList(), notes.filter { it !in table }, "notes of the showcase without words in showcase.$language.txt")
             assertEquals(emptyList(), table.keys.filter { it !in notes }, "words in showcase.$language.txt for notes the showcase has no more")
