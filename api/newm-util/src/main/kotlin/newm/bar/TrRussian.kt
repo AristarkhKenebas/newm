@@ -7,6 +7,8 @@ val RU: Map<String, String> = mapOf(
     "Programs" to "Программы",
     "No window" to "Нет окна",
     "Desktop" to "Рабочий стол",
+    "New window" to "Новое окно",
+    "Close all" to "Закрыть все",
     "All windows · the wheel goes through them" to "Все окна · колесо листает их",
     "Lock, sleep, log out, restart, shut down" to "Блокировка, сон, выход, перезагрузка, выключение",
     "Wired connection" to "Проводное подключение",

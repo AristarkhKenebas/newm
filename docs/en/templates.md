@@ -2,13 +2,13 @@
 
 **English** · [Русский](../ru/templates.md)
 
-newm writes six ready configurations next to your own, in `~/.config/newm/` (existing ones stay).
+newm writes these ready configurations next to your own, in `~/.config/newm/` (existing ones stay).
 Each is a complete `config.kts` with a note on every line. To switch, keep your own and copy one:
 
 ```sh
 cd ~/.config/newm
 mv config.kts config.kts.bak
-cp light/config.kts config.kts      # or bare/, calm/, classic/, showcase/, glacier/
+cp light/config.kts config.kts      # or bare/, calm/, classic/, showcase/, glacier/, dawn/, drift/, plain/, ribbon/, harbor/
 ```
 
 Saved, it applies at once. Back: `mv config.kts.bak config.kts`.
@@ -70,6 +70,49 @@ over the blurred picture.
 One solid strip with a clock in the middle, the classic blue-grey, light or dark.
 
 ![classic](../assets/templates/classic.png)
+
+## dawn: a still picture
+
+Ridges at first light, an original picture in the template's own folder. Nothing moves, nothing draws
+while you do nothing. Islands over the picture, colours made from it. About 398 MB in use (at most 432), measured on software rendering.
+
+![dawn](../assets/templates/dawn.png)
+
+## drift: a moving wallpaper that stays cheap
+
+Slow molten shapes in `background { shader = "molten" }`: 20 frames a second (10 on battery), half
+the pixels each way, standing still after a minute without input and under a fullscreen window. One
+rounded bar in the gaps. Any other shader goes on that line; a heavier one costs more. About 421 MB in use (at most 452), measured on software rendering.
+
+![drift](../assets/templates/drift.png)
+
+## plain: no wallpaper
+
+`background { gradient = listOf(...) }`: a quiet gradient and words on it, no shadows, no blur, short
+animations. One colour instead: `color = "#2e3440"`. About 366 MB in use (at most 413), measured on software rendering.
+
+![plain](../assets/templates/plain.png)
+
+## ribbon: one bar from edge to edge
+
+The one-piece opposite of the islands: `style = "solid"`, walls and the window at the left, the clock
+in the middle, the processor with a small graph and the computer's state at the right, windows
+close together below it. About 399 MB in use (at most 439), measured on software rendering.
+
+![ribbon](../assets/templates/ribbon.png)
+
+## harbor: a menu bar and a Dock
+
+A thin bar at the top: the name of the program you are in, then Programs, Windows, Keys; the state of
+the computer at the right. A [Dock](settings.md#dock-) at the bottom: pinned and running programs, a
+click goes to a window or starts one, icons grow under the pointer, a dot says what runs, an icon
+bounces while its program starts, the right button lists its windows. Windows tile in what is left,
+on screens and walls as always. `autoHide = true` gives the room back. About 370 MB in use (at most 417), measured on software rendering.
+
+![harbor](../assets/templates/harbor.png)
+
+The folders of `dawn` and `harbor` hold their own pictures: `path = "dawn/wallpaper.jpg"` is read
+from `~/.config/newm/`, so a whole look is one folder.
 
 ## The keys of all of them
 

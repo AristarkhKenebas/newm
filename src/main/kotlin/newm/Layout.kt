@@ -567,6 +567,11 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     /** The task manager (nothing of it exists while it is closed). */
     internal val taskManager by lazy { TaskManager(this) }
 
+    // The Dock (made the first time it is on).
+    private val dockOnce = lazy { Dock(this, { views.values.toList() }, { v -> walls.wallOf(v)?.outputs?.isNotEmpty() == true }) }
+    internal val dockMade: Boolean get() = dockOnce.isInitialized()
+    internal val dock: Dock get() = dockOnce.value
+
     /** The keys' help: every key of the configuration and what it does (Logo+/). */
     internal var keyHelpOpen by androidx.compose.runtime.mutableStateOf(false)
     override var keyHelpShown: Boolean

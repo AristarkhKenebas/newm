@@ -597,6 +597,24 @@ ru: Logo + тянуть левой кнопкой двигает окно, Logo 
 en: hideAfter: seconds the mouse is still
 ru: hideAfter: сколько секунд мышь неподвижна
 
+en: --- The Dock -------------------------------------------------------------------------------
+ru: --- Dock -------------------------------------------------------------------------------
+
+en: Pinned and running programs with icons at an edge of the screen; windows tile in what is left
+ru: Закреплённые и запущенные программы со значками у края экрана; окна встают плиткой в том, что осталось
+
+en: (docs/en/settings.md has all its settings; the ready harbor/ uses it).
+ru: (все настройки в docs/ru/settings.md; его использует готовая harbor/).
+
+en: true: out of sight until the pointer reaches the edge
+ru: true: не виден, пока указатель не дойдёт до края
+
+en: one colour instead of a picture: no file at all
+ru: один цвет вместо картинки: файла нет вовсе
+
+en: or colours running into each other; gradientAngle = 160.0: which way (0 up, 90 right)
+ru: или цвета, перетекающие друг в друга; gradientAngle = 160.0: куда (0 вверх, 90 вправо)
+
 en: A key in one line: bind("Super+Backspace", "close-window"). Keys are written as you say them:
 ru: Клавиша в одну строку: bind("Super+Backspace", "close-window"). Клавиши пишутся, как вы их называете:
 

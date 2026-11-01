@@ -112,6 +112,21 @@ internal fun WindowModule(bar: Bar, model: BarModel, colors: BarColors, text: Te
     }
 }
 
+// The focused program's name, in bold (a menu bar's first word); a click shows every window.
+@Composable
+internal fun AppModule(bar: Bar, model: BarModel, colors: BarColors, text: TextStyle) {
+    val appId = bar.focused.appId
+    LaunchedEffect(appId) { newm.AppNames.ask(appId, model.wm) }
+    val clicks = model.clicksOf(bar, "app", Clicks(click = { model.wm.toggleOverview() }, middle = { model.wm.closeFocusedView() }))
+    Chip(colors, clicks) {
+        BasicText(
+            if (appId.isEmpty()) tr("Desktop") else newm.AppNames.nameOf(appId),
+            style = text.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = bar.titleWidth.dp),
+        )
+    }
+}
+
 @Composable
 internal fun ClockModule(bar: Bar, model: BarModel, colors: BarColors, text: TextStyle) {
     var x by remember { mutableStateOf(0.0) }

@@ -82,6 +82,8 @@ onStartup {
 background {
     path = "resource:wallpaper.jpg"         // newm's own; or "~/Pictures/wallpaper.jpg" (an SVG stays sharp)
     mode = "follow"                         // "follow": moves and zooms with the view; "static": stands still
+    // color = "#2e3440"                    // one colour instead of a picture: no file at all
+    // gradient = listOf("#1f2430", "#39435a")   // or colours running into each other; gradientAngle = 160.0: which way (0 up, 90 right)
     // timeScale = 0.15                     // how quickly it follows (seconds)
     // maxSide = 0                          // pixels of the picture kept along its long side (0: enough for your monitors; -1: all)
     // shader = "dragon-eye"                // a moving wallpaper instead: "dragon-eye", "ember-sky", "scales", "deep-forest", "molten" or a .glsl file
@@ -542,6 +544,15 @@ energy {
     // inhibitFrom = listOf("wayland", "dbus", "logind", "mpris")   // what keeps the screen on (videos): all by default
 }
 // lockOnWakeup = true
+
+// --- The Dock -------------------------------------------------------------------------------
+// Pinned and running programs with icons at an edge of the screen; windows tile in what is left
+// (docs/en/settings.md has all its settings; the ready harbor/ uses it).
+// dock {
+//     enabled = true
+//     pinned = listOf("foot", "firefox")
+//     autoHide = false                     // true: out of sight until the pointer reaches the edge
+// }
 
 // --- Keybindings ----------------------------------------------------------------------------
 // A key in one line: bind("Super+Backspace", "close-window"). Keys are written as you say them:

@@ -26,7 +26,7 @@ class TemplatesTest {
 
     @Test
     fun `each compiles and its notes have their words in every language`() {
-        for (name in listOf("light", "bare", "calm", "classic", "glacier")) {
+        for (name in listOf("light", "bare", "calm", "classic", "glacier", "dawn", "drift", "plain", "ribbon", "harbor")) {
             val source = text(name)
             run(source)
             for (language in TemplateText.LANGUAGES) {
@@ -66,5 +66,36 @@ class TemplatesTest {
         @Suppress("UNCHECKED_CAST") val panels = run(text("calm"))["panels"] as Map<String, Any?>
         @Suppress("UNCHECKED_CAST") val lock = panels["lock"] as Map<String, Any?>
         assertEquals(true, lock["transparent"])
+    }
+
+    @Test
+    fun `the looks are self-contained, quiet, and keep every key of the default`() {
+        val keysOf = { source: String -> Regex("""(?m)^\s*bind\("([^"]+)"""").findAll(source).map { it.groupValues[1] }.toSet() }
+        val all = keysOf(text("."))
+        assertTrue(all.size > 60, "the default has its keys")
+        for (name in listOf("dawn", "drift", "plain", "ribbon", "harbor")) {
+            val source = text(name)
+            assertEquals(emptySet(), all - keysOf(source), "$name: keys of the default")
+            assertTrue("/home/" !in source && "\"/" !in source.substringBefore("\nkeys {"), "$name: no absolute paths")
+            assertTrue(Regex("""(?i)\bapple\b|macos|\bmac\b""").find(source) == null, "$name: no one else's names")
+        }
+        @Suppress("UNCHECKED_CAST") val drift = run(text("drift"))["background"] as Map<String, Any?>
+        assertTrue((drift["fps"] as Int) <= 20 && drift["resolution"] == 0.5 && (drift["pause_after"] as Int) > 0, "the moving one is cheap")
+        @Suppress("UNCHECKED_CAST") val plain = run(text("plain"))["background"] as Map<String, Any?>
+        assertTrue("path" !in plain && "shader" !in plain && "gradient" in plain, "the plain one has no picture")
+        @Suppress("UNCHECKED_CAST") val dock = run(text("harbor"))["dock"] as Map<String, Any?>
+        assertEquals(true, dock["enabled"])
+    }
+
+    @Test
+    fun `a ready configuration's picture is written beside it, and found`() {
+        val dir = Files.createTempDirectory("templates")
+        try {
+            Templates.addReadyOnes(dir, "en")
+            for (name in listOf("dawn", "harbor")) assertTrue(Files.size(dir.resolve("$name/wallpaper.jpg")) > 10_000, "$name's picture")
+            assertTrue(Wallpaper.bytesOf("dawn/wallpaper.jpg")!!.size > 10_000, "newm's own copy when the folder has none")
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
     }
 }

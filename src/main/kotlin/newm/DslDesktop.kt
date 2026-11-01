@@ -32,6 +32,15 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
     /** The picture ("~/Pictures/wall.jpg"; "resource:wallpaper.jpg" is newm's own). */
     var path by setting<String>("path")
 
+    /** One colour instead of a picture ("#2e3440"): the least there is, no file at all. */
+    var color by setting<String>("color")
+
+    /** Colours running into each other instead of a picture (`listOf("#1b2330", "#3a4a63")`), at [gradientAngle]. */
+    var gradient by setting<List<String>>("gradient")
+
+    /** Which way the gradient runs, in degrees: 0 upwards, 90 to the right, 180 downwards (160). */
+    var gradientAngle by setting<Double>("gradient_angle")
+
     /**
      * How many pixels of the picture are kept along its long side: 0 (the default) half again the
      * biggest monitor's, enough to be sharp as it moves and zooms, the rest of a big picture

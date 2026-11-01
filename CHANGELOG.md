@@ -24,6 +24,11 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ### Fixed
 - Many failures that were silent are logged now, saying which window, key, overlay, monitor or file: a broken curve, a wrong time format or quiet hours, an unreadable launcher history or session file, a window that could not be placed, a failing `newm cmd`.
+### Added
+- The Dock, `dock { }` (config.kts, config.json, config.lua): pinned and running programs with icons at an edge of the screen, in newm's own look. A click goes to a window or starts one, icons grow under the pointer, dots say what runs, an icon bounces while its program starts, the right button lists its windows, it can hide itself. Windows tile in what is left, with screens and walls as always. Off by default; nothing runs while it is off, nothing draws while nothing changes. Needs a rebuild against the newest Caulis (`Widget.takesPointerAt`).
+- Five new ready configurations, each a folder: `dawn` (a still picture), `drift` (a moving wallpaper at low cost), `plain` (no wallpaper), `ribbon` (one bar from edge to edge), `harbor` (a thin menu bar and the Dock).
+- `background { color }` and `background { gradient; gradientAngle }`: no picture to read or keep. A relative `path` is read from `~/.config/newm/`, so a look with its picture is one folder.
+- The bar's module `app`: the focused program's name, in bold. `tr("...")` in config.kts: a text in the system's language.
 
 ### Changed
 - A moving wallpaper waits while walls change (`walls { holdWallpaper }`), so the change gets every frame.
