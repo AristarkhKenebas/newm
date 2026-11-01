@@ -311,7 +311,7 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
 
     fun update(newState: LayoutState) {
         state = newState
-        keepHiddenWalls(newState)
+        keepWalls(newState)
         damage()
         // Fullscreen left another way (the view moved, a gesture zoomed): the programs told so too,
         // or a browser stays without its tabs and address bar in an ordinary tile.

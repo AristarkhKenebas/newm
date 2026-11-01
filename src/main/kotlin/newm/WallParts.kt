@@ -57,15 +57,20 @@ internal fun Workspace.takeGeometry(g: WallGeometry) {
 
 /**
  * A state computed before a wall was made (an animation's end) knows nothing of it, and walls hold
- * their states there: put back what is missing.
+ * their states there: put back what is missing, of the walls shown as of the hidden ones. Without
+ * it every look at that wall fails, the bars and the keys with it.
  */
-internal fun Layout.keepHiddenWalls(next: LayoutState) {
-    for ((handle, wall) in walls.hidden) {
-        if (handle in next.workspaceStates) continue
-        next.workspaceStates[handle] = WorkspaceState(wall).also {
-            it.validateBars(this, next)
-            it.constrain()
-        }
+internal fun Layout.keepWalls(next: LayoutState) {
+    for (wall in workspaces) keepWall(next, wall)
+    for (wall in walls.hidden.values) keepWall(next, wall)
+}
+
+private fun Layout.keepWall(next: LayoutState, wall: Workspace) {
+    if (wall.handle in next.workspaceStates) return
+    log.info { "A state from before wall ${wall.wallNumber} was made: the wall kept" }
+    next.workspaceStates[wall.handle] = WorkspaceState(wall).also {
+        it.validateBars(this, next)
+        it.constrain()
     }
 }
 

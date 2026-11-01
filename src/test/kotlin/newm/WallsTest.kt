@@ -550,6 +550,25 @@ class WallsTest {
     }
 
     @Test
+    fun `a change of wall in the middle of an animation keeps the new wall and the window on its own`() = withNewm(slow(600)) { t ->
+        // (Animations under way hold a final state from before the new wall.)
+        for (n in listOf(2, 3, 4)) {
+            t.open("w$n")
+            t.onLoop { t.layout.animateTo({ st -> null to st.copy() }, "camera") }
+            t.digit(n)
+            t.eventually { assertEquals(n, t.wallShown()) }
+            t.onLoop { assertNotNull(t.layout.state.workspaceStates[t.layout.workspaces[0].handle]) }
+        }
+        t.settleWalls()
+        t.settle()
+        t.onLoop {
+            assertNotNull(t.layout.state.workspaceStates[t.layout.workspaces[0].handle], "the wall shown has its state")
+            val where = t.layout.walls.all().associate { w -> w.wallNumber to t.layout.views(w).map { it.window.title } }
+            assertEquals(mapOf(1 to listOf("w2"), 2 to listOf("w3"), 3 to listOf("w4")), where.filterValues { it.isNotEmpty() }, "each on its own wall")
+        }
+    }
+
+    @Test
     fun `the overview goes along - in it another wall opens in the overview`() = withNewm(slow(800)) { t ->
         t.open("a")
         t.digit(2)
