@@ -4,6 +4,11 @@
 // on the screen, 0.2..0.9), blink (0: never). Colours: colors[0] jade, colors[1] amber, colors[2]
 // ember, colors[3] the dark around it. Every loop here has a fixed length and only the eyeball,
 // the horns and the wet rims pay for their detail where they show.
+//
+// With a moving area declared (Caulis's MovingArea: newm does it by default) all of it is drawn
+// once and kept. So the time and the breath touch only what shows in the eye's opening; a blink
+// pulls the skin nearby and fades out to nothing at the area's edge; everything else stands at its
+// resting moment, and between blinks the pixels beyond the opening are not even worked out.
 
 float hash12(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -189,6 +194,9 @@ void scaleAt(vec2 uv, float round_, vec4 cells, out vec2 local, out float id, ou
 
 // --- The picture ------------------------------------------------------------------------------
 
+// How far the lids have closed at this moment of the 13 seconds between blinks.
+float blinkAt(float cycle) { return blink > 0.0 ? smoothstep(0.0, 0.2, 0.2 - abs(cycle - 0.34)) : 0.0; }
+
 vec3 horn(vec2 p, vec2 foot, float len, float rad, float rise, float curl, vec3 key, vec3 back, vec3 half_, vec3 ember, vec3 behind) {
     float hx = p.x - foot.x;
     if (hx < -0.05 || hx > len) return behind;
@@ -228,18 +236,33 @@ vec4 wallpaper(vec2 at) {
 
     // The lids: breathing a little, closing now and then (the upper one travels most).
     float cycle = mod(t, 13.0);
-    float closing = blink > 0.0 ? smoothstep(0.0, 0.2, 0.2 - abs(cycle - 0.34)) : 0.0;
-    float lidUp = -0.45 + 0.012 * breath + closing * 0.72;
-    float lidDown = 0.50 - 0.008 * breath - closing * 0.22;
+    float closing = blinkAt(cycle);
+    // Where the lids are at rest (the creases around them stay when they move).
+    float restSide;
+    float restAt = opening(p, -0.45, 0.50, restSide);
+
+    // What the skin sees: all of it moving, or, in a picture kept, only near the eye.
+    float skinTime = t;
+    float skinBreath = breath;
+    float lidClosing = closing;
+    bool lidsStill = false;
+    if (movingDeclared) {
+        // Nothing beyond the band changes between blinks: it stays as it is, for the cost of the checks above.
+        lidsStill = !movingWhole && closing <= 0.0 && blinkAt(mod(movingSince * speed, 13.0)) <= 0.0;
+        if (lidsStill && restAt > 0.06) discard;
+        skinTime = 0.0;
+        skinBreath = 0.5;
+        lidClosing = closing * movingFade(at, 0.2 * eyeSize);
+    }
+    float lidUp = -0.45 + 0.012 * skinBreath + lidClosing * 0.72;
+    float lidDown = 0.50 - 0.008 * skinBreath - lidClosing * 0.22;
     // The whole head rises and falls with the breath, barely.
-    vec2 skin = p + vec2(0.0, 0.006 * (breath - 0.5));
+    vec2 skin = p + vec2(0.0, 0.006 * (skinBreath - 0.5));
 
     float side;
     float d = opening(p, lidUp, lidDown, side);
-    // Where the lids are at rest (the creases around them stay when they move).
-    float restSide;
-    float rest = closing > 0.0 ? max(opening(p, -0.45, 0.50, restSide), 0.0) : max(d, 0.0);
-    if (closing <= 0.0) restSide = side;
+    float rest = movingDeclared || closing > 0.0 ? max(restAt, 0.0) : max(d, 0.0);
+    if (!movingDeclared && closing <= 0.0) restSide = side;
 
     // Light: cold from high in front; ember from behind; we look straight at it (all fixed: no
     // need to work them out for each pixel).
@@ -249,16 +272,19 @@ vec4 wallpaper(vec2 at) {
 
     // The big forms' slope: from the neighbouring pixels (cheap; here, outside any branch, where
     // a GPU can always tell what its neighbours got).
-    float h0 = relief(skin, max(d, 0.0), rest, restSide);
+    // (Well inside the eye nothing reads it.)
+    float h0 = d < -0.06 ? 0.0 : relief(skin, max(d, 0.0), rest, restSide);
     vec3 macro = vec3(-dFdx(h0) / dFdx(p.x), -dFdy(h0) / dFdy(p.y), 1.0);
     // The fine lines in the scales only when sharp enough to show them (no shimmer when drawn smaller).
     float fineLines = clamp((0.009 / abs(dFdx(p.x)) - 2.0) / 1.5, 0.0, 1.0);
+    // (Only now the rest of what stays: its neighbours nearer the eye read it for their slope just above.)
+    if (lidsStill && restAt > 0.03) discard;
 
     float top = headTop(skin.x);
     vec3 color = vec3(0.0);
     if (skin.y < top + 0.01) {
         // The sky behind the head: dark, a little warm smoke.
-        float smoke = noise(p * 1.4 + vec2(t * 0.02, 3.0));
+        float smoke = noise(p * 1.4 + vec2(skinTime * 0.02, 3.0));
         color = dark * (0.7 + 1.4 * smoke) + ember * 0.012 * smoke;
         // Horns going back from behind the brow, the spines of the neck; a fixed few.
         color = horn(skin, vec2(0.40, -0.92), 2.5, 0.34, -0.06, -0.022, key, back, half_, ember, color);
@@ -295,7 +321,7 @@ vec4 wallpaper(vec2 at) {
                 vec2 c = (skin - vec2(0.0, 0.04)) / vec2(1.25, 0.62);
                 // (Never through the middle, or the rows would meet in a point when the lid is down.)
                 float across = 0.5 * max(1.0 - c.x * c.x, 0.0);
-                uv = vec2(atan(mix(-1.0, 1.0, side) * max(abs(c.y), across), c.x) * 68.0 / 6.2831853, -log(1.0 + 3.0 * dd * (1.0 - 0.62 * closing)) * 19.0 / 3.0);
+                uv = vec2(atan(mix(-1.0, 1.0, side) * max(abs(c.y), across), c.x) * 68.0 / 6.2831853, -log(1.0 + 3.0 * dd * (1.0 - 0.62 * lidClosing)) * 19.0 / 3.0);
                 tv = -normalize(c / vec2(1.25, 0.62) + vec2(0.0, 1e-3));
                 tu = vec2(-tv.y, tv.x);
                 roundness = 1.0;
@@ -347,7 +373,7 @@ vec4 wallpaper(vec2 at) {
         float nh = max(dot(n, half_), 0.0);
         float nv = max(n.z, 0.0);
         // Iridescence: a thin film, its hue turning with the angle.
-        float film = 0.5 + 0.5 * cos(6.2831853 * (nv * 1.9 + id * 0.3 + 0.08 * sin(t * 0.1)));
+        float film = 0.5 + 0.5 * cos(6.2831853 * (nv * 1.9 + id * 0.3 + 0.08 * sin(skinTime * 0.1)));
         vec3 sheen = mix(jade * 1.1, mix(amber, vec3(0.40, 0.42, 1.0), 0.45), film);
         float fres = 0.05 + 0.95 * (1.0 - nv) * (1.0 - nv) * (1.0 - nv);
         vec3 skinColor = hide * (0.05 * ao + 1.05 * max(nk * 0.82 + 0.18, 0.0) * lit * ao);
@@ -373,7 +399,7 @@ vec4 wallpaper(vec2 at) {
         float glowNear = exp(-dd * 7.0);
         skinColor += glowColor * hide * 1.25 * glowNear * max(0.45 - n.y * sign(p.y) * 1.0, 0.0) * ao * intensity;
         // A fire deep inside: the creases warm, breathing.
-        skinColor += ember * (1.0 - ao) * 0.07 * exp(-dd * 2.6) * (0.5 + 0.5 * breath) * intensity;
+        skinColor += ember * (1.0 - ao) * 0.07 * exp(-dd * 2.6) * (0.5 + 0.5 * skinBreath) * intensity;
 
         // The lid's thick wet edge: smooth dark flesh that the scales overlap unevenly, then a line
         // of light on the water. Only near it (it costs nothing elsewhere).
@@ -384,7 +410,7 @@ vec4 wallpaper(vec2 at) {
             vec3 flesh = mix(ember * 0.075, ember * 0.16, side) * (0.2 + 0.8 * smoothstep(0.0, 0.035, dd));
             flesh += glowColor * 0.10 * max(rimN.y * mix(1.0, -1.0, side), 0.0) * intensity;
             float rimSpec = max(dot(rimN, half_), 0.0);
-            float beads = noise(vec2(p.x * 11.0, t * 0.15));
+            float beads = noise(vec2(p.x * 11.0, skinTime * 0.15));
             flesh += vec3(0.9, 0.95, 1.0) * rimSpec * rimSpec * rimSpec * rimSpec * 0.07 * (0.4 + 0.6 * beads);
             skinColor = mix(skinColor, flesh, rim);
             float wet = exp(-pow((dd - 0.009) * 95.0, 2.0)) * (0.1 + 0.9 * smoothstep(0.35, 0.75, beads));
@@ -401,7 +427,7 @@ vec4 wallpaper(vec2 at) {
         float below = smoothstep(-0.01, 0.02, m);
         skinColor *= 1.0 - 0.85 * smoothstep(-0.07, 0.0, m) * (1.0 - below);
         skinColor *= mix(1.0, 0.30, below);
-        if (abs(m) < 0.08) skinColor += mix(ember, amber, 0.15) * 0.42 * exp(-abs(m) * 80.0) * (0.15 + 0.85 * noise(vec2(skin.x * 4.0, t * 0.25))) * (0.5 + 0.5 * breath) * intensity;
+        if (abs(m) < 0.08) skinColor += mix(ember, amber, 0.15) * 0.42 * exp(-abs(m) * 80.0) * (0.15 + 0.85 * noise(vec2(skin.x * 4.0, skinTime * 0.25))) * (0.5 + 0.5 * skinBreath) * intensity;
 
         // Far from the eye the head sinks into the dark.
         skinColor *= 1.0 - 0.42 * smoothstep(1.0, 3.0, length(p * vec2(0.72, 1.15)));
@@ -435,6 +461,6 @@ vec4 wallpaper(vec2 at) {
     }
     // Vignette, and a little grain against banding.
     color *= 1.0 - 1.1 * dot(at - 0.5, at - 0.5);
-    color += (hash12(at * size + fract(t) * 91.0) - 0.5) / 255.0;
+    color += (hash12(at * size + fract(skinTime) * 91.0) - 0.5) / 255.0;
     return vec4(color, 1.0);
 }

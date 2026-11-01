@@ -27,6 +27,10 @@ class ShaderWallpaperTest {
                 intensity = 1.2
                 shaderValues = mapOf("blink" to 0.0)
                 shaderColors = listOf("#3ddc97", "#f2b33d")
+                keepStill = false
+                movingArea = listOf(0.1, 0.2, 0.3, 0.4)
+                restFps = 5
+                movingBurst = listOf(10.0, 0.5)
             }
         }
         @Suppress("UNCHECKED_CAST")
@@ -38,6 +42,10 @@ class ShaderWallpaperTest {
         assertEquals(0.5, b["resolution"])
         assertEquals(mapOf("blink" to 0.0), b["shader_values"])
         assertEquals(listOf("#3ddc97", "#f2b33d"), b["shader_colors"])
+        assertEquals(false, b["keep_still"])
+        assertEquals(listOf(0.1, 0.2, 0.3, 0.4), b["moving_area"])
+        assertEquals(5, b["rest_fps"])
+        assertEquals(listOf(10.0, 0.5), b["moving_burst"])
     }
 
     @Test

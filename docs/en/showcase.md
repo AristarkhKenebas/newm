@@ -21,8 +21,9 @@ Saved, it applies at once. Every line has a note saying what it does and what el
   the notification cards, the lock screen and the launcher in the same colours.
 - **A wallpaper that watches you**: `background { shader = "dragon-eye" }` — a dragon's face close
   up, whose slit pupil follows the pointer and narrows when it moves fast. It moves and zooms with
-  the view like a picture, is drawn 30 times a second only while it is seen (15 on battery),
-  and stands still after two minutes without input.
+  the view like a picture, and only the eye is drawn anew: 10 times a second while the pointer
+  rests, 30 while it moves (15 on battery), never while it is hidden, and it stands still after
+  two minutes without input.
 - **A glowing focus border**: the shader `"jadefire"`, jade flowing into amber with a spark
   running round; an urgent window pulses ember.
 - **Animations with curves and springs**: a Bézier curve of its own (`curve("jade", ...)`), a
@@ -57,8 +58,8 @@ Change `shader` to any of newm's own, or to a `.glsl` file of yours next to the 
 | **`molten`** | **`ice-lattice`** — from the Glacier look |
 | ![molten](../assets/wallpapers/molten.jpg) | ![ice-lattice](../assets/wallpapers/ice-lattice.jpg) |
 
-They cost little: at 30 frames a second a 1080p screen keeps an integrated GPU (AMD Renoir)
-busy for a few percent, and a screen above 2560×1600 draws them at half the pixels each way
+They cost little: `dragon-eye` draws only its eye (`keepStill`), and the others at 30 frames a second keep an integrated GPU (AMD Renoir)
+busy for a few percent on a 1080p screen, and a screen above 2560×1600 draws them at half the pixels each way
 (`resolution`) by itself. Under a fullscreen window, on the lock screen and after
 `pauseAfter` seconds without input nothing is drawn for them at all.
 
