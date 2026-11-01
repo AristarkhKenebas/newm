@@ -116,6 +116,32 @@ class OrreryTest {
     }
 
     @Test
+    fun `seed and moving parts are settings of the configuration, in every format`() {
+        val config = NewmConfig(dev.caulis.wm.Caulis())
+        with(config) {
+            background {
+                seed = 42
+                movingParts = "orbits"
+                movingPartsFps = 10
+                movingPartsEvery = 3
+            }
+        }
+        @Suppress("UNCHECKED_CAST") val b = config.values["background"] as Map<String, Any?>
+        assertEquals(42, b["seed"])
+        assertEquals("orbits", b["moving_parts"])
+        assertEquals(10, b["moving_parts_fps"])
+        assertEquals(3, b["moving_parts_every"])
+        val (data, problems) = DataConfig.settings(mapOf("background" to mapOf("seed" to "random", "moving_parts" to listOf(listOf(0.1, 0.1, 0.01, 0.01)))), dev.caulis.wm.Caulis(), "config.json")
+        assertEquals(emptyList(), problems)
+        assertEquals("random", (data["background"] as Map<*, *>)["seed"])
+        val bar = NewmConfig(dev.caulis.wm.Caulis())
+        with(bar) {
+            panels { topBar { style = "thread"; left = listOf("orbits") } }
+        }
+        assertTrue("thread" in BAR_STYLES)
+    }
+
+    @Test
     fun `it is among the ready ones, its folder comes with it`() {
         val dir = Files.createTempDirectory("newm-orrery")
         try {
