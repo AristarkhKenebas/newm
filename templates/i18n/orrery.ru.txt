@@ -57,8 +57,11 @@ ru: метеор примерно раз в столько секунд (0: не
 en: a satellite about so often, in seconds (0: none)
 ru: спутник примерно раз в столько секунд (0: нет)
 
-en: how much planets and moons move (0: still)
-ru: насколько движутся планеты и луны (0: стоят)
+en: how fast planets turn on their axes (0: they stand still, and cost nothing)
+ru: как быстро планеты вращаются вокруг оси (0: стоят и ничего не стоят)
+
+en: how fast moons go round (0: still)
+ru: как быстро движутся луны (0: стоят)
 
 en: how much cloud
 ru: сколько облаков

@@ -7,6 +7,7 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -69,8 +70,24 @@ class OrreryTest {
     }
 
     @Test
+    fun `planets turn on their axes, each frame of its own, in small steps, in their places`() {
+        val p = parts(7).copy(meteorEvery = 0.0, planets = 3)
+        val aspect = 1.6
+        fun planets(at: Double) = p.at(at, aspect).filter { it.kind == 1 }
+        val a = planets(100.0)
+        val b = planets(100.0 + 1.0 / p.framesPerSecond)
+        assertEquals(a.map { it.x to it.y }, b.map { it.x to it.y }, "in their places")
+        for ((x, y) in a.zip(b)) {
+            assertFalse(x.kept, "drawn anew")
+            val step = Math.abs(y.data[7] - x.data[7])
+            assertTrue(step > 0f && step < 0.01f, "a step too small to see: $step")
+        }
+        assertTrue(p.copy(spin = 0.0).at(100.0, aspect).filter { it.kind == 1 }.all { it.kept }, "with no spin drawn once")
+    }
+
+    @Test
     fun `a sky asks for little, a frame changes a few small places, planets and clouds rarely`() {
-        val p = parts(7).copy(meteorEvery = 0.0)
+        val p = parts(7).copy(meteorEvery = 0.0, spin = 0.0)
         val aspect = 1.6
         val height = 1200.0
         val width = height * aspect

@@ -151,7 +151,7 @@ same). Calm deep indigo with muted violet, teal and warm stars, one file of colo
 It is the cheapest moving wallpaper newm has: the sky is drawn once and kept, and only small things are drawn
 anew, each over its own few pixels: about 0.6% of what a full-screen shader at 30 frames a second redraws.
 It stands still under windows that cover it, after two minutes without input, and goes slower on battery.
-`shaderValues` has `planets`, `moons`, `twinkles`, `clouds`, `meteorEvery`, `satelliteEvery`, `drift`,
+`shaderValues` has `planets`, `moons`, `twinkles`, `clouds`, `meteorEvery`, `satelliteEvery`, `spin` (planets turning on their axes, 0: still), `drift` (moons),
 `nebula`, `stars`. Your terminal, shell and editors in the same colours: [`newm theme apply`](app-themes.md),
 never by itself, all of it goes back.
 

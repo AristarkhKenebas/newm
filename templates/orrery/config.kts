@@ -22,7 +22,8 @@ background {
         "clouds" to 2.0,                     // how many clouds of glowing dust breathe
         "meteorEvery" to 45.0,               // a meteor about so often, in seconds (0: none)
         "satelliteEvery" to 240.0,           // a satellite about so often, in seconds (0: none)
-        "drift" to 1.0,                      // how much planets and moons move (0: still)
+        "spin" to 1.0,                       // how fast planets turn on their axes (0: they stand still, and cost nothing)
+        "drift" to 1.0,                      // how fast moons go round (0: still)
         "nebula" to 1.0,                     // how much cloud
         "stars" to 1.0,                      // how many stars
     )

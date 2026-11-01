@@ -11,6 +11,9 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Changed
+- Orrery: planets really turn on their axes, smoothly, with sharper surfaces (`shaderValues` `"spin"`; 0: still and drawn once).
+
+### Changed
 - The starting `config.kts` is shorter and better ordered (402 lines instead of 698; what people change most, the rest in the docs) and quiet: a still picture (`mode = "static"`), no moving wallpaper, no blur (`topBar { blur = false }`, no blur on terminals), menus give their memory back after 30 s. Existing configurations are not touched.
 
 ### Added

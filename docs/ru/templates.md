@@ -149,7 +149,7 @@ Super+Shift+стрелки — перенести окно, Super+Ctrl+стре�
 Это самые дешёвые движущиеся обои в newm: небо рисуется один раз и хранится, заново рисуются только мелочи, каждая
 в своих немногих пикселях: около 0,6% того, что перерисовывает шейдер на весь экран при 30 кадрах в секунду.
 Обои замирают под закрывающими их окнами, через две минуты без ввода и идут реже от батареи. В `shaderValues`
-есть `planets`, `moons`, `twinkles`, `clouds`, `meteorEvery`, `satelliteEvery`, `drift`, `nebula`, `stars`.
+есть `planets`, `moons`, `twinkles`, `clouds`, `meteorEvery`, `satelliteEvery`, `spin` (вращение планет вокруг оси, 0: стоят), `drift` (луны), `nebula`, `stars`.
 Терминал, оболочка и редакторы в тех же цветах: [`newm theme apply`](app-themes.md), само не запускается, всё можно вернуть.
 
 ![orrery](../assets/templates/orrery.jpg)

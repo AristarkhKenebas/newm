@@ -97,6 +97,34 @@ vec3 stillSky(vec2 at) {
 
 // --- planets: `at` over a small picture of their own, drawn once ------------------------------------
 
+// Noise on the sphere itself: no seam as it turns.
+float hash13(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+}
+
+float noise3(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    vec3 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(mix(hash13(i), hash13(i + vec3(1, 0, 0)), u.x), mix(hash13(i + vec3(0, 1, 0)), hash13(i + vec3(1, 1, 0)), u.x), u.y),
+        mix(mix(hash13(i + vec3(0, 0, 1)), hash13(i + vec3(1, 0, 1)), u.x), mix(hash13(i + vec3(0, 1, 1)), hash13(i + vec3(1, 1, 1)), u.x), u.y),
+        u.z);
+}
+
+float fbm3(vec3 p, int octaves) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < octaves; i++) {
+        v += a * noise3(p);
+        p = p.zxy * 2.03 + 7.1;
+        a *= 0.5;
+    }
+    return v;
+}
+
 // A round soft mix of the look's colours by a number 0..1.
 vec3 tone(float k) {
     k = fract(k) * 4.0;
@@ -106,13 +134,17 @@ vec3 tone(float k) {
     return mix(colors[6].rgb, colors[3].rgb, k - 3.0);
 }
 
-// movingData: kind (0 stone, 1 bands, 2 ice), its colour, a second colour, its own number.
-// movingMore: the disc's radius in the picture, the rings' tilt (0: none), where the light comes from (radians), how bright.
+// movingData: kind (0 stone, 1 bands, 2 ice; its fraction: half how bright), its colour, a second colour, its own number.
+// movingMore: the disc's radius in the picture, the rings' tilt (0: none), where the light comes from (radians), how far it has turned (radians).
 vec4 planet(vec2 at) {
-    vec2 p = (at - 0.5) / movingMore.x;
+    // (`at` over its own picture when kept, else over the whole sky: its box says where.)
+    vec2 own = movingKept ? at : (at - movingBox.xy) / movingBox.zw;
+    vec2 p = (own - 0.5) / movingMore.x;
     float r = length(p);
     float tilt = movingMore.y;
     float number = movingData.w;
+    float kind = floor(movingData.x);
+    float bright = fract(movingData.x) * 2.0;
     vec3 base = tone(movingData.y);
     vec3 other = tone(movingData.z);
     vec3 light = normalize(vec3(cos(movingMore.z), sin(movingMore.z), 0.55));
@@ -122,24 +154,33 @@ vec4 planet(vec2 at) {
     if (r < 1.0 + 2.0 * px) {
         float z = sqrt(max(1.0 - r * r, 0.0));
         vec3 n = vec3(p, z);
-        // Its surface, on the turned sphere.
+        // Its surface, on the sphere: tilted once, turning on its axis.
         float s = sin(number * 6.0), k = cos(number * 6.0);
         vec3 q = vec3(k * n.x - s * n.y, s * n.x + k * n.y, n.z);
-        vec2 uv = vec2(atan(q.x, q.z) * 1.2, q.y * 2.0);
+        float sa = sin(movingMore.w), ca = cos(movingMore.w);
+        q = vec3(ca * q.x + sa * q.z, q.y, -sa * q.x + ca * q.z);
+        vec3 seed3 = vec3(number * 40.0, number * 17.0, number * 29.0);
+        // (Sharper the larger it is on the screen: small features where there are pixels for them.)
+        int fine = movingMore.x * size.y > 90.0 ? 4 : 3;
         vec3 surface;
-        if (movingData.x < 0.5) {
-            float a = fbm(uv * 2.2 + number * 40.0, 6);
-            float b = fbm(uv * 7.0 + number * 17.0, 4);
-            surface = mix(base * 0.55, other * 0.75, smoothstep(0.32, 0.68, a));
-            surface *= 0.8 + 0.4 * b;
-        } else if (movingData.x < 1.5) {
-            float w = fbm(uv * vec2(1.4, 3.0) + number * 23.0, 4);
-            float bands = 0.5 + 0.5 * sin(q.y * (9.0 + 7.0 * fract(number * 3.1)) + 3.4 * w);
-            surface = mix(base * 0.62, other * 0.85, bands);
+        if (kind < 0.5) {
+            float a = fbm3(q * 2.3 + seed3, 4);
+            float b = fbm3(q * 9.0 + seed3, fine);
+            float c = fbm3(q * 24.0 - seed3, 2);
+            surface = mix(base * 0.5, other * 0.85, smoothstep(0.40, 0.56, a + 0.22 * (b - 0.47)));
+            surface *= 0.62 + 0.62 * b + 0.3 * (c - 0.37);
+        } else if (kind < 1.5) {
+            float w = fbm3(q * vec3(2.2, 5.0, 2.2) + seed3, fine);
+            float t = q.y * (11.0 + 8.0 * fract(number * 3.1)) + 4.2 * w;
+            float bands = 0.5 + 0.5 * sin(t);
+            float fineBands = 0.5 + 0.5 * sin(t * 3.7 + 2.0 * w);
+            surface = mix(base * 0.55, other * 0.92, smoothstep(0.2, 0.8, bands)) * (0.84 + 0.26 * fineBands);
         } else {
-            float a = fbm(uv * 3.0 + number * 31.0, 5);
-            surface = mix(colors[7].rgb * 0.5, base * 0.62, smoothstep(0.35, 0.75, a));
-            surface = mix(surface, colors[7].rgb * 0.64, smoothstep(0.72, 0.95, abs(q.y)));
+            float a = fbm3(q * 3.0 + seed3, 4);
+            float b = fbm3(q * 13.0 + seed3, fine);
+            surface = mix(colors[7].rgb * 0.5, base * 0.62, smoothstep(0.40, 0.56, a + 0.2 * (b - 0.47)));
+            surface *= 0.8 + 0.42 * b;
+            surface = mix(surface, colors[7].rgb * 0.68, smoothstep(0.74, 0.9, abs(q.y) + 0.12 * (b - 0.47)));
         }
         float lit = max(dot(n, light), 0.0);
         float terminator = smoothstep(-0.02, 0.5, dot(n, light));
@@ -165,7 +206,7 @@ vec4 planet(vec2 at) {
         bool behind = t.y < 0.0 && r < 1.0;
         if (!behind) out4 = rc + out4 * (1.0 - rc.a);
     }
-    return out4 * movingMore.w;
+    return out4 * bright;
 }
 
 vec4 moon(vec2 at) {

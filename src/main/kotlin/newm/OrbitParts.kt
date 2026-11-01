@@ -38,13 +38,15 @@ data class OrbitParts(
     val meteorFps: Int = 30,
     /** How bright planets are (1: as made). */
     val planetLight: Double = 0.7,
+    /** How fast planets turn on their axes (1: a turn in about two to four minutes; 0: they stand still, drawn once). */
+    val spin: Double = 1.0,
     override val keptSeconds: Double = 600.0,
     override val settleSeconds: Double = 0.3,
     override val maxKeptSize: Double = 2.0,
 ) : MovingParts {
     private class Planet(
         val x: Double, val y: Double, val radius: Double, val kind: Int, val colorA: Float, val colorB: Float, val number: Float, val ringTilt: Float,
-        val light: Float, val swayX: Double, val swayY: Double, val period: Double, val phase: Double,
+        val light: Float,
     )
 
     private class Moon(val planet: Int, val distance: Double, val period: Double, val phase: Double, val flat: Double, val size: Double, val number: Float, val tone: Float)
@@ -77,7 +79,7 @@ data class OrbitParts(
                 val rings = r.nextDouble() < 0.45
                 planetsNow += Planet(
                     x / aspect, y, radius, r.nextInt(3), r.nextDouble().toFloat(), r.nextDouble().toFloat(), r.nextDouble().toFloat(), if (rings) r.nextDouble(0.16, 0.4).toFloat() else 0f,
-                    (r.nextDouble(-0.4, 0.4) + if (x / aspect > 0.5) PI * 0.85 else PI * 0.15).toFloat(), r.nextDouble(0.01, 0.04) * drift, r.nextDouble(0.006, 0.02) * drift, r.nextDouble(500.0, 1100.0), r.nextDouble(0.0, 2 * PI),
+                    (r.nextDouble(-0.4, 0.4) + if (x / aspect > 0.5) PI * 0.85 else PI * 0.15).toFloat(),
                 )
             }
             if (planetsNow.isNotEmpty()) repeat(moons) {
@@ -159,17 +161,13 @@ data class OrbitParts(
             val breath = 0.65 + 0.35 * sin(seconds * 2 * PI / c.period + c.phase)
             out += MovingPart(ID_CLOUD + i, c.x, c.y, c.width, c.height, 5, floatArrayOf(c.number, c.color), (floor(breath * CLOUD_STEPS) / CLOUD_STEPS).toFloat(), kept = true, keptScale = CLOUD_SCALE)
         }
-        // Where each planet is now.
-        val px = DoubleArray(s.planetsNow.size)
-        val py = DoubleArray(s.planetsNow.size)
-        for ((i, p) in s.planetsNow.withIndex()) {
-            val a = seconds * 2 * PI / p.period + p.phase
-            px[i] = p.x + p.swayX * sin(a) / aspect
-            py[i] = p.y + p.swayY * cos(a * 0.7)
-        }
+        // A planet stands in its place and turns on its axis: all of its picture anew at each frame of its own.
+        val px = DoubleArray(s.planetsNow.size) { s.planetsNow[it].x }
+        val py = DoubleArray(s.planetsNow.size) { s.planetsNow[it].y }
+        val spinAt = floor(seconds * framesPerSecond) / framesPerSecond
         // A moon passing behind its planet: before it in the list. Each in turn, to spare frames.
         fun moon(i: Int, m: Moon): MovingPart {
-            val at = floor(seconds * MOON_FPS + i * 0.37) / MOON_FPS
+            val at = floor(seconds * framesPerSecond) / framesPerSecond
             val a = at * 2 * PI / m.period + m.phase
             val x = px[m.planet] + cos(a) * m.distance / aspect
             val y = py[m.planet] + sin(a) * m.distance * m.flat
@@ -184,7 +182,12 @@ data class OrbitParts(
             val w = h / aspect
             out += MovingPart(
                 ID_PLANET + i, round(px[i] - w / 2), round(py[i] - h / 2), w, h, 1,
-                floatArrayOf(p.kind.toFloat(), p.colorA, p.colorB, p.number, (p.radius / h).toFloat(), p.ringTilt, p.light, planetLight.toFloat()), kept = true,
+                floatArrayOf(
+                    // (Its kind and how bright in one number: eight is all a part has.)
+                    (p.kind + planetLight.coerceIn(0.0, 1.98) / 2).toFloat(), p.colorA, p.colorB, p.number, (p.radius / h).toFloat(), p.ringTilt, p.light,
+                    if (spin > 0.0) ((spinAt * spin * 2 * PI / (SPIN_SECONDS * (1 + p.number))) % (2 * PI)).toFloat() else 0f,
+                ),
+                kept = spin <= 0.0,
             )
         }
         for ((i, m) in s.moonsNow.withIndex()) if (sin(seconds * 2 * PI / m.period + m.phase) >= 0) out += moon(i, m)
@@ -208,7 +211,7 @@ data class OrbitParts(
         /** Values of `background { shaderValues }` read here, and their defaults. */
         val DEFAULTS = linkedMapOf(
             "planets" to 3.0, "moons" to 3.0, "twinkles" to 48.0, "turns" to 6.0, "clouds" to 2.0, "drift" to 1.0, "meteorEvery" to 45.0, "satelliteEvery" to 240.0, "meteorFps" to 30.0, "planetLight" to 0.7,
-            "nebula" to 1.0, "stars" to 1.0,
+            "spin" to 1.0, "nebula" to 1.0, "stars" to 1.0,
         )
 
         /** The parts for a shader's [values] (missing ones: [DEFAULTS]), at [fps]. */
@@ -217,14 +220,14 @@ data class OrbitParts(
             return OrbitParts(
                 seed, fps.coerceIn(1, 60), v("planets").toInt().coerceIn(0, 8), v("moons").toInt().coerceIn(0, 12), v("twinkles").toInt().coerceIn(0, 200), v("turns").toInt().coerceIn(1, 60), v("clouds").toInt().coerceIn(0, 4),
                 (v("drift") * (values["speed"]?.toDouble() ?: 1.0)).coerceIn(0.0, 10.0), v("meteorEvery").coerceAtLeast(0.0), v("satelliteEvery").coerceAtLeast(0.0), v("meteorFps").toInt().coerceIn(1, 60), v("planetLight").coerceIn(0.0, 2.0),
-                keptSeconds, settleSeconds, maxKeptSize,
+                spin = (v("spin") * (values["speed"]?.toDouble() ?: 1.0)).coerceIn(0.0, 20.0), keptSeconds = keptSeconds, settleSeconds = settleSeconds, maxKeptSize = maxKeptSize,
             )
         }
 
         private const val ROUND = 2400.0
+        private const val SPIN_SECONDS = 110.0
         private const val CLOUD_STEPS = 20.0
         private const val CLOUD_SCALE = 0.22f
-        private const val MOON_FPS = 6.0
         private const val SATELLITE_FPS = 5.0
         private const val METEOR_SECONDS = 0.9
         private const val GLOW = 0.006
