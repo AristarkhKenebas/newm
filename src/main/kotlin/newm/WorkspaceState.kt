@@ -409,7 +409,7 @@ class WorkspaceState(
         var state = if (before != null) {
             copy(i = before.i, j = before.j, size = before.size, sizeOrigin = before.sizeOrigin, topBarDy = before.topBarDy, bottomBarDy = before.bottomBarDy, stateBeforeOverview = null)
         } else {
-            log.warn("Unexpected in WorkspaceState.with_overview_set")
+            log.warn("The overview ends but no state before it is kept: the wall stays as it is")
             this
         }
         if (view != null) state = state.focusingView(view)

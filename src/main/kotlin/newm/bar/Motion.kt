@@ -63,6 +63,7 @@ class Fade(private val name: String, private val inMillis: Long = 200, private v
         val e = try {
             animation(to > from).curve.at(t.toDouble()).toFloat()
         } catch (e: Exception) {
+            dev.caulis.log.Logger("panels").warn("Your animation's curve failed (a straight line instead): $e")
             t
         }
         return from + (to - from) * e

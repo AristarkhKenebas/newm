@@ -99,7 +99,8 @@ class ConfigLoader(private val caulis: Caulis, private val handler: PyConfig.Han
         }
         if (problems.isNotEmpty()) {
             // (What could be read still counts; the rest is shown.)
-            show("${path.fileName}: ${problems.take(3).joinToString("\n")}", NoticeLevel.WARNING)
+            val hint = problems.firstNotNullOfOrNull(ConfigHints::hint)?.let { "\n" + newm.bar.tr(it) }.orEmpty()
+            show("${path.fileName}: ${problems.take(3).joinToString("\n")}$hint", NoticeLevel.WARNING)
         } else {
             clearError()
         }
@@ -164,8 +165,9 @@ class ConfigLoader(private val caulis: Caulis, private val handler: PyConfig.Han
     }
 
     private fun failed(what: String) {
-        val after = if (running) "The settings before stay" else "newm runs with its default configuration"
-        show("${path.fileName} cannot be loaded — $what\n$after until it is saved without mistakes.", NoticeLevel.ERROR)
+        val after = newm.bar.tr(if (running) "The settings before stay until it is saved without mistakes." else "newm runs with its default configuration until it is saved without mistakes.")
+        val hint = ConfigHints.hint(what)?.let { "\n" + newm.bar.tr(it) }.orEmpty()
+        show("${path.fileName} ${newm.bar.tr("cannot be loaded")} — $what$hint\n$after", NoticeLevel.ERROR)
     }
 
     /**

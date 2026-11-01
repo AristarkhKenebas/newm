@@ -276,6 +276,9 @@ class NewmConfig(
     /** Settings of Hyprland's misc { }: window swallowing, focus on activation, waking the screens, VRR, middle-click paste. */
     fun misc(configure: MiscSection.() -> Unit) = section("misc", ::MiscSection, configure)
 
+    /** The log and the crash reports: how much is said, how big the file may get, what a report takes along. */
+    fun log(configure: LogSection.() -> Unit) = section("log", ::LogSection, configure)
+
     /**
      * A Caulis rule for some windows: how they behave (Hyprland's window rules newm's
      * view { rules } has not) — `windowRule { appId("mpv"); keepAwake = true }`,

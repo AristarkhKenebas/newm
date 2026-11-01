@@ -173,6 +173,7 @@ internal val confTimeFormat = configuredValue("time_format", "HH:mm")
 internal fun timeText(time: java.time.temporal.TemporalAccessor): String = try {
     DateTimeFormats.of(confTimeFormat()).format(time)
 } catch (e: Exception) {
+    log.warn("time_format \"${confTimeFormat()}\" is not a pattern (\"HH:mm\" instead): ${e.message}")
     DateTimeFormats.of("HH:mm").format(time)
 }
 

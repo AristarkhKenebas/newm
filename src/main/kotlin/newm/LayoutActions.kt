@@ -187,7 +187,7 @@ fun Layout.moveInStack(@Suppress("UNUSED_PARAMETER") delta: Int) {
         val next = wsState.views.entries.filter { (_, s) -> s.stackData.id == sid && s.stackData.index == nidx }.map { it.key }
         if (next.isNotEmpty() && next[0] != view.handle) views[next[0]]?.focus()
     } catch (e: Exception) {
-        log.error("Unexpected", e)
+        log.error("Focusing the next window of the stack of $view failed", e)
     }
 }
 

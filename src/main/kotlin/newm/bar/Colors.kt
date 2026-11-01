@@ -64,7 +64,7 @@ object NewmColors {
     fun setting(): Pair<String, PaletteStyle> {
         val chosen = chosen()?.split(':')
         val source = confSource() ?: chosen?.getOrNull(0)?.let { if (it == "caulis-palette") chosen.getOrNull(1) else it } ?: "wallpaper"
-        val style = (confStyle() ?: chosen?.lastOrNull()?.takeIf { it != source })?.let { runCatching { PaletteStyle.named(it) }.getOrNull() } ?: PaletteStyle.TONAL_SPOT
+        val style = (confStyle() ?: chosen?.lastOrNull()?.takeIf { it != source })?.let { runCatching { PaletteStyle.named(it) }.onFailure { e -> log.warn("colors.style \"$it\" is not a style: ${e.message}") }.getOrNull() } ?: PaletteStyle.TONAL_SPOT
         return source to style
     }
 

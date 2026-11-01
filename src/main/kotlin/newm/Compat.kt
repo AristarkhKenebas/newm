@@ -68,6 +68,7 @@ fun applyPywmSettings(caulis: Caulis, pywm: Map<String, Any?>) {
             // compositor { stallReportMillis, trimMemory, trimMemoryEveryMinutes, mallocPools, quickCursor, widgetThreads, inputThread,
             // glVendorByDriver }: Caulis' performance { }; keepHiddenMenusSeconds: caulis-compose's.
             "stall_report_ms" -> number { caulis.stallReportMillis = it.toLong().coerceIn(0, 60_000) }
+            "stall_warn_ms" -> number { caulis.stallWarnMillis = it.toLong().coerceIn(0, 60_000) }
             "trim_memory" -> flag { caulis.trimMemory = it }
             "trim_memory_every_minutes" -> number { caulis.trimMemoryEveryMinutes = it.coerceIn(0, 1440) }
             "malloc_pools" -> number { caulis.mallocPools = it.coerceIn(0, 64) }

@@ -2,23 +2,72 @@
 
 **English** · [Русский](../ru/troubleshooting.md)
 
-## First: where newm says what is wrong
+## First: three commands
 
-- **The log**: `~/.local/state/newm/newm.log`. The start before is in `newm.log.old` (each
-  start moves the last log there), so after a crash look at `newm.log.old`.
-- **More detail**: the log normally has only problems. For one area in detail, while newm
-  runs: `newm cmd log input 3` (`newm cmd log` lists the areas; `newm cmd log input reset`
-  goes back). For everything from the start: `CAULIS_LOG=2 newm` (or `3`: very much). newm's
-  own parts log under their own names, which can be raised at the start too:
-  `CAULIS_LOG="1,bar=3,sound=3,network=3,bluetooth=3" newm`.
+```sh
+newm cmd log problems    # the last errors and warnings, each with where it came from
+newm cmd log input=3     # one area in full detail from now on; input=reset: back
+newm cmd report          # a bug report in one file, ready to send
+```
+
+They need no running newm to read the log or make a report: from another console
+(Ctrl+Alt+F3, log in) they work after a crash too.
+
+### The log
+
+- **Where**: `~/.local/state/newm/newm.log`. The start before is in `newm.log.old` (each start
+  moves the last log there). Only you can read them. Over 16 MB the file moves aside to
+  `newm.log.1`, `.2` (`log { fileLimitMb; fileKeep }`).
+- **Read it**: `newm cmd log` (the last 40 lines), `newm cmd log 200`, `newm cmd log problems`,
+  `newm cmd log follow` (as they come, until Ctrl+C), `newm cmd log path`.
+- **What a line says**: time, seconds since the start, **E**rror / **W**arning / **I**nfo /
+  **T**race, the area, what happened.
+- **Levels**: 0 nearly nothing, 1 problems, 2 what happens, 3 every step. The file has level 2,
+  the console level 1.
+- **More detail, while newm runs**: `newm cmd log input=3 bar=2`, back with `input=reset`, or all
+  with `reset`. `all=2` sets every area; `newm cmd log levels` lists the areas and their levels.
+- **More detail from the start**: `CAULIS_LOG="1,bar=3,network=3" newm`, or for always
+  `log { areas = mapOf("input" to 3) }`.
+
+The log never holds passwords, what you type, what is on the clipboard or the words of
+notifications. Of keys, level 3 of `input` names only those of shortcuts (held with Ctrl, Alt or
+Super) and those that type nothing.
+
+### When newm crashes
+
+An exception nothing caught, a start that failed, newm stuck for 10 s (it then ends itself so that
+you get your console back) and Java's own crash each leave a report in
+`~/.local/state/newm/crashes`: what failed and where, the versions (newm, Caulis, Java, kernel, GPU,
+Mesa), the configuration's folder, the state, and the last 200 lines of the log. The next start
+shows a card with its path. `log { crashReports = false }` turns reports off,
+`log { crashCard = false }` only the card.
+
+### Sending a bug report
+
+`newm cmd report` writes `~/.local/state/newm/reports/newm-report-<time>.txt`: the system, the
+configuration's path, the last crash report, the state and both logs. `newm cmd report -` prints it
+instead. Taken out: secrets (`password=`, tokens, keys), your home folder, user and computer
+names, mail and network addresses, window titles, Wi-Fi and Bluetooth names, and quoted text in
+the areas that speak of what is yours. What your configuration says is left out unless you ask:
+`newm cmd report with-config`.
+
+This is a filter and can miss something: read the file before you send it, and write at its top
+what you did and what you expected.
+
+### Slow, stuttering, or the pointer stands still
+
+Everything runs on one loop. `The main loop was busy for N ms: ...` says what kept it: at level 1
+from 1 s on (`compositor { stallWarnMillis }`), from 50 ms on with `newm cmd log native=2`
+(`stallReportMillis`). `the frame of DP-1` means drawing that monitor; `newm cmd log render=2`
+then says how much a slow frame had to draw and what keeps frames coming.
+
+### Getting out
+
 - **Start it from a text console** (Ctrl+Alt+F3, log in, type `newm`) when it does not start
   from the login screen: what newm says before its log is open shows right there.
-- **How to get out**: Logo+Shift+Escape logs out. From another console (Ctrl+Alt+F3, log in),
-  `pkill newm` ends it (its start script passes it on to newm). Still there (Java itself stuck):
+- Logo+Shift+Escape logs out. From another console (Ctrl+Alt+F3, log in), `pkill newm` ends it
+  (its start script passes it on to newm). Still there (Java itself stuck):
   `pkill -KILL -f newm.MainKt`.
-
-A log at level 3 of `input` records the keys you press (never while the screen is locked).
-Do not share one in which you typed a password.
 
 ## newm does not start, or the screen stays black
 

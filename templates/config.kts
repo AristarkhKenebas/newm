@@ -509,6 +509,19 @@ permissions {
     // default("screencopy", "ask")         // programs no rule is about (Hyprland's enforce_permissions)
 }
 
+// --- The log ----------------------------------------------------------------------------------
+log {
+    // level = 1                            // 0 nearly nothing, 1 problems, 2 what happens, 3 every step
+    // areas = mapOf("input" to 3)          // some areas in more detail (newm cmd log levels lists them)
+    // fileLimitMb = 16                     // the file moves aside at this size (0: no limit)
+    // fileKeep = 2                         // how many moved aside stay
+    // fileLevel = 2                        // the file has at least this level
+    // crashReports = true                  // a report in ~/.local/state/newm/crashes when something stops newm
+    // crashReportLines = 200               // how many lines of the log it takes along
+    // crashReportsKept = 10                // how many reports stay
+    // crashCard = true                     // a card at the next start tells of the report
+}
+
 // --- Misc -----------------------------------------------------------------------------------
 misc {
     // swallow = true                       // a window opened from a terminal takes its place (enable_swallow)

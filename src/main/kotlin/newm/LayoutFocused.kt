@@ -20,6 +20,7 @@ fun Layout.toggleFocusedViewFloating() {
             wsState2.validateStackIndices(view)
             s.settingWorkspaceState(ws, wsState1) to s.settingWorkspaceState(ws, wsState2)
         } catch (e: Exception) {
+            log.warn("Moving $view in its stack failed: nothing changes: $e", e)
             null to s
         }
     }, "windowsMove")
@@ -54,6 +55,7 @@ fun Layout.moveFocusedView(di: Int, dj: Int) {
             next.validateStackIndices(view)
             null to s.settingWorkspaceState(ws, next)
         } catch (e: Exception) {
+            log.warn("Moving $view in its stack failed: nothing changes: $e", e)
             null to s
         }
     }, "windowsMove")

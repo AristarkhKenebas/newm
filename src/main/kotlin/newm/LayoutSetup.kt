@@ -73,7 +73,7 @@ internal fun Layout.updateActiveWorkspace() {
         w.posX <= d.pointerX && d.pointerX < w.posX + w.width && w.posY <= d.pointerY && d.pointerY < w.posY + w.height
     }
     if (ws == null) {
-        log.warn("Workspaces do not cover whole area")
+        log.warn("The pointer at ${d.pointerX},${d.pointerY} is on no monitor's workspace (monitors: ${d.monitors.joinToString { "${it.name} ${it.area}" }})")
     } else if (activeWorkspacePair.first !== ws) {
         activeWorkspacePair = ws to null
     }
@@ -89,7 +89,7 @@ internal fun Layout.setupWidgets(keepBars: Boolean = false) {
     widgetsMonitors = monitors.toList()
     fun workspaceFor(m: Monitor): Workspace =
         workspaces.firstOrNull { w -> w.posX <= m.area.x && m.area.x < w.posX + w.width && w.posY <= m.area.y && m.area.y < w.posY + w.height }
-            ?: workspaces[0].also { log.warn("Workspaces do not cover whole area") }
+            ?: workspaces[0].also { log.warn("The monitor ${m.name} at ${m.area} has no workspace of its own: it shares the first") }
 
     if (keep) {
         log.trace { "The bars made a moment ago stay" }
@@ -135,7 +135,7 @@ internal fun Layout.setupWidgets(keepBars: Boolean = false) {
             Thread({
                 val image = Wallpaper.read(path, longSide)
                 // Its colour, for the colours made from it.
-                val seed = image?.let { runCatching { dev.caulis.core.appearance.Palette.seedOf(it) }.getOrNull() }
+                val seed = image?.let { runCatching { dev.caulis.core.appearance.Palette.seedOf(it) }.onFailure { log.info { "No colour could be taken from the wallpaper $path: $it" } }.getOrNull() }
                 caulis.post {
                     if (image != null && wallpaper?.first == path) {
                         val before = wallpaper?.second
@@ -328,7 +328,7 @@ internal fun Layout.main() {
     try {
         confOnStartup()()
     } catch (e: Exception) {
-        log.error("on_startup", e)
+        log.error("Your configuration's on_startup failed (newm goes on)", e)
     }
     // Fade in: the wallpaper once newm is shown (with reveal { }: as the dark screen begins to
     // fade, so the two go together; without it, half a second after the start as before).

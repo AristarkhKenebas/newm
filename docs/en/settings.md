@@ -504,6 +504,7 @@ A plugin or module adds lines with `KeyHelpRegistry.add("name") { listOf(KeyHelp
 | `configCompilerJvmOptions` | `"-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss4m -Djava.awt.headless=true"` | the Java options of the short-lived Java that compiles config.kts (the Kotlin compiler never runs inside newm); for the next compilation — a start's first takes the environment's `NEWM_CONFIG_COMPILER_OPTS` |
 | `configCompilerTimeoutSeconds` | `180` | at most this long for compiling config.kts, then it is stopped and said (a start's first: `NEWM_CONFIG_COMPILER_TIMEOUT`) |
 | `stallReportMillis` | `50` | newm's loop busy this long (ms) with one thing is logged with what it was (`CAULIS_LOG=native=2`); `0`: not watched |
+| `stallWarnMillis` | `1000` | busy this long (ms) is logged as a problem at level 1, with what it was; `0`: never |
 | `trimMemory` | `true` | memory the C library freed (Skia, the GPU driver, fonts) given back after the start and now and then |
 | `trimMemoryEveryMinutes` | `2` | how often after the start; `0`: only after the start |
 | `mallocPools` | `2` | at most this many of glibc's malloc pools for newm itself (programs keep glibc's own); `0`: glibc's own; only at the start |
@@ -886,6 +887,24 @@ Hyprland's `misc` settings newm has.
 | `middleClickPaste` | `true` | what is selected is pasted with the middle button (`middle_click_paste`); taken on at the next start |
 | `backgroundColor` | dark grey | the colour under everything where no wallpaper is (`background_color`) |
 
+## log { }
+
+The log and the crash reports; see [When something goes wrong](troubleshooting.md).
+
+| Setting | Default | What |
+|---|---|---|
+| `level` | `1` | how much is said: 0 nearly nothing, 1 problems, 2 what happens, 3 every step (`CAULIS_LOG` wins) |
+| `areas` | none | some areas in more detail: `mapOf("input" to 3)`; `newm cmd log levels` lists them |
+| `fileLimitMb` | `16` | the file moves aside at this size; `0`: no limit |
+| `fileKeep` | `2` | how many files moved aside stay until the next start |
+| `fileLevel` | `2` | the file has at least this level, 0 to 2, whatever the console has |
+| `crashReports` | `true` | a report in `~/.local/state/newm/crashes` when something stops newm |
+| `crashReportLines` | `200` | how many lines of the log a report takes along, 0 to 1000 |
+| `crashReportsKept` | `10` | how many reports stay |
+| `crashCard` | `true` | a card at the next start tells of the report |
+
+In Lua and JSON: `log = { file_limit_mb, file_keep, file_level, crash_reports, crash_report_lines, crash_reports_kept, crash_card, level, areas }`.
+
 ## windowRule { }, layerRule { }
 
 Caulis' rules, for what newm's `view { rules }` does not have (Hyprland's window rules on how
@@ -983,8 +1002,11 @@ newm cmd restart keep           # the same, and your windows open again after it
 newm cmd restore-rest           # the windows left out then (more than session { maxWindows })
 newm cmd autostart              # the programs of autostart { } and how each is
 newm cmd play-startup-sound     # the startup sound now (or a preset: play-startup-sound glass)
-newm cmd log                    # the log's areas
-newm cmd log input 3            # one area of the log in detail (0..3), now; "log input reset": back
+newm cmd log [200]              # the log's last lines, also with no newm running
+newm cmd log problems           # only errors and warnings; "log follow": lines as they come
+newm cmd log levels             # the areas and their levels
+newm cmd log input=3 bar=2      # areas in detail (0..3), now; "input=reset", "reset": back; "all=2": all
+newm cmd report                 # a bug report in one file, with what is private taken out (see troubleshooting)
 newm cmd full-redraw on         # every frame drawn whole (for flicker); off: back
 newm cmd unlock                 # unlock without the password: off unless enableUnlockCommand = true
 ```

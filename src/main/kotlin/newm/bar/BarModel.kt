@@ -145,7 +145,7 @@ class BarModel(val wm: newm.Shell) {
         runCatching {
             java.nio.file.Files.createDirectories(percentFile.parent)
             java.nio.file.Files.writeString(percentFile, on.toString())
-        }
+        }.onFailure { log.warn("The battery percent setting cannot be kept in $percentFile: $it") }
     }
 
     /** The computer can hibernate (the power menu offers it). */

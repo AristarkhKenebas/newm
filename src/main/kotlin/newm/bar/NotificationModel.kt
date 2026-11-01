@@ -37,7 +37,7 @@ class NotificationRule internal constructor() {
     // summary_matches, body_matches) and what it says (mute, hide, urgency, seconds).
     internal fun apply(table: Map<*, *>, n: Notification) {
         fun text(key: String) = table[key]?.toString()
-        fun matches(key: String, value: String) = text(key)?.let { runCatching { Regex(it).containsMatchIn(value) }.getOrDefault(false) } ?: true
+        fun matches(key: String, value: String) = text(key)?.let { runCatching { Regex(it).containsMatchIn(value) }.onFailure { _ -> log.warn("notifications: the rule's $key \"$it\" is not a regular expression") }.getOrDefault(false) } ?: true
         if (text("app")?.let { !it.equals(n.app, ignoreCase = true) } == true) return
         if (text("entry")?.let { !it.equals(n.entry, ignoreCase = true) } == true) return
         if (text("summary")?.let { it != n.summary } == true) return

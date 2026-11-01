@@ -132,6 +132,7 @@ class DBusEndpoint(private val layout: Shell) {
             }
             Json.write(mapOf("msg" to result))
         } catch (e: Exception) {
+            log.warn("newm cmd ${json["cmd"]} failed: $e", e)
             Json.write(mapOf("exception" to e.toString()))
         }
     }
@@ -256,6 +257,14 @@ fun newmCmd(args: List<String>) {
             }
         }
     }
+    // A command to newm and its answer in words; null when no newm answers.
+    fun askNewm(cmd: String, arg: String?): String? = try {
+        send(mapOf("cmd" to cmd, "arg" to arg))?.let { (it["msg"] ?: it["exception"])?.toString() ?: "" }
+    } catch (_: IllegalStateException) {
+        null // (No bus, or nobody on it.)
+    } catch (_: dev.caulis.ffi.NativeException) {
+        null // (The same: the bus cannot be reached.)
+    }
     when (command) {
         "inhibit-idle" -> {
             send(mapOf("cmd" to "inhibit-idle"))
@@ -276,6 +285,9 @@ fun newmCmd(args: List<String>) {
                 Thread.sleep(250)
             }
         } else println("newm cmd input watch: says which mouse buttons are pressed")
+        // (These work without a running newm too: that is when they are needed most.)
+        "log" -> logClient(args.drop(1), ::askNewm)
+        "report" -> bugReport(args.drop(1), ::askNewm)
         else -> send(mapOf("cmd" to command, "arg" to args.drop(1).joinToString(" ")))?.get("msg")?.let(::println)
     }
 }

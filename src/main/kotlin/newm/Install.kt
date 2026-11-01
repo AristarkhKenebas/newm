@@ -137,6 +137,8 @@ fun sessionHint(): String? {
 const val USAGE = """newm — a Wayland compositor: windows on an endless wall, made for touchpads.
 
   newm                     start newm (on a text console: the whole screen; inside a Wayland session: a window)
+  newm cmd log             the log's last lines (log problems, log follow; log input=3: one area in detail)
+  newm cmd report          a bug report in one file, with what is private taken out
   newm cmd <command>       talk to the running newm: lock, debug, config, update-config, open-launcher, clean, plugin, ...
   newm install-session     add newm to the login screen's sessions (and /etc/newm: the configuration new users get);
                            without a systemd user session it starts newm inside dbus-run-session

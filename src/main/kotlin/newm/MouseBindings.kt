@@ -96,7 +96,7 @@ internal class MouseBindings(private val layout: Layout) {
             }
         }
         // (An unbound default stays unbound: "Win+WheelLeft" and "Super+WheelLeft" are one.)
-        for ((combination, spec) in given) if (spec == null || spec == false) runCatching { bindings.unbind(combination) }
+        for ((combination, spec) in given) if (spec == null || spec == false) runCatching { bindings.unbind(combination) }.onFailure { log.warn("mouse: \"$combination\" cannot be unbound: ${it.message}") }
         log.info { "$count mouse bindings" }
     }
 

@@ -63,19 +63,10 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
         }
         // full-redraw [on | off]: every frame drawn whole (to find out whether a flicker
         // comes from drawing only what changed).
-        // log <area> <0..3> | log <area> reset: one area of the log in more detail, now (render, input, ...).
-        "log" -> {
-            val w = arg.orEmpty().trim().split(Regex("\\s+"))
-            // (Caulis' areas, and newm's own: bar, sound, network, bluetooth, screenshot, auth, ...)
-            val area = w.getOrNull(0)?.takeIf { it.matches(Regex("[a-z][a-z-]*")) }
-                ?: return "log <area> <0..3>; Caulis' areas: ${dev.caulis.log.Log.AREAS.keys.joinToString()}; newm's: layout, view, state, gestures, keys, bar, tray, sound, network, bluetooth, power, screenshot, clipboard, launcher, panels, auth, session, config"
-            when (val level = w.getOrNull(1)) {
-                "reset" -> dev.caulis.log.Log.clearLevel(area)
-                else -> dev.caulis.log.Log.setLevel(area, level?.toIntOrNull()?.coerceIn(0, 3) ?: return "a level is 0, 1, 2 or 3")
-            }
-            log.info { "The log of $area: ${w.getOrNull(1)}" }
-            null
-        }
+        // log input=3, log levels, ... (the file's lines are read by `newm cmd log` itself: LogCommands.kt).
+        "log" -> logCommand(arg)
+        // What `newm cmd report` wants to know of the running newm.
+        "report-data" -> reportData()
         "full-redraw" -> desktopOrNull()?.let { d ->
             d.fullRedraw = when (arg?.trim()) { "on" -> true; "off" -> false; else -> !d.fullRedraw }
             if (d.fullRedraw) "on" else "off"
