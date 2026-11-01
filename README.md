@@ -1,102 +1,85 @@
 <div align="center">
 
-<img src="docs/assets/brand/banner.png" alt="newm — an endless wall of windows, made for touchpads" width="100%">
+<img src="docs/assets/brand/banner.png" alt="newm — your windows on a big canvas, one digit away" width="100%">
 
 # <img src="docs/assets/brand/logo.svg" alt="" height="40" align="center"> newm
 
-**An endless wall of windows, made for touchpads.**
+**Your windows arrange themselves. You just walk around.**
 
-**English** · [Русский](README.ru.md)
+**English** · [Русский](README.ru.md) · [Deutsch](docs/de/getting-started.md) · [Español](docs/es/getting-started.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-3ddc97.svg?labelColor=111a15)](LICENSE)
 [![Wayland compositor](https://img.shields.io/badge/Wayland-compositor-13995f.svg?labelColor=111a15)](https://wayland.freedesktop.org/)
 [![On Caulis](https://img.shields.io/badge/on-Caulis%20%C2%B7%20Kotlin%2FJVM-f2b33d.svg?labelColor=111a15)](https://github.com/AristarkhKenebas/caulis)
 [![Look: Jadefire](https://img.shields.io/badge/look-Jadefire-e8552d.svg?labelColor=111a15)](docs/en/brand.md)
 
-![newm's desktop](docs/assets/desktop.png)
-
 </div>
 
-newm is a Wayland compositor. Most window managers squeeze your windows into the screen.
-newm lays them out on an endless wall of tiles, and the screen is a window onto that wall.
-Three fingers on the touchpad move over it, four fingers zoom in and out. Zoomed out, every
-window gets its new size, so it stays usable. Tap Logo alone to see all of them at once.
+Most window managers make you a tile-puzzle champion. newm is a Wayland compositor that does the puzzle for you:
 
-| The overview | The launcher |
-|---|---|
-| ![Every window at once](docs/assets/overview.png) | ![The launcher](docs/assets/launcher.png) |
+- **A digit picks a wall.** Work on 1, mail on 2, that one game on 7.
+- **A wall is a big canvas of screens.** Open windows and they settle in by themselves: one whole, then halves, then quarters. The fifth starts a new screen right next door.
+- **Super + arrow walks the canvas like a map.** Add Shift and the window comes along, add Ctrl and it changes size. Tap Super alone and you see everything at once.
 
-<p align="center"><img src="docs/assets/wallpapers/dragon-eye.webp" alt="The dragon-eye wallpaper following the pointer" width="560"><br>
-<sub>A moving wallpaper that follows the pointer, in newm's own <a href="docs/en/brand.md">Jadefire</a> look — <a href="docs/en/showcase.md">the showcase configuration</a></sub></p>
+That is the whole model. It fits in a tweet, and you will have it in your fingers by lunch.
 
-## Ready looks
+<p align="center"><img src="docs/assets/shots/default.jpg" alt="newm as it comes: a still picture, three terminals on a screen, the bar's islands at the top"><br>
+<sub><b>As it comes.</b> A still picture, no blur, nothing drawn while you do nothing. Your laptop's fan will forget it is there.</sub></p>
 
-One file each, with a note on every line. Copy one over your `config.kts` and save.
+## Install in three lines
 
-<table>
-<tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/showcase.png" alt="showcase"></a><br><sub><b>showcase</b>: the dragon's eye, everything at the max</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/glacier.png" alt="glacier"></a><br><sub><b>glacier</b>: blue ice that wakes under the pointer</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/light.png" alt="light"></a><br><sub><b>light</b>: small and fast</sub></td></tr>
-<tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/calm.png" alt="calm"></a><br><sub><b>calm</b>: quiet colours, slow movement</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/classic.png" alt="classic"></a><br><sub><b>classic</b>: one solid strip, as always</sub></td><td width="33%" align="center"><sub><b>bare</b>: only windows, no bar, about 200 MB idle</sub><br><br><a href="docs/en/templates.md">All of them →</a></td></tr>
-</table>
-
-## What it has
-
-- **Touchpad gestures** that follow your fingers: move, zoom, the overview, the launcher.
-  Logo + mouse drag moves and resizes windows.
-- **The overview**: every window at once; point, click, and you are there.
-- **Its own bar**: the clock and calendar, the tray, notifications, Wi-Fi, Bluetooth, sound,
-  battery, and quick settings like on a phone. waybar or any other bar works too.
-- **Built in**: a lock screen (your password, checked with PAM), a launcher, a clipboard
-  history (Logo+V), screenshots (an area, a window, a screen), the keys' help (Logo+/).
-- **Your configuration in `config.kts`**, with a note on every setting. Save it and newm
-  applies it at once; a mistake shows as a card, and newm keeps what worked. JSON, Lua and
-  the old newm's `config.py` work too.
-- **Looks**: rounded corners, blur, colours from your wallpaper, light or dark for newm and
-  your programs, border gradients and your own border shaders.
-- **Animations** in Hyprland's style, each by name. They are off by default;
-  `animations { preset = "newm" }` turns on newm's own set.
-- **A special workspace** above the wall, and drop-down scratchpads.
-- **Autostart and a smooth start**: a black screen until newm is ready, then a fade-in, then
-  your programs one after another.
-- **X11 programs** through Xwayland, **screen sharing** through the portals.
-- **Nix**: a flake with a package, a NixOS module and a home-manager module.
-
-## Quick start
-
-### NixOS
-
-```nix
-# flake.nix
-inputs.newm.url = "github:AristarkhKenebas/newm";
-inputs.newm.inputs.nixpkgs.follows = "nixpkgs";   # optional and safe (never nixpkgs-gradle)
-
-# your NixOS configuration
-imports = [ newm.nixosModules.default ];
-programs.newm.enable = true;
+```sh
+git clone https://github.com/AristarkhKenebas/newm
+cd newm
+./install.sh
 ```
 
-`sudo nixos-rebuild switch`, then choose "newm" in your login screen, or type `newm` on a
-text console. More: [NixOS](docs/en/install/nixos.md).
+Then log in on a text console and type `newm`, or choose it on your login screen. Needs Java 27 and a few libraries: [every distribution's exact commands](docs/en/install.md). On NixOS it is a flake: [NixOS](docs/en/install/nixos.md).
 
-### Any other Linux
+Lost? **Super+/** shows every key, and you can search it. **Super+T** is a terminal, **Super+D** finds anything.
 
-1. **Install Java 27** and the libraries newm opens (Mesa, libinput, libseat, ...). Your
-   distribution's page below has the exact command. No Java 27 package? Take
-   [Temurin's](docs/en/install.md#java-27) and put it in `/usr/lib/jvm`.
-2. **Build and install:**
+## A look around
 
-   ```sh
-   git clone https://github.com/AristarkhKenebas/newm
-   cd newm
-   ./install.sh
-   ```
+<p align="center"><img src="docs/assets/shots/jadefire.jpg" alt="The Jadefire look: a dragon's eye as a moving wallpaper, a flowing focus border"><br>
+<sub><b>Jadefire</b> (<code>showcase/</code>): newm's own look. The dragon's slit pupil follows your pointer, and it blinks. Only the eye is redrawn, the rest of the picture is kept.</sub></p>
 
-   (Or `./gradlew installDist` and run `build/install/newm/bin/newm`.)
-3. **Start it**: log in on a text console (Ctrl+Alt+F3) and type `newm`, or choose "newm"
-   in your login screen.
+<table>
+<tr><td width="50%" align="center"><img src="docs/assets/templates/glacier.jpg" alt="glacier"><br><sub><b>glacier</b>: a lattice of ice crystals that wake near the pointer</sub></td>
+<td width="50%" align="center"><img src="docs/assets/templates/harbor.jpg" alt="harbor"><br><sub><b>harbor</b>: a menu bar and a Dock, for those who like one</sub></td></tr>
+<tr><td align="center"><img src="docs/assets/templates/plain.jpg" alt="plain"><br><sub><b>plain</b>: no picture at all, just colours running together</sub></td>
+<td align="center"><img src="docs/assets/templates/ribbon.jpg" alt="ribbon"><br><sub><b>ribbon</b>: one bar from edge to edge</sub></td></tr>
+<tr><td align="center"><img src="docs/assets/shots/launcher.jpg" alt="The launcher"><br><sub><b>The launcher</b> (Super+D): programs, files, sums, graphs, emoji, even newm's own settings. Typos forgiven</sub></td>
+<td align="center"><img src="docs/assets/shots/keys.jpg" alt="The keys' help"><br><sub><b>The keys' help</b> (Super+/): searchable, and Enter runs the line you chose</sub></td></tr>
+<tr><td align="center"><img src="docs/assets/shots/overview.jpg" alt="The overview"><br><sub><b>The overview</b> (tap Super): everything at once, point and you are there</sub></td>
+<td align="center"><img src="docs/assets/shots/lock.jpg" alt="Four lock screens"><br><sub><b>The lock screen</b>: yours to arrange. It tells you about Caps Lock and the layout, too</sub></td></tr>
+</table>
 
-The first start writes your configuration to `~/.config/newm/config.kts`. Press **Logo+/**
-for every key, **Logo+Return** for a terminal, **Logo+D** for the launcher, and
-**Logo+Shift+Escape** to log out.
+### Every ready look
+
+Sixteen, each one file with a note on every line, all with the same keys. Copy one over your `config.kts`, save, done: no logging out.
+
+<table>
+<tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/dawn.jpg" alt="dawn"></a><br><sub><b>dawn</b>: ridges at first light, a still picture</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/drift.jpg" alt="drift"></a><br><sub><b>drift</b>: a moving wallpaper that stays cheap</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/calm.jpg" alt="calm"></a><br><sub><b>calm</b>: quiet colours, slow movement</sub></td></tr>
+<tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/classic.jpg" alt="classic"></a><br><sub><b>classic</b>: as a desktop always looked</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/light.jpg" alt="light"></a><br><sub><b>light</b>: small machines, long battery</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/bare.jpg" alt="bare"></a><br><sub><b>bare</b>: no bar, only windows</sub></td></tr>
+<tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/niri.jpg" alt="niri"></a><br><sub><b>niri</b>: scrolling columns and niri's keys</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/monk.jpg" alt="monk"></a><br><sub><b>monk</b>: the keyboard only</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/voyage.jpg" alt="voyage"></a><br><sub><b>voyage</b>: squeezes the battery</sub></td></tr>
+<tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/vista.jpg" alt="vista"></a><br><sub><b>vista</b>: big and ultrawide monitors</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/carnival.jpg" alt="carnival"></a><br><sub><b>carnival</b>: loud colours, a live wallpaper</sub></td></tr>
+</table>
+
+```sh
+cd ~/.config/newm && mv config.kts config.kts.bak && cp carnival/config.kts config.kts
+```
+
+## What makes it different
+
+- **Windows place themselves, predictably.** No dwindling into slivers, no mental binary tree. Four to a screen, then the next screen.
+- **Save and it is on.** Change `config.kts`, save, see it. A mistake shows up on screen with its line, and your desktop keeps working.
+- **Written for humans.** The starting config has a note on every line, in your language: English, Russian, German or Spanish (and [adding one](docs/README.md) is one file).
+- **Everything built in, nothing mandatory**: a bar with Wi-Fi, Bluetooth, sound and quick settings, notifications, launcher, lock screen, clipboard history, screenshots, a task manager, a Dock. Prefer waybar, mako and fuzzel? They work.
+- **Touchpads first.** Three fingers to move, four to zoom and change walls, five for the launcher, all following your fingers.
+- **Quiet by default.** Moving wallpapers and blur are one line away, not on your battery bill.
+- **Bring your habits.** `preset = "niri"` gives scrolling columns and niri's keys. Hyprland's animations, curves, rules and permissions [have the same names](docs/en/hyprland.md). JSON, Lua and old newm's `config.py` are read too.
+- **Plugins**: [Lua](docs/en/plugins.md) (simple, sandboxed) or a jar (the full API, reloaded while running).
+- **The boring parts too**: X11 programs through Xwayland, screen sharing through the portals, a flake and a NixOS module, `newm cmd report` for a bug report without your private data.
 
 ## Install on your system
 
@@ -113,6 +96,8 @@ for every key, **Logo+Return** for a terminal, **Logo+D** for the launcher, and
 | Something else | [Other systems](docs/en/install/other.md) |
 
 ## Documentation
+
+In [other languages](docs/README.md): [Русский](docs/ru/README.md), [Deutsch](docs/de/getting-started.md), [Español](docs/es/getting-started.md).
 
 - [Install](docs/en/install.md): what newm needs, and every system
 - [Everyday use](docs/en/using.md): keys, gestures, the overview, screenshots, the clipboard

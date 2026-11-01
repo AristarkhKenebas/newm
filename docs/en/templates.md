@@ -19,7 +19,7 @@ A still picture, no shaders, no blur, only the quick animations, a thin strip, m
 memory back after 10 seconds. Everything still works: the launcher, notifications, clipboard,
 screenshots, the lock screen. For small machines and long battery life.
 
-![light](../assets/templates/light.png)
+![light](../assets/templates/light.jpg)
 
 ## bare: only windows
 
@@ -33,7 +33,7 @@ help (`Super+/`) still work; each is a little slower the first time it opens (th
 Everything to the max in the [Jadefire look](brand.md): the moving wallpaper, the glowing border,
 springs, blur. See [the showcase](showcase.md).
 
-![showcase](../assets/templates/showcase.png)
+![showcase](../assets/templates/showcase.jpg)
 
 ## glacier: blue ice
 
@@ -45,7 +45,7 @@ ice, soft animations, terminals with what is behind them blurred, screens of fou
 key ready: Super+arrows go, Super+Shift+arrows move the window, Super+Ctrl+arrows resize it,
 Super+Alt+arrows go across monitors. Its light colours: `colorScheme = "light"`.
 
-![glacier](../assets/templates/glacier.png)
+![glacier](../assets/templates/glacier.jpg)
 
 The wallpaper costs what the others do: drawn 30 times a second only while it is seen (15 on battery),
 standing still after two minutes without input and under a fullscreen window. `shaderValues` has
@@ -63,20 +63,20 @@ files are written while the look is in use.
 A muted sage, words alone in the bar, slow even movement, a lock screen with its parts at the left
 over the blurred picture.
 
-![calm](../assets/templates/calm.png)
+![calm](../assets/templates/calm.jpg)
 
 ## classic: as a desktop always looked
 
 One solid strip with a clock in the middle, the classic blue-grey, light or dark.
 
-![classic](../assets/templates/classic.png)
+![classic](../assets/templates/classic.jpg)
 
 ## dawn: a still picture
 
 Ridges at first light, an original picture in the template's own folder. Nothing moves, nothing draws
 while you do nothing. Islands over the picture, colours made from it. About 398 MB in use (at most 432), measured on software rendering.
 
-![dawn](../assets/templates/dawn.png)
+![dawn](../assets/templates/dawn.jpg)
 
 ## drift: a moving wallpaper that stays cheap
 
@@ -84,14 +84,14 @@ Slow molten shapes in `background { shader = "molten" }`: 20 frames a second (10
 the pixels each way, standing still after a minute without input and under a fullscreen window. One
 rounded bar in the gaps. Any other shader goes on that line; a heavier one costs more. About 421 MB in use (at most 452), measured on software rendering.
 
-![drift](../assets/templates/drift.png)
+![drift](../assets/templates/drift.jpg)
 
 ## plain: no wallpaper
 
 `background { gradient = listOf(...) }`: a quiet gradient and words on it, no shadows, no blur, short
 animations. One colour instead: `color = "#2e3440"`. About 366 MB in use (at most 413), measured on software rendering.
 
-![plain](../assets/templates/plain.png)
+![plain](../assets/templates/plain.jpg)
 
 ## ribbon: one bar from edge to edge
 
@@ -99,7 +99,7 @@ The one-piece opposite of the islands: `style = "solid"`, walls and the window a
 in the middle, the processor with a small graph and the computer's state at the right, windows
 close together below it. About 399 MB in use (at most 439), measured on software rendering.
 
-![ribbon](../assets/templates/ribbon.png)
+![ribbon](../assets/templates/ribbon.jpg)
 
 ## harbor: a menu bar and a Dock
 
@@ -109,22 +109,10 @@ click goes to a window or starts one, icons grow under the pointer, a dot says w
 bounces while its program starts, the right button lists its windows. Windows tile in what is left,
 on screens and walls as always. `autoHide = true` gives the room back. About 370 MB in use (at most 417), measured on software rendering.
 
-![harbor](../assets/templates/harbor.png)
+![harbor](../assets/templates/harbor.jpg)
 
 The folders of `dawn` and `harbor` hold their own pictures: `path = "dawn/wallpaper.jpg"` is read
 from `~/.config/newm/`, so a whole look is one folder.
-
-## The keys of all of them
-
-Each has these (Super+/ shows every key), and any line can be changed in its `keys { }`:
-
-| Keys | What they do |
-|---|---|
-| Super+arrows, Super+H/J/K/L | go to the window that way, and on across the screens |
-| Super+Shift+arrows, Super+Shift+H/J/K/L | move the window that way |
-| Super+Ctrl+arrows, Super+Ctrl+H/J/K/L | the window narrower, wider, shorter, taller |
-| Super+Alt+arrows | go to the monitor that way |
-| Super+Shift+Ctrl+arrows | take the window to the monitor that way (it keeps its size) |
 
 ## monk: the keyboard only
 
@@ -149,6 +137,18 @@ Five windows in columns on a screen, more air between them, larger type in the b
 The moving wallpaper `scales` in pink, turquoise and yellow, a gradient border, windows that overshoot a little. Held cheap (half the pixels, 20 frames a second, 8 on battery, still after a minute), but it does use the GPU.
 
 ![carnival](../assets/templates/carnival.jpg)
+
+## The keys of all of them
+
+Each has these (Super+/ shows every key), and any line can be changed in its `keys { }`:
+
+| Keys | What they do |
+|---|---|
+| Super+arrows, Super+H/J/K/L | go to the window that way, and on across the screens |
+| Super+Shift+arrows, Super+Shift+H/J/K/L | move the window that way |
+| Super+Ctrl+arrows, Super+Ctrl+H/J/K/L | the window narrower, wider, shorter, taller |
+| Super+Alt+arrows | go to the monitor that way |
+| Super+Shift+Ctrl+arrows | take the window to the monitor that way (it keeps its size) |
 
 ## niri: for people coming from niri
 

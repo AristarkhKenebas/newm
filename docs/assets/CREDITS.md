@@ -1,9 +1,8 @@
 # Credits for the pictures in this folder
 
-- `desktop.png`, `overview.png`, `launcher.png`: screenshots of newm with the showcase
-  configuration (`templates/showcase/config.kts`, the Jadefire look and newm's own "dragon-eye"
-  wallpaper shader), taken in a headless newm (`CAULIS_MODE=headless`, 2560×1600 at scale 1.25)
-  with `grim`; the bar without its network and Bluetooth parts.
+- `shots/*.jpg`, `templates/*.jpg`: screenshots of newm with its own ready configurations, taken in a
+  headless newm (`CAULIS_MODE=headless`, 1920×1080, software rendering) with `grim` on 1 November 2026;
+  the terminals and the person's name are made up, the bar without its network and Bluetooth parts.
 - `wallpapers/*.jpg`, `wallpapers/dragon-eye.webp`: newm's own wallpaper shaders, drawn on the
   GPU with the same values newm hands them (the pointer drawn into the animation); MIT as newm.
 - newm's default picture wallpaper (`templates/wallpaper.jpg`, shown as
