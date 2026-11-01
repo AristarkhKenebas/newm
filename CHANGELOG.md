@@ -11,6 +11,9 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Fixed
+- A key typed on the lock screen right after Enter, before the next frame, brought the password just sent back into the field, so the next Enter sent a wrong one (counted by pam_faillock). The field now starts empty for that key.
+- The looks dawn, drift, plain, ribbon and harbor have all the default keys now: Alt+Tab, Super+Tab back to the window before, Super+Z, Super+S, Super+Space for the keyboard, Super+Ctrl+digit, Super+[ ].
+
 - Going to a new wall could lose that wall's state: errors without end, no keys working.
 - A change of wall counts its time from its first frame, so a late first frame no longer skips the way.
 

@@ -284,3 +284,11 @@ internal fun lockWeightOf(name: String): androidx.compose.ui.text.font.FontWeigh
     "bold" -> androidx.compose.ui.text.font.FontWeight.Bold
     else -> androidx.compose.ui.text.font.FontWeight.Normal
 }
+
+/** The password just sent, while the lock screen's field has not been drawn empty yet ([text]; null: it has). */
+internal class SentPassword {
+    var text: String? = null
+
+    /** What the field says after a key, without the password it still went on from. */
+    fun without(edited: String): String = text?.let { edited.removePrefix(it) } ?: edited
+}
