@@ -43,13 +43,16 @@ cd newm
 <p align="center"><img src="docs/assets/shots/jadefire.jpg" alt="Облик Jadefire: глаз дракона как живые обои, текущая рамка фокуса"><br>
 <sub><b>Jadefire</b> (<code>showcase/</code>): собственный облик newm. Узкий зрачок дракона следит за указателем, а сам дракон моргает. Перерисовывается только глаз, остальная картинка хранится готовой.</sub></p>
 
+<p align="center"><img src="docs/assets/wallpapers/dragon-eye.webp" alt="Глаз дракона в движении: зрачок следит за указателем" width="560"><br>
+<sub><b>Это не фотография и не видео.</b> Каждая чешуйка, веко и крапинка радужки это настоящий шейдер на GLSL, около 450 строк, который считает ваш GPU под размер вашего экрана. Только математика, никаких файлов с картинками за ним. <a href="src/main/resources/newm/wallpapers/dragon-eye.glsl">Загляните в код</a> или напишите свои обои одним файлом.</sub></p>
+
 <table>
 <tr><td width="50%" align="center"><img src="docs/assets/templates/glacier.jpg" alt="glacier"><br><sub><b>glacier</b>: решётка ледяных кристаллов, которые просыпаются рядом с указателем</sub></td>
 <td width="50%" align="center"><img src="docs/assets/templates/harbor.jpg" alt="harbor"><br><sub><b>harbor</b>: строка меню и Dock, для тех, кто их любит</sub></td></tr>
 <tr><td align="center"><img src="docs/assets/templates/plain.jpg" alt="plain"><br><sub><b>plain</b>: никакой картинки, только перетекающие цвета</sub></td>
 <td align="center"><img src="docs/assets/templates/ribbon.jpg" alt="ribbon"><br><sub><b>ribbon</b>: одна панель от края до края</sub></td></tr>
 <tr><td align="center"><img src="docs/assets/shots/launcher.jpg" alt="Лаунчер"><br><sub><b>Лаунчер</b> (Super+D): программы, файлы, вычисления, графики, эмодзи и даже настройки самого newm. Опечатки прощаются</sub></td>
-<td align="center"><img src="docs/assets/shots/keys.jpg" alt="Справка по клавишам"><br><sub><b>Справка по клавишам</b> (Super+/): с поиском, а Enter выполняет выбранную строку</sub></td></tr>
+<td align="center"><img src="docs/assets/shots/keys.jpg" alt="Справка по клавишам"><br><sub><b>Справка по клавишам</b> (Super+/): с поиском и всеми вашими клавишами</sub></td></tr>
 <tr><td align="center"><img src="docs/assets/shots/overview.jpg" alt="Обзор"><br><sub><b>Обзор</b> (короткая Super): всё сразу, показали на окно и вы там</sub></td>
 <td align="center"><img src="docs/assets/shots/lock.jpg" alt="Четыре экрана блокировки"><br><sub><b>Экран блокировки</b>: устройте его как нравится. Он ещё и скажет про Caps Lock и раскладку</sub></td></tr>
 </table>
