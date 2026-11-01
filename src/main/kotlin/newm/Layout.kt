@@ -290,6 +290,9 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
 
     override fun flushAnimation() = flushAnimationOwn()
 
+    override fun blended(from: LayoutDown, to: LayoutDown, at: Double, carried: Double) =
+        LayoutDown(from.lockPerc + (to.lockPerc - from.lockPerc) * at, from.launcherPerc + (to.launcherPerc - from.launcherPerc) * at)
+
     override fun animDamage() = damage()
 
     /** Animates to what [reducer] gives, [duration] seconds (newm's own way, a straight line). */

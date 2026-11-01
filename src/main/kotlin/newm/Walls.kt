@@ -303,11 +303,14 @@ internal class Walls(internal val wm: Layout) {
         val fromNow = look(from.handle, now)
         val toNow = slides[to.handle]?.at(now) ?: WallLook(-awayX, -awayY, awayAlpha)
         val seconds = if (anim.on && style != "none") anim.seconds else 0.0
+        val keep = confKeepSpeed()
+        val fromSpeed = slides[from.handle]?.takeIf { keep }?.speedAt(now) ?: (0.0 to 0.0)
+        val toSpeed = slides[to.handle]?.takeIf { keep }?.speedAt(now) ?: (0.0 to 0.0)
         slides.remove(from.handle)
         slides.remove(to.handle)
         if (seconds <= 0.0) return
-        slides[from.handle] = WallSlide(from, fromNow, WallLook(awayX, awayY, awayAlpha), now, seconds, anim.curve, leaving = true)
-        slides[to.handle] = WallSlide(to, toNow, WallLook.STILL, now, seconds, anim.curve, leaving = false)
+        slides[from.handle] = WallSlide(from, fromNow, WallLook(awayX, awayY, awayAlpha), now, seconds, anim.curve, leaving = true, fromSpeed.first, fromSpeed.second)
+        slides[to.handle] = WallSlide(to, toNow, WallLook.STILL, now, seconds, anim.curve, leaving = false, toSpeed.first, toSpeed.second)
     }
 
     // How far a wall going away goes: as far as the monitor is wide or high.

@@ -47,6 +47,12 @@ data class LayoutDown(val lockPerc: Double, val launcherPerc: Double = 0.0)
 /** newm's interpolation.py: a state at a point of the way between two. */
 fun interface Interpolation<T> {
     fun get(at: Double): T
+
+    /**
+     * The same at [at], [carried] being what a speed it began with still adds (seconds; see
+     * [dev.caulis.core.Curve.carried]): only what has a speed to carry looks at it.
+     */
+    fun get(at: Double, carried: Double): T = get(at)
 }
 
 private val confSizeAdjustment = configuredValue("interpolation.size_adjustment", .5)
@@ -68,7 +74,8 @@ class LayoutDownInterpolation(state0: LayoutDown, state1: LayoutDown) : Interpol
     }
 }
 
-class ViewDownInterpolation(layout: Layout, state0: ViewDown, state1: ViewDown) : Interpolation<ViewDown> {
+/** [speed]: how fast the place was going when this began (units a second), carried on softly. */
+class ViewDownInterpolation(layout: Layout, state0: ViewDown, state1: ViewDown, private val speed: Box = Box.ZERO) : Interpolation<ViewDown> {
     private val zIndex = state0.zIndex to state1.zIndex
     private val box = state0.box to state1.box
     private val mask = state0.mask to state1.mask
@@ -138,12 +145,18 @@ class ViewDownInterpolation(layout: Layout, state0: ViewDown, state1: ViewDown) 
         }
     }
 
-    override fun get(at: Double): ViewDown {
-        val t = (if (!anim) 1.0 else at).coerceIn(0.0, 1.0)
+    override fun get(at: Double): ViewDown = get(at, 0.0)
+
+    override fun get(at: Double, carried: Double): ViewDown {
+        // (Only the place goes past the end, for a curve that bounces; the rest stays between its two states.)
+        val k = if (!anim) 1.0 else at
+        val c = if (!anim) 0.0 else carried
+        val t = k.coerceIn(0.0, 1.0)
+        val moved = box.first.mix(box.second, k).carrying(speed, c)
         return ViewDown(
             zIndex = if (t > 0.5) zIndex.second else zIndex.first,
-            box = box.first.mix(box.second, t),
-            mask = mask.first.mix(mask.second, t),
+            box = moved,
+            mask = mask.first.mix(mask.second, k).let { m -> if (m.w <= 0.0 && m.h <= 0.0) m else Box(m.x, m.y, m.w + speed.w * c, m.h + speed.h * c) },
             cornerRadius = cornerRadius.first + t * (cornerRadius.second - cornerRadius.first),
             acceptsInput = acceptsInput,
         ).also { res ->
@@ -159,6 +172,11 @@ class ViewDownInterpolation(layout: Layout, state0: ViewDown, state1: ViewDown) 
     }
 }
 
+// What [speed] (units a second) adds, [carried] seconds' worth; a box stays of some size.
+internal fun Box.carrying(speed: Box, carried: Double): Box =
+    if (carried == 0.0 || speed === Box.ZERO) this
+    else Box(x + speed.x * carried, y + speed.y * carried, (w + speed.w * carried).coerceAtLeast(minOf(w, 1.0)), (h + speed.h * carried).coerceAtLeast(minOf(h, 1.0)))
+
 /** newm's animate.py: something that animates between two layout states ([dt] seconds, along [curve]). */
 interface Animatable {
     fun flushAnimation()
@@ -169,26 +187,72 @@ interface Animatable {
 abstract class Animate<T> {
     private class Running<T>(val interpolation: Interpolation<T>, var start: Double, val duration: Double, var frame: Int, val curve: dev.caulis.core.Curve)
 
+    // Going from where it was shown onto what the layout says at each frame (fingers took over).
+    private class Settling<T>(val from: T, val start: Double, val duration: Double, val curve: dev.caulis.core.Curve)
+
     @Volatile
     private var animation: Running<T>? = null
+    private var settling: Settling<T>? = null
+
+    // What was drawn in the last two frames, and when: how fast it was going.
+    private var last: T? = null
+    private var before: T? = null
+    private var lastAt = 0.0
+    private var beforeAt = 0.0
+
+    private fun remember(state: T, at: Double) {
+        // (Two monitors' refreshes of one moment are one frame.)
+        if (at - lastAt > 0.002) {
+            before = last
+            beforeAt = lastAt
+            lastAt = at
+        }
+        last = state
+    }
 
     protected fun process(defaultState: T): T {
-        val a = animation ?: return defaultState
-        a.frame += 1
-        if (a.frame == 1) a.start = now() - 1.0 / 120.0
-        // (No time: the end at once, not a frame in between.)
-        val time = if (a.duration <= 0.0) 1.0 else minOf((now() - a.start) / a.duration, 1.0)
-        val perc = if (time >= 1.0) 1.0 else try {
-            a.curve.at(time)
-        } catch (e: Exception) {
-            time
+        val now = now()
+        val s = settling
+        val a = animation
+        if (s != null && a == null) {
+            val time = (now - s.start) / s.duration
+            if (time >= 1.0) {
+                settling = null
+                shown = null
+            } else {
+                animDamage()
+                return blended(s.from, defaultState, safely(s.curve, time), s.curve.carried(time) * s.duration).also {
+                    shown = it
+                    remember(it, now)
+                }
+            }
         }
+        if (a == null) {
+            remember(defaultState, now)
+            return defaultState
+        }
+        a.frame += 1
+        if (a.frame == 1) a.start = now - 1.0 / 120.0
+        // (No time: the end at once, not a frame in between.)
+        val time = if (a.duration <= 0.0) 1.0 else minOf((now - a.start) / a.duration, 1.0)
+        val perc = if (time >= 1.0) 1.0 else safely(a.curve, time)
+        val carried = if (time >= 1.0) 0.0 else a.curve.carried(time) * a.duration
         animDamage()
-        return a.interpolation.get(perc).also { shown = it }
+        return a.interpolation.get(perc, carried).also {
+            shown = it
+            remember(it, now)
+        }
+    }
+
+    private fun safely(curve: dev.caulis.core.Curve, time: Double): Double = try {
+        curve.at(time)
+    } catch (_: Exception) {
+        time
     }
 
     open fun flushAnimationOwn() {
         animation = null
+        settling = null
         shown = null
     }
 
@@ -199,21 +263,58 @@ abstract class Animate<T> {
      * Where it is on the screen if an animation is running ([usual] otherwise): a new animation
      * starts from here, not from where the old one was going (no jump when one replaces another).
      */
-    protected fun fromHere(usual: T): T = if (animation != null) shown ?: usual else usual
+    protected fun fromHere(usual: T): T = if (animation != null || settling != null) shown ?: usual else usual
 
     protected fun startAnimation(interpolation: Interpolation<T>, dt: Double, curve: dev.caulis.core.Curve = dev.caulis.core.Curve.LINEAR) {
         animation = Running(interpolation, -1.0, dt.coerceAtLeast(0.0), 0, curve)
+        settling = null
         shown = null
         animDamage()
     }
+
+    /**
+     * How fast what [of] gives was going in the last frames, units a second (nothing after a pause:
+     * only a speed of just now counts; at most [MAX_SPEED], so one jump is not taken for a speed).
+     */
+    protected fun speedOf(of: (T) -> Box): Box {
+        val a = before ?: return Box.ZERO
+        val b = last ?: return Box.ZERO
+        val dt = lastAt - beforeAt
+        if (dt <= 0.0 || dt > 0.1 || now() - lastAt > 0.1) return Box.ZERO
+        val from = of(a)
+        val to = of(b)
+        fun v(d: Double) = (d / dt).coerceIn(-MAX_SPEED, MAX_SPEED)
+        val speed = Box(v(to.x - from.x), v(to.y - from.y), v(to.w - from.w), v(to.h - from.h))
+        return if (speed == Box.ZERO) Box.ZERO else speed
+    }
+
+    /**
+     * Fingers take over: no animation any more, but what is on its way goes on from where it is onto
+     * what the layout says at each frame, [seconds] long, so nothing jumps under the fingers.
+     */
+    open fun settleLive(seconds: Double, curve: dev.caulis.core.Curve) {
+        val from = shown
+        val moving = animation != null || settling != null
+        animation = null
+        settling = if (moving && from != null && seconds > 0.0) Settling(from, now(), seconds, curve) else null
+        if (settling == null) shown = null
+        animDamage()
+    }
+
+    /** What is shown between [from] and [to] when settling (see [settleLive]); usually simply [to]. */
+    protected open fun blended(from: T, to: T, at: Double, carried: Double): T = to
 
     /** When the animation running now ends (seconds, as [now]), or null. */
     fun finalTime(): Double? = animation?.takeIf { it.start > 0.0 }?.let { it.start + it.duration }
 
     /** True while an animation runs. */
-    val animating: Boolean get() = animation != null
+    val animating: Boolean get() = animation != null || settling?.let { now() < it.start + it.duration } == true
 
     protected abstract fun animDamage()
+
+    private companion object {
+        const val MAX_SPEED = 12_000.0
+    }
 }
 
 /** pywm's widget downstream state: where a widget of newm's own is drawn, how strongly, in which order. */

@@ -376,7 +376,13 @@ class AnimationsSection internal constructor(values: MutableMap<String, Any?>) :
     /** A new animation takes over at once, from where things are on the screen (true); false: it waits for the one running to end. */
     var retarget by setting<Boolean>("retarget")
 
-    /** The global curve by name: "linear" (newm's usual), "ease-out", "ease-in-out", "smooth", "overshoot" or one of yours. */
+    /** A new animation goes on at the speed things had, softly (true); false: from where they are, from rest. */
+    var keepSpeed by setting<Boolean>("keep_speed")
+
+    /** Every animation this many times as long (to look at them closely; 1, the usual: as they are). */
+    var slowdown by setting<Double>("slowdown")
+
+    /** The global curve by name: "settle" (the usual: a spring without a bounce, in the time given), "linear" (as newm once was), "ease-out", "ease-in-out", "smooth", "overshoot" or one of yours. */
     var curve by setting<String>("curve")
 
     /** A Bézier curve of your own called [name] (the numbers of Hyprland's bezier, CSS's cubic-bezier). */

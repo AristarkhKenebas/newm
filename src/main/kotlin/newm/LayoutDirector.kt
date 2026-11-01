@@ -57,6 +57,18 @@ internal fun Layout.director() = object : WindowDirector {
         return placeOf(down, up.size, steady = !animating && !view.animating, wall = walls.placing(view, now))
     }
 
+    // The closing window's last picture fades away over what takes its place (the animation "windowClosing").
+    override fun closing(window: Window, place: WindowPlace): dev.caulis.core.WindowClosing? {
+        val view = viewsByWindow[window] ?: return null
+        if (view.isPanel() || !view.mapped || !walls.shows(view)) return null
+        val anim = NewmAnimations["windowClosing"]
+        if (!anim.on) return null
+        val style = anim.style?.let(FadeStyle::parse) ?: FadeStyle(0f, 0.96f)
+        val look = dev.caulis.core.WindowAnimation.fade() + dev.caulis.core.WindowAnimation.scale(style.smallest.toDouble().coerceIn(0.01, 1.0)) + dev.caulis.core.WindowAnimation.slide(0, -Math.round(style.rise))
+        log.trace { "${view.appId} closes: its last picture goes in ${anim.millis} ms" }
+        return dev.caulis.core.WindowClosing(anim.millis, anim.curve, look)
+    }
+
     override fun decorate(window: Window, place: WindowPlace, canvas: OverlayCanvas, above: Boolean) {
         if (above) return
         // Only on its own monitor, as the window it goes with (clipped there): not on the one next to it.

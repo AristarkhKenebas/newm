@@ -45,7 +45,7 @@ internal class BorderGlide(val from: Box, val seconds: Double, val curve: Curve,
         val sx = if (first.w > 0.0) target.w / first.w else 1.0
         val sy = if (first.h > 0.0) target.h / first.h else 1.0
         // (Zero at both ends, its slope at the start being 1: the velocity it came with.)
-        val h = t * (1 - t) * (1 - t) * seconds
+        val h = curve.carried(t) * seconds
         fun of(at: Double, way: Double, scale: Double, v: Double) = at + way * scale * (1 - c) + (v * h).coerceIn(-MAX_DRIFT, MAX_DRIFT)
         return Box(of(target.x, offset.x, sx, velocity.x), of(target.y, offset.y, sy, velocity.y), of(target.w, offset.w, sx, velocity.w), of(target.h, offset.h, sy, velocity.h))
     }

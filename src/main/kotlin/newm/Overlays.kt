@@ -136,6 +136,10 @@ private val confSwipeGridOvr = configuredValue("swipe.grid_ovr", 0.2)
 private val confSwipeGridM = configuredValue("swipe.grid_m", 1.0)
 private val confGridMinDist = configuredValue("grid.min_dist", .05)
 
+// After the fingers lift: as their speed says, but never abrupt and never slow, however far a throw goes
+// (what they were moving at goes on by itself: see Animate.speedOf).
+private fun snapSeconds(fromFingers: Double): Double = fromFingers.coerceIn(0.12, 0.4)
+
 /** newm's SwipeOverlay: three fingers move the view over the workspace's tiles, along one axis, snapping to whole tiles. */
 class SwipeOverlay(layout: Layout) : Overlay(layout) {
     private val workspace = layout.activeWorkspace()
@@ -189,7 +193,7 @@ class SwipeOverlay(layout: Layout) : Overlay(layout) {
             }
         }
         // (Its time comes from the fingers' speed, unless gestureSnap says one.)
-        return layout.state.replacingWorkspaceState(workspace) { copy(i = fi.toDouble(), j = fj.toDouble()) } to t?.let { NewmAnimations.resolveSeconds("gestureSnap", it) }
+        return layout.state.replacingWorkspaceState(workspace) { copy(i = fi.toDouble(), j = fj.toDouble()) } to t?.let { NewmAnimations.resolveSeconds("gestureSnap", snapSeconds(it)) }
     }
 
     private fun setState() {
@@ -286,7 +290,7 @@ class SwipeToZoomOverlay(layout: Layout) : Overlay(layout) {
         if (finalSize != initialSize) {
             state = state.settingWorkspaceState(workspace, state.workspaceState(workspace).withoutFullscreen(drop = true))
         }
-        return state to NewmAnimations.resolveSeconds("gestureSnap", t)
+        return state to NewmAnimations.resolveSeconds("gestureSnap", snapSeconds(t))
     }
 
     private fun setState() {

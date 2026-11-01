@@ -124,7 +124,7 @@ focus {
     color = "auto"                          // "auto": the colours' accent; or "#RRGGBB" / "#RRGGBBAA" (see-through)
     distance = 4.0                          // how far outside the window
     width = 2.0
-    // animateOnChange = false              // the line glides to the next window
+    // animateOnChange = true               // the line glides to the next window
     // color = "rgba(33ccffee) rgba(00ff99ee) 45deg"   // a gradient, written as Hyprland's col.active_border
     // urgentColor = "rgb(ff5555)"          // a window wanting attention, not focused
     // shader = "border.glsl"               // your own GLSL (next to this file), read again when saved;
@@ -150,9 +150,11 @@ focus {
 // numbers, or a spring.
 animations {
     preset = "newm"                         // newm's usual animations; "none": all off
+    // keepSpeed = true                     // a new animation goes on at the speed things had
+    // slowdown = 1.0                       // all of them this many times as long, to look closely
     // enabled = true                       // all on (as preset = "newm"); false: all off
     // millis = 300                         // the global time (ms) of those without their own
-    // curve = "linear"                     // the global curve
+    // curve = "settle"                     // the global curve
     // curve("snappy", 0.05, 0.9, 0.1, 1.05)   // a curve of your own, used below by its name
     // spring("bouncy", stiffness = 300.0, damping = 14.0)
 
