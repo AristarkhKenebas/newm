@@ -320,7 +320,7 @@ view {
 }
 windows {
     newPlacement = "compact"           // рядом с вашим, плотно; или "right-of-focused", "beside-focused", "end", "original" (как в newm)
-    childPlacement = "below"           // диалог, просмотр фото: "below" — под своим окном, "right", "over" (плавает, как в newm)
+    childPlacement = "auto"            // диалог плавает над своим окном, просмотр фото встаёт под ним; или "below", "right", "over" (плавает, как в newm)
     returnFocusToParent = true         // при закрытии фокус возвращается его окну
 }
 focus {

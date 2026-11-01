@@ -2,6 +2,14 @@
 
 **English** · [Русский](../ru/using.md)
 
+## In a minute
+
+A digit chooses a **wall**. A wall is a big canvas of **screens**, and a screen is exactly what your
+monitor shows. Windows arrange themselves on a screen, up to four: one whole, halves, then quarters. The
+next one opens a new screen, near yours. Logo with an arrow walks over the canvas as over a map: with
+Shift the window comes along, with Ctrl it changes size. Past the last window you stand on an empty
+screen, and a new window opens there. Tap Logo alone to see everything. What follows is the wall in detail.
+
 ## The wall
 
 Most window managers put your windows on the screen. newm puts them on an endless **wall**
@@ -31,9 +39,7 @@ time again? Zoom back in.
 
 ## Two windows on one screen
 
-Open the second program (it comes next to the first), then press **Logo+S**: the two share
-the screen, half each. Logo+S again gives each the whole screen back. Another way: zoom out
-(Logo+−) to see two by two, and make windows taller or wider with Logo+Ctrl+arrows.
+Open the second program: the two share the screen by themselves. **Logo+S** changes the layout (columns, rows, a master), **Logo+Z** puts one window on the whole screen and back, Logo+Ctrl+arrows change the shares, Logo+Ctrl+= evens them.
 
 ## Keys
 
@@ -43,18 +49,24 @@ the screen, half each. Logo+S again gives each the whole screen back. Another wa
 | Keys | What they do |
 |---|---|
 | Logo+/ | every key, with what it does |
-| Logo+Return | open a terminal |
+| Logo+Return, Logo+T | open a terminal |
 | Logo+D | the launcher |
 | Logo+H / J / K / L (or the arrows) | the window to the left / below / above / to the right |
-| Logo+Tab, Logo+Shift+Tab | every window in turn |
-| Logo+T | the next window of a stack (windows on the same tiles) |
+| Logo+Tab, Alt+Tab | back to the window before, wherever it is (hold the modifier, press again: further back) |
+| Logo+Shift+Tab | every window in turn, backwards |
 | Logo (tapped alone) | the overview: every window at once |
 | Logo+− / Logo+= (or U / N) | zoom out (see more windows) / in |
-| Logo+Shift+F | fit: the window fills the screen |
-| Logo+S | **two windows side by side** on one screen (the focused one and its neighbour), and back |
-| Logo+Shift+H / J / K / L (or arrows) | move the window on the wall |
-| Logo+Ctrl+H / J / K / L (or arrows) | make the window narrower / taller / shorter / wider, by tiles |
-| Logo+Q | close the window |
+| Logo+Z | the window on its whole screen, the bar still there, and back |
+| Logo+Shift+F | the view exactly on the window's screen |
+| Logo+S | the screen's next layout, named for a moment |
+| Logo+Space | the keyboard's next layout |
+| Logo+1..9, 0 | a wall of its own per digit; its own digit again: back to the wall before |
+| Logo+Shift+digit, Logo+Ctrl+digit | the window there, with you; the window there, you stay |
+| Logo+[ / ] | the previous, the next wall |
+| Logo+Shift+H / J / K / L (or arrows) | carry the window: it changes places on its screen, at the edge it goes onto the screen that way |
+| Logo+Ctrl+H / J / K / L (or arrows) | make the window narrower / taller / shorter / wider on its screen |
+| Logo+Ctrl+= | the screen's windows in even shares again |
+| Logo+Q, Alt+F4 | close the window |
 | Logo+F | fullscreen, and back |
 | Logo+Shift+V | the window floats above the wall, and back |
 | Logo+V | the clipboard's history |
@@ -81,6 +93,7 @@ All of them can be changed, in words: `bind("Super+Backspace", "close-window")` 
 |---|---|
 | three, any direction | move over the wall |
 | four, up / down | zoom out / in |
+| four, left / right | the next, the previous wall |
 | five | the launcher |
 | Logo held + press and drag | move a window |
 | Logo held + two fingers | resize the focused window |
@@ -110,7 +123,7 @@ Tap **Logo** alone: you see every window at once, small.
 ## Sizes
 
 - **Logo+Ctrl+arrows** make a window bigger or smaller by whole tiles; the window goes over
-  its neighbours, which make a stack (Logo+T goes through it). `view { resizePushes = true }`
+  its neighbours, which make a stack (the action `next-in-stack` goes through it). `view { resizePushes = true }`
   makes them move aside instead. A window of one tile made narrower becomes two wide,
   reaching left — as in newm.
 - A program that cannot be as small as its tile keeps its smallest size, drawn smaller to
@@ -125,10 +138,10 @@ Tap **Logo** alone: you see every window at once, small.
   long row), with the smallest move of the view; nothing moves aside unless no place next to
   yours is free. `windows { newPlacement = "right-of-focused" }` opens it right of yours, the
   windows right of it moving one tile on; `"original"` brings back newm's: the first free tile in view.
-- A program's child window — a dialog, a file chooser, a photo viewer — opens **below its
-  window** (into free room there, else what is below moves down). A window without a parent counts as one too when the
+- A real dialog (a window with a parent, a file chooser) **floats over its window**; a window of
+  the same program without a parent — a photo viewer — opens **below it** (into free room there, else what is below moves down). A window without a parent counts as one too when the
   program of the focused window opens it (Telegram's photo viewer). `windows { childPlacement
-  = "over" }` floats it over its window instead, as newm did; `"right"` puts it beside.
+  = "over" }` floats them all, as newm did; `"below"` tiles them all; `"right"` puts them beside.
 - Closing a child window gives the focus back to its window.
 
 All of it: [Every setting](settings.md#windows-).
@@ -264,15 +277,15 @@ of whole tiles, the same zooming, swiping, snapping, overview, fullscreen and pl
 algorithm. What is different on purpose:
 
 - **Screens** (`screens { }`, on by default): the wall is in whole screens, each holding
-  `windowsPerScreen` windows (2) tiled by a layout (columns; rows, grid, master, dwindle,
+  `windowsPerScreen` windows (4) tiled by a layout (grid; columns, rows, master, dwindle,
   monocle, ...); the next window opens on the next screen, and the view moves by whole
   screens only. Under the bars only the bars show (`windowsUnderBar`). `screens { enabled =
   false }` gives the original's free wall of tiles, where everything below holds.
 - **Where new windows open**: next to the focused window where the wall stays compact, nothing
   moving (the original: the first free tile in view) — `windows { newPlacement = "original" }` for that.
-- **Child windows** (dialogs, viewers) are tiled below their window, and the focus goes back
-  to it when they close (the original floated every window with a parent over its middle) —
-  `windows { childPlacement = "over" }` for that. A window of the focused program without a
+- **Child windows**: a real dialog floats over its window and a viewer of the same program goes
+  below it, and the focus goes back when they close (the original floated every window with a
+  parent over its middle) — `windows { childPlacement = "over" }` for that. A window of the focused program without a
   parent counts as its child (`childBySameApp`).
 - **Moving between windows from a dialog** starts from its window (the original started
   from the wall's corner), and focusing a dialog keeps its window in view.

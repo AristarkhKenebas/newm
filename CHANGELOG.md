@@ -11,6 +11,12 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Changed
+- **New default keys and behaviour, made for daily use.** Everything is a setting, and a configuration of your own keeps what it sets; what you did not set follows the new defaults. The model: a digit chooses a wall, a wall is a canvas of screens, windows arrange themselves, Super+arrow walks, Shift carries the window, Ctrl sizes it.
+  - A screen holds four windows in a grid (`screens { windowsPerScreen = 4; layout = "grid" }`; was 2, columns). To keep the old: set those two.
+  - A dialog floats over its window, a viewer of the same program goes below it (`windows { childPlacement = "auto" }`; was `"below"`).
+  - The digit of the wall you are on goes back to the wall before (`walls { backAndForth = true }`; was false).
+  - In the shipped configurations: Super+Space is the keyboard's next layout (was the screen's next layout, which is on Super+S now); Super+Shift+Space is free; Super+T opens a terminal (`next-in-stack` has no key); Super+Tab goes back to the window before (`next-window` has no key, Super+Shift+Tab is `previous-window`). Your own config.kts is not changed: copy the lines you want from the template.
+  - The bar shows the walls on its left (`topBar { left = listOf("window") }` for the old).
 - A change of wall from the overview: the wall going away stays small until it is out of sight, its windows no longer grow to full size and vanish.
 - `background { mode = "fit" }`, which the ready configurations use, now means what they say: the picture stands still. Before it fell back to moving and zooming with the view, big and blurred.
 - A power mode the system refuses says so in a card, instead of only in the log.
@@ -21,6 +27,13 @@ From now on every change people would notice gets a line under [Unreleased] in t
   nothing happens, its line is found. It fits any screen and scale. `keysHelp { }` has its settings, and lines of your own.
 
 ### Added
+- `recent-window` (Super+Tab, Alt+Tab): back to the window before, across screens, walls and monitors; a modifier held, each press goes further back, the order counting once it is let go.
+- `maximize-window` (Super+Z, Super + wheel click): the window on its whole screen with the bar still there, its neighbours waiting behind; ends by itself when the screen's windows change and when a neighbour gets the focus (`screens { maximizeEndsOnFocus }`). Without screens it fits the view to the window.
+- `even-windows` (Super+Ctrl+=): the screen's windows in even shares again. `next-keyboard-layout` (Super+Space).
+- Super+arrow with no window that way takes one step onto an empty screen, and a new window opens there; left alone nothing stays of it (`screens { walkOntoEmpty, walkHint }`).
+- Keys: Super+Ctrl+digit sends the window to a wall and you stay (`window-to-wall-silent`), Super+[ and ] go along the walls, with Shift the window goes too, Alt+F4 closes.
+- Without a line of yours: Super + wheel goes along the screens, with Shift the window goes along, with Ctrl the view zooms, its click makes the window whole; four fingers sideways go along the walls (`gestures { wallSwipe }`).
+- `screens { layoutHint }`: a screen's new layout is named for a moment. `windows { focusAfterClose = "recent" }`: closing a window gives the focus to the window of its screen you were in before (`"nearest"`: as before). `windows { focusRemembers }`: of several windows that way, a key goes to the one you were in last.
 - Numbered walls: `Super+1..9,0` each go to a wall of its own (as Hyprland's workspaces), `Super+Shift+digit` sends the window there, `Super+Alt+digit` brings that wall onto this monitor. `walls { digits = "screens" }` makes a digit a screen of the wall you are on instead. Hidden walls are not placed or drawn, their programs hear they are not seen, empty ones are forgotten. The bar's `wall` module shows the numbers.
 - `preset = "niri"`: scrolling columns, a stack of walls per monitor, niri's keys and animations, all adjustable; `niri { configKdl }` and `newm cmd niri-import` take the main settings of a `config.kdl`. New template `niri`.
 

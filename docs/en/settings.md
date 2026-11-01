@@ -87,7 +87,9 @@ Where new windows and a program's child windows open (see [Everyday use](using.m
 | Setting | Default | What |
 |---|---|---|
 | `newPlacement` | `"compact"` | a new window: `"compact"` (the free place next to yours that keeps the windows close together and near a square, with the smallest move of the view; nothing moves aside unless no place next to yours is free, then as few windows as can be — on screens: your screen, else a neighbouring screen with room, else a new screen right after yours), `"right-of-focused"` (right of yours, the windows right of it move on), `"beside-focused"` (the first free tile right of yours, nothing moves), `"end"` (right of all windows), `"original"` (newm's: the first free tile in view, row by row) |
-| `childPlacement` | `"below"` | a child window (a dialog, a photo viewer): `"below"` its parent (into free room there, else what is below moves down), `"right"` of it (likewise), `"over"` it floating (as newm) |
+| `childPlacement` | `"auto"` | a child window: `"auto"` (a real dialog, with a parent of its own, floats over it; a window of the same program without one, a photo viewer, goes as `"below"`), `"below"` its parent (into free room there, else what is below moves down), `"right"` of it (likewise), `"over"` it floating (as newm) |
+| `focusAfterClose` | `"recent"` | the focused window closing: `"recent"` (the window of its screen focused last; none: the nearest) or `"nearest"` (as newm) |
+| `focusRemembers` | `true` | a key going to one of several windows that way goes to the one focused last |
 | `returnFocusToParent` | `true` | a child window closing gives the focus back to its parent (or to the window focused when it came); `false`: the nearest window, as newm |
 | `childBySameApp` | `true` | a window without a parent, opened by the program of the focused window (the same connection and app id, as Telegram's photo viewer), counts as its child |
 | `childBySameAppExcept` | terminals, browsers | app ids whose new windows are never children that way (`["foot", "kitty", "firefox", ...]`) |
@@ -104,8 +106,8 @@ and below too. Swipes snap to whole screens that exist; zooming out and the over
 | Setting | Default | What |
 |---|---|---|
 | `enabled` | `true` | screens; `false`: newm's free wall of tiles (the original's behaviour) |
-| `windowsPerScreen` | `2` | how many windows share a screen (4: halves and quarters as Hyprland's) |
-| `layout` | `"columns"` | `"columns"` (side by side), `"rows"`, `"grid"` (halves, then quarters), `"dwindle"`, `"spiral"`, `"master"` (one big window and strips, as i3/xmonad), `"centered-master"`, `"monocle"` (one window a screen, as the original), or one of `customLayout(...)` |
+| `windowsPerScreen` | `4` | how many windows share a screen: one whole, halves, a half and two quarters, quarters; the next opens a new screen |
+| `layout` | `"grid"` | `"grid"` (halves, then quarters), `"columns"` (side by side), `"rows"`, `"dwindle"`, `"spiral"`, `"master"` (one big window and strips, as i3/xmonad), `"centered-master"`, `"monocle"` (one window a screen, as the original), or one of `customLayout(...)` |
 | `masterRatio` | `0.6` | the master's share (`"master"`, `"centered-master"`) |
 | `masterSide` | `"left"` | `"left"`, `"right"`, `"top"`, `"bottom"` |
 | `gaps` | `0` | more room between and around the windows, pixels (`view { padding }` is there anyway) |
@@ -114,7 +116,11 @@ and below too. Swipes snap to whole screens that exist; zooming out and the over
 | `pullBack` | `true` | a window closing closes the gap it leaves, as `pullBackMode` says; `false`: the screens stay as they are |
 | `pullBackMode` | `"compact"` | `"compact"`: a neighbouring screen whose windows all fit into the room left moves in (one screen fewer), nothing else moves; `"shift"`: the windows of every following screen move up one place until its screen is full again |
 | `windowsUnderBar` | `false` | `true`: windows go on under the bars (newm's wall: the window above showed through the bar) |
-| `cycle` | columns, rows, grid, master, monocle | the layouts `next-layout` (Super+Space) goes through |
+| `cycle` | grid, columns, rows, master, monocle | the layouts `next-layout` (Super+S) goes through |
+| `walkOntoEmpty` | `true` | Super+arrow with no window that way takes one step onto the empty place there, nothing focused; a new window makes its screen there, left alone nothing stays of it. Only from a screen with windows, so never further out |
+| `walkHint` | `true` | a short line says the view stands on an empty place |
+| `layoutHint` | `true` | a screen's new layout is named for a moment |
+| `maximizeEndsOnFocus` | `true` | a neighbour on its screen getting the focus sends a window made whole (`maximize-window`, Super+Z) back to its part. A change of the screen's windows or layout always does |
 | `customLayout(name, layout)` | — | a layout of your own: any `dev.caulis.tiling.Layout` (`MasterStack(ratio = 0.7)`, your own) |
 
 A new window goes onto the focused screen, right after the focused window; if that screen is
@@ -123,7 +129,7 @@ screen right after it (`windows { newPlacement }`: `"right-of-focused"` and `"be
 right after the focused window on its screen, a new screen near it when that one is full;
 `"end"` the last screen, `"original"` the first with room). A child window goes right after its
 window; a full screen sends it to the next screen if that has room, else to a new one. Each screen can have a layout of
-its own while newm runs (Super+Space).
+its own while newm runs (Super+S).
 
 ## resize { }
 
@@ -730,6 +736,7 @@ It is a panel of newm's, not a client window: it floats above the windows, moved
 | `bind(GestureAction.SWIPE_TO_ZOOM, null, "swipe-4")` | four fingers | zoom |
 | `bind(GestureAction.MOVE_RESIZE, "L", "move-1", "swipe-2")` | Logo + drag / two fingers | move, resize |
 | `bind(GestureAction.LAUNCHER, null, "swipe-5")` | five fingers | the launcher |
+| `wallSwipe` | `"swipe-4"` | the fingers that go along the walls when moved sideways (`"swipe-3"`, `"swipe-5"`; `""`: none). Up and down stay the zoom; a gesture of your own for that way goes first |
 | `lpInertia` | `0.8` | smoother (and slower) with more, 0..1 (the animation `gestureSmoothing`: off, the fingers are followed exactly) |
 | `lpFreq` | `60.0` | how often a gesture is looked at, per second |
 | `enabled` | `true` | touchpad gestures at all |
@@ -1039,7 +1046,7 @@ Each digit is a wall of its own, as Hyprland's workspaces: `Super+1`..`Super+9`,
 walls {
     digits = "walls"                // "screens": a digit is a screen of the wall you are on
     onOtherMonitor = "focus-monitor" // a wall another monitor has: "bring-here", "swap"
-    backAndForth = false            // the digit of this wall: back to the one before
+    backAndForth = true             // the digit of this wall: back to the one before
     followWindow = true             // Super+Shift+digit goes along
     forgetEmpty = true
     keep = listOf(1, 2)             // never forgotten

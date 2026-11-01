@@ -59,6 +59,7 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 | `focus-right` |  | Window to the right |
 | `focus-up` |  | Window above |
 | `focus-down` |  | Window below |
+| `recent-window` |  | Back to the window before, wherever it is; again with a modifier held: further back |
 | `next-window` |  | Next window |
 | `previous-window` |  | Previous window |
 | `go-to-window` | `number` | Window number n |
@@ -107,6 +108,7 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 | `move-wall-down` |  | This wall further down |
 | `move-wall-up` |  | This wall further up |
 | `fit-window` |  | Fit the window to the screen |
+| `maximize-window` |  | The window on its whole screen, the bar still there, and back |
 | `side-by-side` |  | Two windows side by side, and back |
 | `move-window-left` |  | Move the window left |
 | `move-window-right` |  | Move the window right |
@@ -119,6 +121,7 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 | `swap-on-screen` |  | Swap the window with the next one on its screen |
 | `promote-to-master` |  | Make the window the screen's master |
 | `next-layout` | `[name]` | Next layout of the screen |
+| `even-windows` |  | The screen's windows in even shares |
 | `window-narrower` |  | Window narrower |
 | `window-wider` |  | Window wider |
 | `window-shorter` |  | Window shorter |
@@ -145,6 +148,7 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 | `screenshot` |  | Screenshot: choose |
 | `screenshot-screen` |  | Screenshot of the screen |
 | `screenshot-window` |  | Screenshot of the window |
+| `next-keyboard-layout` |  | Next keyboard layout |
 | `key-help` |  | These keys |
 | `radial-menu` |  | The radial menu, at the pointer ([the mouse's page](mouse.md)) |
 | `lock` |  | Lock the screen |
@@ -157,12 +161,60 @@ action, or are your own: `bind("Super+B", "launch", "firefox", description = "Fi
 `unbind("Super+S")` takes a key away (one of the template's you do not want); binding a key
 again replaces what it did.
 
-The screens' keys of the template (screens { }): Super+Space `next-layout`, Super+Shift+Space
-`swap-on-screen`, Super+Ctrl+Return `promote-to-master`, Super+PageDown / Super+PageUp
-`next-screen` / `previous-screen`, Super+Shift+PageDown / Super+Shift+PageUp
-`window-to-next-screen` / `window-to-previous-screen`. On screens Super+Shift+arrows swap the
-window with its neighbour on the screen (at the screen's edge: onto the next screen), and
-Super+Ctrl+arrows resize it within its screen.
+## The keys by finger
+
+Super is held; what is added says *what* is done, the key says *where*:
+
+| With Super | What |
+|---|---|
+| alone + a direction | go |
+| + Shift | carry the window along |
+| + Ctrl | change its size (with a digit: send the window there, staying here) |
+| + Alt | a monitor (arrows) or a wall onto this monitor (digit) |
+| + Shift + Ctrl | carry the window onto a monitor |
+
+Left hand alone, the right one on the mouse:
+
+| Keys | What |
+|---|---|
+| Super tapped | every window at once |
+| Super+1..5, with Shift, with Ctrl | a wall; there with the window; the window there, you stay |
+| Super+Tab, Alt+Tab | back to the window before, wherever it is; hold the modifier and press again to go further |
+| Super+Shift+Tab | the windows in turn, backwards |
+| Super+Q, Alt+F4 | close |
+| Super+T (or Return) | a terminal |
+| Super+D, Super+E, Super+B | find a program, files, the browser |
+| Super+F | fullscreen |
+| Super+Z | the window on its whole screen, the bar still there |
+| Super+S | the screen's next layout |
+| Super+V, Super+Shift+V | the clipboard's history; floating |
+| Super+Space | the keyboard's next layout |
+| Super+Shift+S, Print | a screenshot |
+
+Both hands:
+
+| Keys | What |
+|---|---|
+| Super+H J K L, or arrows | the window that way; past the last one, an empty screen (a new window opens there) |
+| the same with Shift | the window changes places on its screen; at the edge onto the screen that way |
+| the same with Ctrl | narrower, taller, shorter, wider, within its screen |
+| Super+Ctrl+Equal | the screen's windows in even shares again |
+| Super+Alt+arrows, Super+Shift+Ctrl+arrows | the monitor that way; the window onto it |
+| Super+BracketLeft, BracketRight, with Shift | previous and next wall; the window there |
+| Super+6..0 | walls 6 to 10 |
+| Super+Alt+digit | that wall onto this monitor |
+| Super+PageUp, PageDown, with Shift | the screens in reading order; the window there |
+| Super+Ctrl+Return | the window becomes the screen's master |
+| Super+Minus, Equal (U, N) | see more, see less |
+| Super+Shift+F | the view exactly on the window's screen |
+| Super+Slash | every key |
+| Super+Grave, with Shift, with Ctrl | the special workspace; the window in; the window out |
+
+Why no key has Alt and Shift together: that pair switches the keyboard's layout by default. With
+`keyboard { options = "grp:win_space_toggle" }` take `next-keyboard-layout` off Super+Space
+(`unbind("Super+Space")`), or the layout switches twice.
+
+The keys of screens not in those tables: `swap-on-screen`, unbound (Super+Shift+arrows do it).
 
 Several monitors (each has a wall of its own): Super+Alt+arrows `focus-monitor-left` ...
 (the monitor that way gets the focus: the window focused there last; an empty one: nothing
