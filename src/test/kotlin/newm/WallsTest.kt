@@ -537,6 +537,19 @@ class WallsTest {
     }
 
     @Test
+    fun `a moving wallpaper waits while walls change`() = withNewm(slow(800) + ("background" to mapOf("shader" to "dragon-eye", "mode" to "static"))) { t ->
+        t.open("a")
+        t.settle()
+        t.digit(2)
+        t.onLoop {
+            assertTrue(t.layout.walls.sliding)
+            assertTrue(t.caulis.desktop.wallpaperShadersPaused, "held")
+        }
+        t.settleWalls()
+        t.eventually { assertFalse(t.onLoop { t.caulis.desktop.wallpaperShadersPaused }, "moves again") }
+    }
+
+    @Test
     fun `the overview goes along - in it another wall opens in the overview`() = withNewm(slow(800)) { t ->
         t.open("a")
         t.digit(2)

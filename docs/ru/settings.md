@@ -1063,6 +1063,7 @@ walls {
     emptyBelow = true               // в стопке внизу пустая стена
     barShows = "both"               // модуль "wall" на баре: "numbers", "map"
     warpPointer = false             // указатель в середину новой стены
+    holdWallpaper = true            // живые обои ждут, пока стены меняются: плавнее
 }
 animations { animation("walls", millis = 250) } // длительность смены
 ```

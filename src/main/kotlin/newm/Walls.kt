@@ -130,6 +130,7 @@ internal class Walls(internal val wm: Layout) {
         if (done.isEmpty()) return
         for (s in done) slides.remove(s.wall.handle)
         if (leftOverview.isNotEmpty()) closeLeftOverviews()
+        if (slides.isEmpty()) ShaderWallpapers.hold(wm, false)
         if (slides.isEmpty() && !wm.animating) wm.barsNow().forEach { it.flushAnimation() }
         if (done.any { it.leaving }) {
             forgetEmpty()
@@ -306,6 +307,7 @@ internal class Walls(internal val wm: Layout) {
         slides.remove(from.handle)
         slides.remove(to.handle)
         if (seconds <= 0.0) return
+        ShaderWallpapers.hold(wm, true)
         slides[from.handle] = WallSlide(from, fromNow, WallLook(awayX, awayY, awayAlpha), now, seconds, anim.curve, leaving = true)
         slides[to.handle] = WallSlide(to, toNow, WallLook.STILL, now, seconds, anim.curve, leaving = false)
     }

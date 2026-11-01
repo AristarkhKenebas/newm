@@ -1058,6 +1058,7 @@ walls {
     emptyBelow = true               // a stack keeps an empty wall below
     barShows = "both"               // the bar's "wall" module: "numbers", "map"
     warpPointer = false             // the pointer to the middle of the wall changed to
+    holdWallpaper = true            // a moving wallpaper waits while walls change: smoother
 }
 animations { animation("walls", millis = 250) } // how long a change takes
 ```

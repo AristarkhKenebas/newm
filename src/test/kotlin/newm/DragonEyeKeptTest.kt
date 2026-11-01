@@ -72,6 +72,35 @@ class DragonEyeKeptTest {
 
     private fun different(a: IntArray, b: IntArray, i: Int, by: Int = 1) = (0..2).any { s -> abs((a[i] shr (s * 8) and 0xff) - (b[i] shr (s * 8) and 0xff)) > by }
 
+    private fun T.alive(what: String) {
+        Thread.sleep(800)
+        val a = shot()
+        Thread.sleep(1500)
+        val b = shot()
+        val changed = a.indices.count { different(a, b, it, 2) }
+        assertTrue(changed > 50, "$what: the eye moves ($changed pixels changed)")
+    }
+
+    @Test
+    fun `the eye lives again wherever it comes out from under windows`() = withNewm(settings) { t ->
+        Thread.sleep(1500)
+        t.alive("alone")
+        t.open("a")
+        t.settle()
+        t.onLoop { t.layout.walls.digit(2) }
+        t.settle()
+        t.alive("on an empty wall")
+        t.onLoop { t.layout.walls.digit(1) }
+        t.settle()
+        t.onLoop { t.layout.toggleOverview() }
+        Thread.sleep(800)
+        t.settle()
+        t.alive("in the overview")
+        t.onLoop { t.layout.toggleOverview() }
+        Thread.sleep(800)
+        t.settle()
+    }
+
     @Test
     fun `by default its moving part is declared, inside the picture, and it can be turned off`() = withNewm(settings, { monitor("HEADLESS-1") { mode(640, 400) } }) { t ->
         val shader = t.onLoop { ShaderWallpapers.forMonitor(ShaderWallpapers.shader(t.layout, "dragon-eye")!!, t.caulis.desktop.monitors[0]) }

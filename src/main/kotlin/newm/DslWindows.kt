@@ -312,6 +312,9 @@ class WallsSection internal constructor(values: MutableMap<String, Any?>) : Sect
 
     /** The pointer goes to the middle of the wall changed to (false by default). */
     var warpPointer by setting<Boolean>("warp_pointer")
+
+    /** A moving wallpaper waits while walls change, so the change gets every frame (true). */
+    var holdWallpaper by setting<Boolean>("hold_wallpaper")
 }
 
 /**

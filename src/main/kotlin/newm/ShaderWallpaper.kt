@@ -31,6 +31,8 @@ private val confBurst = configuredValue("background.moving_burst", emptyList<Num
 // All that moves outside bursts: x, y, width, height (empty: the shader's own, none for a file).
 private val confQuietArea = configuredValue("background.moving_quiet_area", emptyList<Number>())
 
+private val confHoldWallpaper = configuredValue("walls.hold_wallpaper", true)
+
 private val log = Logger("wallpaper")
 
 /**
@@ -173,8 +175,18 @@ object ShaderWallpapers {
 
     // Whether they stand still now, and the battery's state as last looked at.
     private var paused = false
+    private var holding = false
     private var onBattery = false
     private var batteryAsked = 0L
+
+    /**
+     * While walls change: nothing of the wallpaper is drawn anew, every moment goes to the frames
+     * of the change (walls { holdWallpaper }).
+     */
+    fun hold(layout: Layout, on: Boolean) {
+        holding = on && confHoldWallpaper()
+        layout.caulis.desktop.wallpaperShadersPaused = paused || holding
+    }
 
     /**
      * Once a second (with newm's idle clock): they stand still after background.pause_after
@@ -188,8 +200,9 @@ object ShaderWallpapers {
         if (pause != paused) {
             paused = pause
             log.info { if (pause) "The wallpaper stands still (nobody there)" else "The wallpaper moves again" }
-            desktop.wallpaperShadersPaused = pause
         }
+        // (In case a change of wall ended without saying so.)
+        hold(layout, layout.walls.sliding)
         val now = System.nanoTime()
         if (now - batteryAsked > 10_000_000_000L || batteryAsked == 0L) {
             batteryAsked = now
