@@ -43,13 +43,16 @@ Lost? **Super+/** shows every key, and you can search it. **Super+T** is a termi
 <p align="center"><img src="docs/assets/shots/jadefire.jpg" alt="The Jadefire look: a dragon's eye as a moving wallpaper, a flowing focus border"><br>
 <sub><b>Jadefire</b> (<code>showcase/</code>): newm's own look. The dragon's slit pupil follows your pointer, and it blinks. Only the eye is redrawn, the rest of the picture is kept.</sub></p>
 
+<p align="center"><img src="docs/assets/wallpapers/dragon-eye.webp" alt="The dragon's eye moving: the pupil follows the pointer" width="560"><br>
+<sub><b>Not a photo, not a video.</b> Every scale, lid and fleck of the iris is a real GLSL shader, about 450 lines, computed by your GPU at the size of your screen. It is mathematics all the way down: no picture files behind it. <a href="src/main/resources/newm/wallpapers/dragon-eye.glsl">Read it</a>, or write your own wallpaper in one file.</sub></p>
+
 <table>
 <tr><td width="50%" align="center"><img src="docs/assets/templates/glacier.jpg" alt="glacier"><br><sub><b>glacier</b>: a lattice of ice crystals that wake near the pointer</sub></td>
 <td width="50%" align="center"><img src="docs/assets/templates/harbor.jpg" alt="harbor"><br><sub><b>harbor</b>: a menu bar and a Dock, for those who like one</sub></td></tr>
 <tr><td align="center"><img src="docs/assets/templates/plain.jpg" alt="plain"><br><sub><b>plain</b>: no picture at all, just colours running together</sub></td>
 <td align="center"><img src="docs/assets/templates/ribbon.jpg" alt="ribbon"><br><sub><b>ribbon</b>: one bar from edge to edge</sub></td></tr>
 <tr><td align="center"><img src="docs/assets/shots/launcher.jpg" alt="The launcher"><br><sub><b>The launcher</b> (Super+D): programs, files, sums, graphs, emoji, even newm's own settings. Typos forgiven</sub></td>
-<td align="center"><img src="docs/assets/shots/keys.jpg" alt="The keys' help"><br><sub><b>The keys' help</b> (Super+/): searchable, and Enter runs the line you chose</sub></td></tr>
+<td align="center"><img src="docs/assets/shots/keys.jpg" alt="The keys' help"><br><sub><b>The keys' help</b> (Super+/): searchable, with every key you have bound</sub></td></tr>
 <tr><td align="center"><img src="docs/assets/shots/overview.jpg" alt="The overview"><br><sub><b>The overview</b> (tap Super): everything at once, point and you are there</sub></td>
 <td align="center"><img src="docs/assets/shots/lock.jpg" alt="Four lock screens"><br><sub><b>The lock screen</b>: yours to arrange. It tells you about Caps Lock and the layout, too</sub></td></tr>
 </table>
