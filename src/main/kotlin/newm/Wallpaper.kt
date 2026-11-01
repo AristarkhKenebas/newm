@@ -29,19 +29,31 @@ class Wallpaper(
         // [longSide]: at most this many pixels along its long side are kept (see wallpaperLongSide).
         fun read(path: String, longSide: Int = Int.MAX_VALUE): BufferedImage? = try {
             val t0 = System.nanoTime()
-            val bytes = if (path.startsWith("resource:")) {
-                Wallpaper::class.java.getResourceAsStream("/newm/templates/${path.removePrefix("resource:")}")?.use { it.readAllBytes() }
-            } else {
-                java.io.File(expandHome(path)).readBytes()
-            } ?: error("not found")
-            val svg = path.lowercase().endsWith(".svg")
-            val image = (if (svg) svg(bytes, longSide) else decoded(bytes, longSide)) ?: javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes)) ?: error("not a picture")
+            val image = PlainBackground.parse(path)?.let(PlainBackground::picture) ?: run {
+                val bytes = bytesOf(path) ?: error("not found")
+                val svg = path.lowercase().endsWith(".svg")
+                (if (svg) svg(bytes, longSide) else decoded(bytes, longSide)) ?: javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes)) ?: error("not a picture")
+            }
             val (w, h) = (image as? WallpaperImage)?.let { it.fullWidth to it.fullHeight } ?: (image.width to image.height)
             log.info { "Wallpaper $path: ${w}x$h${(image as? WallpaperImage)?.reducedTo?.let { ", kept at $it px along its long side" }.orEmpty()}, read in ${(System.nanoTime() - t0) / 1_000_000} ms" }
             image
         } catch (e: Exception) {
             log.warn("The wallpaper $path cannot be shown: $e")
             null
+        }
+
+        // The file of [path]: newm's own ("resource:"), or a file. A relative path is from the
+        // configuration's folder (a ready configuration's picture lies in its own folder there),
+        // else newm's own copy of a ready one.
+        internal fun bytesOf(path: String): ByteArray? {
+            fun own(name: String) = Wallpaper::class.java.getResourceAsStream("/newm/templates/$name")?.use { it.readAllBytes() }
+            if (path.startsWith("resource:")) return own(path.removePrefix("resource:"))
+            val file = java.nio.file.Path.of(expandHome(path))
+            if (file.isAbsolute) return java.nio.file.Files.readAllBytes(file)
+            val home = java.nio.file.Path.of(System.getenv("HOME") ?: System.getProperty("user.home"))
+            val inConfig = home.resolve(".config/newm").resolve(file)
+            return if (java.nio.file.Files.isRegularFile(inConfig)) java.nio.file.Files.readAllBytes(inConfig)
+            else own(path) ?: java.nio.file.Files.readAllBytes(file)
         }
 
         // The long side an SVG wallpaper is drawn at: sharp on a 4K screen and when zoomed in a little (newm issue 86).

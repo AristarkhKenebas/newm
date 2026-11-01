@@ -266,6 +266,14 @@ class WorkspaceState(
                 bottomBarDy = if (isInOverview()) 1.0 else 0.0
             }
         }
+        // The Dock's room, beside the bars' (not in fullscreen: it is gone there).
+        if (confDockEnabled() && !isFullscreen()) wm.dock.roomOn(ws)?.let { (edge, room) ->
+            when (edge) {
+                "left" -> leftExcluded += room
+                "right" -> rightExcluded += room
+                else -> bottomExcluded += room
+            }
+        }
     }
 
     fun constrain() {

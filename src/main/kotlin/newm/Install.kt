@@ -152,12 +152,15 @@ object Templates {
         "config.kts", "README.md", "examples/config.lua", "examples/config.json",
         "bars/classic.kts", "bars/waybar/config.jsonc", "bars/waybar/style.css", "showcase/config.kts",
         "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts",
+        "dawn/config.kts", "dawn/wallpaper.jpg", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts", "harbor/wallpaper.jpg",
     )
 
-    private val READY = listOf("showcase/config.kts", "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts")
+    private val READY = listOf("showcase/config.kts", "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts",
+        "dawn/config.kts", "dawn/wallpaper.jpg", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts", "harbor/wallpaper.jpg")
 
     // The ready configurations with notes of their own: their file to their table's name.
-    private val WITH_NOTES = mapOf("config.kts" to "config", "showcase/config.kts" to "showcase", "light/config.kts" to "light", "bare/config.kts" to "bare", "calm/config.kts" to "calm", "classic/config.kts" to "classic", "glacier/config.kts" to "glacier", "niri/config.kts" to "niri")
+    private val WITH_NOTES = mapOf("config.kts" to "config", "showcase/config.kts" to "showcase", "light/config.kts" to "light", "bare/config.kts" to "bare", "calm/config.kts" to "calm", "classic/config.kts" to "classic", "glacier/config.kts" to "glacier", "niri/config.kts" to "niri",
+        "dawn/config.kts" to "dawn", "drift/config.kts" to "drift", "plain/config.kts" to "plain", "ribbon/config.kts" to "ribbon", "harbor/config.kts" to "harbor")
 
     /** The ready configurations to choose from, those not in [dir] yet (a newer newm brought them; what is there stays). */
     fun addReadyOnes(dir: Path, language: String = TemplateText.systemLanguage()) {
@@ -166,6 +169,11 @@ object Templates {
             if (Files.exists(target)) continue
             try {
                 Files.createDirectories(target.parent)
+                // (A ready configuration's own picture: as it is.)
+                if (name !in WITH_NOTES) {
+                    Templates::class.java.getResourceAsStream("/newm/templates/$name")!!.use { Files.copy(it, target) }
+                    continue
+                }
                 val english = Templates::class.java.getResourceAsStream("/newm/templates/$name")!!.use { String(it.readAllBytes()) }
                 Files.writeString(target, TemplateText.translate(english, language, WITH_NOTES.getValue(name)))
                 log.info { "$name written: a ready configuration to choose from" }

@@ -79,6 +79,7 @@ private fun Modules(names: List<String>, bar: Bar, model: BarModel, colors: BarC
             if (model.wm.wallMapShown()) WallModule(bar, model, colors)
         }
         "window" -> WindowModule(bar, model, colors, text)
+        "app" -> AppModule(bar, model, colors, text)
         "clock" -> ClockModule(bar, model, colors, text)
         "tray" -> TrayModule(bar, model, colors)
         "layout" -> LayoutModule(bar, model, colors, text)

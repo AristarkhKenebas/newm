@@ -365,13 +365,18 @@ class BarModel(val wm: newm.Shell) {
         }
     }
 
-    fun colorsFor(bar: Bar): BarColors {
-        val dark = when (bar.theme) {
+    /** The colours of [theme] ("auto": light or dark as everything, "light", "dark"). */
+    fun colorsOf(theme: String): BarColors {
+        val dark = when (theme) {
             "dark" -> true
             "light" -> false
             else -> scheme == ColorScheme.DARK
         }
-        val base = palette?.let { NewmColors.barColors(it, dark) } ?: NewmColors.plain(dark)
+        return palette?.let { NewmColors.barColors(it, dark) } ?: NewmColors.plain(dark)
+    }
+
+    fun colorsFor(bar: Bar): BarColors {
+        val base = colorsOf(bar.theme)
         return base.copy(
             island = bar.islandColor?.let(::composeColor) ?: base.island,
             text = bar.textColor?.let(::composeColor) ?: base.text,

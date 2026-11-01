@@ -331,6 +331,9 @@ class NewmConfig(
     /** The task manager (`task manager` in the launcher, the action "task-manager"): processes, end task, graphs. */
     fun taskManager(configure: TaskManagerSection.() -> Unit) = section("task_manager", ::TaskManagerSection, configure)
 
+    /** The Dock: running and pinned programs with icons at an edge of the screen. */
+    fun dock(configure: DockSection.() -> Unit) = section("dock", ::DockSection, configure)
+
     /** Idle times, what happens then, suspending. */
     fun energy(configure: EnergySection.() -> Unit) = section("energy", ::EnergySection, configure)
 

@@ -122,8 +122,11 @@ internal fun Layout.setupWidgets(keepBars: Boolean = false) {
     }
     // The wallpaper (newm's background.path; an output may name its own: one picture for all
     // here), read on a thread of its own: shown when it is ready.
-    val path = confBackgroundPath()?.takeIf { it.isNotBlank() }
-    val longSide = wallpaperLongSide(confBackgroundMaxSide(), monitors.maxOfOrNull { maxOf(it.pixelWidth, it.pixelHeight) } ?: 0)
+    val path = PlainBackground.configured() ?: confBackgroundPath()?.takeIf { it.isNotBlank() }
+    // (Standing still it never shows more than a monitor's worth: no room kept to move and zoom.)
+    val biggest = monitors.maxOfOrNull { maxOf(it.pixelWidth, it.pixelHeight) } ?: 0
+    val standsStill = confBackgroundMode()?.lowercase() in setOf("static", "still", "fixed", "fit")
+    val longSide = wallpaperLongSide(confBackgroundMaxSide(), if (standsStill) biggest * 2 / 3 else biggest)
     // (Kept smaller than a monitor now wants: read again, the one there stays until then.)
     val sharper = wallpaper?.first == path && wallpaper?.second?.reducedTo?.let { longSide > it } == true
     if (wallpaper?.first != path || sharper) {
@@ -202,6 +205,8 @@ internal fun Layout.setup(reconfigure: Boolean = true) {
     }
     // Its own animation in newm's tree: on with newm's, also when Caulis's others stay off.
     caulis.animations = specials.animations(caulis.animations)
+    // (Made, closed or as it was: the settings may have changed. Before main() Caulis's widgets are not there yet.)
+    if (barsFollow) { if (confDockEnabled()) dock.apply() else dockClosed() }
     keyProcessor.clear()
     // (Each action knows the key that runs it, for what it says: "Logo+S puts it beside".)
     keyProcessor.registerBindings(*keyBindingsOf(confKeyBindings()(this)).map { (combo, action) ->
@@ -303,6 +308,7 @@ internal fun Layout.main() {
         // (What no event tells of comes this way, a moment later.)
         barsLookNow()
     }
+    if (confDockEnabled()) dock.apply()
     // The bars follow what they show when it changes (nothing to do on a desktop at rest).
     barsFollow = true
     caulis.onReload { newm.bar.forgetFonts() }
@@ -353,6 +359,7 @@ internal fun Layout.main() {
 internal fun Layout.barsLookNow() {
     val bars = topBars + bottomBars
     bars.forEach(Bar::look)
+    if (confDockEnabled()) dock.refresh()
     barModel.popup?.let { p -> if (p.bar !in bars || p.bar.place() == null || lockShown()) barModel.close() }
 }
 
@@ -367,6 +374,9 @@ internal fun Layout.barsLookSoon() {
 }
 
 private const val BARS_LOOK_MILLIS = 200L
+
+// (Without making one only to say it is closed.)
+private fun Layout.dockClosed() { if (dockMade) dock.close() }
 
 internal fun Layout.terminateNow() {
     idleInhibit.stop()

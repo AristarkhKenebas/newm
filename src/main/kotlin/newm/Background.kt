@@ -56,7 +56,7 @@ private val confTimeScale = configuredValue("background.time_scale", 0.15)
 private val confAnimDefault = configuredValue("background.anim", true)
 
 // background { mode = "follow" (moves and zooms with the view, newm's) | "static" or "fit" (stands still, the whole screen) }
-private val confBackgroundMode = configuredValue<String?>("background.mode", null)
+internal val confBackgroundMode = configuredValue<String?>("background.mode", null)
 
 /**
  * newm's BackgroundState: which part of the wallpaper an output shows — the workspace's
