@@ -1,13 +1,14 @@
 // newm — carnival: loud colours, a live wallpaper and windows that bounce a little.
 //
-// Scales in pink, turquoise and yellow turn towards the pointer and rest when you do. Cheap for what
+// Blobs of pink, turquoise and yellow melt into each other and rest when you do. Cheap for what
 // it is (half the pixels, 20 frames a second, 8 on battery, still after a minute), but it does use the GPU.
 // To use it: move this file to ~/.config/newm/config.kts (keep your own as config.kts.bak) and save.
 // The other ready ones: docs/en/templates.md.
 
 background {
-    shader = "scales"                        // a moving wallpaper, drawn by the GPU
-    shaderColors = listOf("#ff4f9a", "#27d7c4", "#ffd23f", "#1a1033")
+    shader = "molten"                        // a moving wallpaper, drawn by the GPU
+    shaderColors = listOf("#ff4f9a", "#27d7c4", "#ffd23f", "#3a1a66")
+    shaderValues = mapOf("blobs" to 9.0)
     fps = 20
     fpsOnBattery = 8
     resolution = 0.5                         // half the pixels each way: a quarter of the work

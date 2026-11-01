@@ -15,6 +15,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ### Added
 - The notes of the starting `config.kts` in German and Spanish (machine translations, corrections welcome), following the system's language; a language more is a file more. `docs/README.md`: the languages and how to add one. `docs/de/getting-started.md`, `docs/es/getting-started.md`.
+- A new README with a gallery of all sixteen ready looks, and new pictures everywhere: every older picture of the dragon's eye (banner, wallpaper previews, screenshots) is replaced by the current shader.
 - Four more ready configurations: `monk` (the keyboard only), `voyage` (a laptop's battery), `vista` (a big or ultrawide monitor), `carnival` (loud colours, a live wallpaper).
 - `background { keptSeconds, settleSeconds, maxKeptSize }`: what a moving wallpaper with a moving part keeps, how long and how big (600 s, 0.3 s, 2 times the monitor); fixed numbers before.
 

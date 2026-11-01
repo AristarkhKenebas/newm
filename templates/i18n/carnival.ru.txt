@@ -3,8 +3,8 @@
 en: newm — carnival: loud colours, a live wallpaper and windows that bounce a little.
 ru: newm — carnival: громкие цвета, живые обои и слегка пружинящие окна.
 
-en: Scales in pink, turquoise and yellow turn towards the pointer and rest when you do. Cheap for what
-ru: Чешуя, розовая, бирюзовая и жёлтая, поворачивается к указателю и замирает вместе с вами. Дёшево для такого
+en: Blobs of pink, turquoise and yellow melt into each other and rest when you do. Cheap for what
+ru: Капли, розовые, бирюзовые и жёлтые, перетекают друг в друга и замирают вместе с вами. Дёшево для такого
 
 en: it is (half the pixels, 20 frames a second, 8 on battery, still after a minute), but it does use the GPU.
 ru: зрелища (половина пикселей, 20 кадров в секунду, 8 от батареи, замирает через минуту), но видеокарту использует.

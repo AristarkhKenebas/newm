@@ -20,7 +20,7 @@
   <image xlink:href="logo.svg" x="760" y="120" width="104" height="104"/>
   <text x="888" y="212" font-family="Inter, sans-serif" font-weight="800" font-size="96" letter-spacing="-3" fill="url(#word)">newm</text>
   <text font-family="Inter, sans-serif" font-size="32" font-weight="500" fill="#e8f0ea">
-    <tspan x="768" y="296">Your windows arrange themselves.</tspan>
+    <tspan x="768" y="296">Windows arrange themselves.</tspan>
     <tspan x="768" y="338">You just walk around.</tspan>
   </text>
   <text x="768" y="392" font-family="Inter, sans-serif" font-size="21" fill="#a3b5aa">Wayland compositor on Caulis · Kotlin/JVM</text>

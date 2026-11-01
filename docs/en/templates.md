@@ -28,6 +28,8 @@ smallest: about 200 MB idle. Notifications, the lock screen, the launcher (`Supe
 help (`Super+/`) still work; each is a little slower the first time it opens (the launcher about
 1 s instead of a quarter of a second).
 
+![bare](../assets/templates/bare.jpg)
+
 ## showcase: the dragon's eye
 
 Everything to the max in the [Jadefire look](brand.md): the moving wallpaper, the glowing border,
@@ -134,7 +136,7 @@ Five windows in columns on a screen, more air between them, larger type in the b
 
 ## carnival: loud and alive
 
-The moving wallpaper `scales` in pink, turquoise and yellow, a gradient border, windows that overshoot a little. Held cheap (half the pixels, 20 frames a second, 8 on battery, still after a minute), but it does use the GPU.
+The moving wallpaper `molten` in pink, turquoise and yellow, a gradient border, windows that overshoot a little. Held cheap (half the pixels, 20 frames a second, 8 on battery, still after a minute), but it does use the GPU.
 
 ![carnival](../assets/templates/carnival.jpg)
 
@@ -153,3 +155,5 @@ Each has these (Super+/ shows every key), and any line can be changed in its `ke
 ## niri: for people coming from niri
 
 `preset = "niri"`: scrolling columns, a stack of walls per monitor, niri's keys and animations; everything adjustable, and your `config.kdl` taken with `niri { configKdl = "..." }` (docs/en/settings.md).
+
+![niri](../assets/templates/niri.jpg)

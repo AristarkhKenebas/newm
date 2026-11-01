@@ -37,6 +37,7 @@ panels {
         center = emptyList()
         right = listOf("tray", "layout", "volume", "battery", "clock")
         clock = "EEE d MMM  HH:mm"
+        date = ""
     }
     launcher { w = 0.45; h = 0.5; compact = true }
     lock { transparent = true; preset = "minimal" }
