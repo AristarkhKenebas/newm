@@ -32,7 +32,9 @@ setting in use.
 
 | Setting | Default | What |
 |---|---|---|
-| `path` | `"resource:wallpaper.jpg"` | the picture (`"~/Pictures/wall.jpg"`; an SVG stays sharp); `""` for none |
+| `path` | `"resource:wallpaper.jpg"` | the picture (`"~/Pictures/wall.jpg"`; an SVG stays sharp; a relative path is from `~/.config/newm/`); `""` for none |
+| `color` | `""` | one colour instead of a picture (`"#2e3440"`): no file at all |
+| `gradient`, `gradientAngle` | none, `160` | colours running into each other instead of a picture (`listOf("#1f2430", "#39435a")`), which way in degrees (0 up, 90 right, 180 down). Wins over `path` and `color`; `shader` wins over it |
 | `mode` | `"follow"` | `"follow"`: moves and zooms with the view; `"static"`: stands still |
 | `anim` | `true` | `false` is the same as `mode = "static"` |
 | `timeScale` | `0.15` | how quickly it follows, seconds (the animation `backgroundMove`) |
@@ -313,7 +315,7 @@ Or with newm's own rules, next to the others in `view { rules { } }`:
 | `texts { listOf(...) }` | | the texts of the module `"texts"` |
 | `background`, `foreground` | `"#000000B3"`, `"#FFFFFF"` | the classic look's colours |
 
-A plugin or module adds a bar module with `BarModules.register("name") { Chip... }` (Compose) or `BarModules.text("name", everySeconds = 5, onClick = null) { "words" }` (no Compose): placed by name like any other, run only while a bar shows it.
+The module `app`: the focused program's name, in bold (`text { tr("Programs") }` in a module of your own says its words in the system's language). A plugin or module adds a bar module with `BarModules.register("name") { Chip... }` (Compose) or `BarModules.text("name", everySeconds = 5, onClick = null) { "words" }` (no Compose): placed by name like any other, run only while a bar shows it.
 
 ### bar { }: a bar program of your own
 
@@ -624,6 +626,31 @@ It is a panel of newm's, not a client window: it floats above the windows, moved
 | `sort` | `"cpu"` | the column sorted by at first: `"cpu"`, `"memory"`, `"name"`, `"pid"` |
 | `pinned` | `false` | pinned when it opens |
 | `confirm` | `true` | ask before ending a process |
+
+## dock { }
+
+The Dock: pinned and running programs with icons at an edge of the screen. Windows tile in what it leaves free. Off, nothing of it exists; on, it does work only when something changes (a window comes or goes, the focus moves, the pointer is on it). The template `harbor` uses it. In `config.json` and `config.lua`: `dock = { ... }` with the same names in snake_case.
+
+| Setting | Default | What |
+|---|---|---|
+| `enabled` | `false` | the Dock at all |
+| `position` | `"bottom"` | which edge: `"bottom"`, `"left"`, `"right"` |
+| `iconSize` | `48` | the icons' size (smaller by itself when they do not fit) |
+| `magnification`, `magnifyRange` | `1.5`, `2.5` | how much bigger the icon under the pointer gets (`1.0`: not at all), over how many icons each way it fades |
+| `spacing`, `padding`, `margin`, `cornerRadius` | `6`, `7`, `6`, `18` | between the icons, around them, to the screen's edge; its corners |
+| `pinned` | `[]` | the programs always shown, by app id or .desktop name: `listOf("foot", "firefox")`. `pin("nvim", name = "Notes", icon = "edit", command = "foot nvim")` with words of your own; `item("Walls", icon = "grid_view") { toggleOverview() }` for something to do (in data: `{ name, icon, action }`) |
+| `showRunning` | `true` | programs running that are not pinned come after those |
+| `scope` | `"all"` | which windows count: `"all"` of every wall, `"wall"` of the walls on a monitor now |
+| `indicator` | `"dot"` | how a running program shows: `"dot"`, `"dots"` (one per window, up to three), `"line"`, `"none"`; the focused one's in the accent colour |
+| `bounce`, `bounceSeconds`, `bounceHeight` | `true`, `5`, `14` | an icon bounces while its program starts, until its window comes or for so long, so high (the animation `dockBounce`) |
+| `autoHide`, `hideDelayMs`, `edge` | `false`, `500`, `2` | out of sight until the pointer reaches the screen's edge, windows using the whole screen; how long it stays after the pointer left; how thick that edge is |
+| `keepRoom` | `true` | windows keep out of its room (`false`: it floats above them) |
+| `outputs`, `showOn`, `primaryOutput` | `[]`, `"all"`, `""` | which monitors, as a bar's |
+| `labels` | `true` | a program's name over its icon under the pointer |
+| `theme`, `shelfColor`, `textColor`, `accentColor` | `"auto"`, from the colours | its colours (`"#RRGGBBAA"`) |
+| `click`, `middleClick`, `rightClick` | `"focus-or-launch"`, `"new-window"`, `"menu"` | what the buttons do on an icon: `"focus-or-launch"` (its window, the next one of its windows, or it starts), `"new-window"`, `"close"`, `"menu"` (only the right button: its windows, a new one, closing), `"none"` |
+
+Animations: `dockIn`, `dockOut`, `dockMagnify`, `dockBounce`. A plugin adds an icon with `DockItems.add(DockItem("Name", "icon") { ... })`. A fullscreen window hides it on its monitor, the lock screen everywhere.
 
 ## clipboard { }
 

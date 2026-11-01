@@ -10,6 +10,12 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Added
+- The Dock, `dock { }` (config.kts, config.json, config.lua): pinned and running programs with icons at an edge of the screen, in newm's own look. A click goes to a window or starts one, icons grow under the pointer, dots say what runs, an icon bounces while its program starts, the right button lists its windows, it can hide itself. Windows tile in what is left, with screens and walls as always. Off by default; nothing runs while it is off, nothing draws while nothing changes. Needs a rebuild against the newest Caulis (`Widget.takesPointerAt`).
+- Five new ready configurations, each a folder: `dawn` (a still picture), `drift` (a moving wallpaper at low cost), `plain` (no wallpaper), `ribbon` (one bar from edge to edge), `harbor` (a thin menu bar and the Dock).
+- `background { color }` and `background { gradient; gradientAngle }`: no picture to read or keep. A relative `path` is read from `~/.config/newm/`, so a look with its picture is one folder.
+- The bar's module `app`: the focused program's name, in bold. `tr("...")` in config.kts: a text in the system's language.
+
 ### Changed
 - A change of wall from the overview: the wall going away stays small until it is out of sight, its windows no longer grow to full size and vanish.
 - `background { mode = "fit" }`, which the ready configurations use, now means what they say: the picture stands still. Before it fell back to moving and zooming with the view, big and blurred.

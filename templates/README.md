@@ -14,6 +14,10 @@ one, move it here and remove (or rename) `config.kts`.
 wallpaper, a glowing border, springs, blur, music in a special workspace): copy it over
 `config.kts` to start from it (docs/en/showcase.md).
 
+The other folders are looks to choose from, each complete with every key: `light`, `bare`, `calm`, `classic`, `glacier`, `niri`,
+`dawn` (a still picture), `drift` (a moving wallpaper at low cost), `plain` (no wallpaper), `ribbon` (one bar from edge to
+edge), `harbor` (a thin menu bar and a Dock): docs/en/templates.md.
+
 `bars/` has bars to choose from:
 
 - `classic.kts` — the bar of the original newm (top and bottom), to paste into `config.kts`.
