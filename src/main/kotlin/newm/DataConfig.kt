@@ -141,7 +141,8 @@ object DataConfig {
                 }
                 // animations { preset, enabled, millis, curve, curves, and each animation by name (camelCase, as Hyprland's) }.
                 "animations" -> {
-                    val given = (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: problems.add("$name: animations is a table").let { continue }
+                    // (keepSpeed or keep_speed: the section's other names are camelCase, its own snake_case in all else.)
+                    val given = (value as? Map<*, *>)?.entries?.associate { (k, v) -> (if (k.toString() == "keepSpeed") "keep_speed" else k.toString()) to v } ?: problems.add("$name: animations is a table").let { continue }
                     val found = ArrayList<String>()
                     NewmAnimations.read(given, 0.3, found)
                     found.forEach { problems += "$name: animations: $it" }

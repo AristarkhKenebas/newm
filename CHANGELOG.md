@@ -10,7 +10,11 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Added
+- `background { keptSeconds, settleSeconds, maxKeptSize }`: what a moving wallpaper with a moving part keeps, how long and how big (600 s, 0.3 s, 2 times the monitor); fixed numbers before.
+
 ### Fixed
+- `animations.keepSpeed` works in config.json and config.lua too, not only `keep_speed`.
 - A key typed on the lock screen right after Enter, before the next frame, brought the password just sent back into the field, so the next Enter sent a wrong one (counted by pam_faillock). The field now starts empty for that key.
 - The looks dawn, drift, plain, ribbon and harbor have all the default keys now: Alt+Tab, Super+Tab back to the window before, Super+Z, Super+S, Super+Space for the keyboard, Super+Ctrl+digit, Super+[ ].
 

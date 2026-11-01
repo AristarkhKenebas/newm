@@ -31,6 +31,11 @@ private val confBurst = configuredValue("background.moving_burst", emptyList<Num
 // All that moves outside bursts: x, y, width, height (empty: the shader's own, none for a file).
 private val confQuietArea = configuredValue("background.moving_quiet_area", emptyList<Number>())
 
+// What is kept: how long while nothing draws it (seconds), how long a new size stands still first (seconds), its most (times the monitor each way).
+private val confKeptSeconds = configuredValue("background.kept_seconds", 600.0)
+private val confSettleSeconds = configuredValue("background.settle_seconds", 0.3)
+private val confMaxKeptSize = configuredValue("background.max_kept_size", 2.0)
+
 private val confHoldWallpaper = configuredValue("walls.hold_wallpaper", true)
 
 private val log = Logger("wallpaper")
@@ -136,7 +141,7 @@ object ShaderWallpapers {
         val quietBox = confQuietArea().map { it.toDouble() }
         return try {
             if (box.size == 4) {
-                MovingArea(box[0], box[1], box[2], box[3], confRestFps().coerceIn(0, 240), every, length, quiet(quietBox))
+                MovingArea(box[0], box[1], box[2], box[3], confRestFps().coerceIn(0, 240), every, length, quiet(quietBox), keptSeconds(), settleSeconds(), maxKeptSize())
             } else if (box.isNotEmpty()) {
                 log.warn("background.moving_area is x, y, width, height, not ${box.size} numbers")
                 null
@@ -150,7 +155,7 @@ object ShaderWallpapers {
                     (0.5 - DRAGON_OPENING_WIDTH * size / aspect).coerceAtLeast(0.0), (0.5 - DRAGON_OPENING_ABOVE * size).coerceAtLeast(0.0),
                     (2 * DRAGON_OPENING_WIDTH * size / aspect).coerceAtMost(1.0), ((DRAGON_OPENING_ABOVE + DRAGON_OPENING_BELOW) * size).coerceAtMost(1.0),
                 )
-                MovingArea(0.5 - width, 0.5 - height, 2 * width, 2 * height, confRestFps().coerceIn(0, 240), every, length, quiet)
+                MovingArea(0.5 - width, 0.5 - height, 2 * width, 2 * height, confRestFps().coerceIn(0, 240), every, length, quiet, keptSeconds(), settleSeconds(), maxKeptSize())
             } else {
                 null
             }
@@ -159,6 +164,12 @@ object ShaderWallpapers {
             null
         }
     }
+
+    private fun keptSeconds() = confKeptSeconds().coerceAtLeast(1.0)
+
+    private fun settleSeconds() = confSettleSeconds().coerceAtLeast(0.0)
+
+    private fun maxKeptSize() = confMaxKeptSize().coerceIn(0.25, 8.0)
 
     private fun quiet(box: List<Double>) = if (box.size == 4) MovingArea(box[0], box[1], box[2], box[3]) else null
 
