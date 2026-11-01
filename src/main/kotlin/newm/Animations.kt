@@ -22,11 +22,11 @@ private val confAnimTime = configuredValue("anim_time", .3)
 
 /**
  * newm's animations, Hyprland-like, with Caulis's model ([AnimationTree], [AnimationSettings]):
- * off unless turned on — `animations { enabled = true }` or `preset = "newm"` (newm's look as it
- * always was) — and each one by name with its time, curve and (for some) look. A setting for
- * a name is for those under it too ("windows" for windowsIn, windowsOut, ...). What no one says
- * is the animation's usual: what newm always did (the times of config.py's anim_time,
- * blend_time, focus.anim_time, ... and the bar's own), so `preset = "newm"` is today's newm.
+ * off unless turned on — `animations { enabled = true }` or `preset = "newm"` — and each one by
+ * name with its time, curve and (for some) look. A setting for a name is for those under it too
+ * ("windows" for windowsIn, windowsOut, ...). What no one says is the animation's usual, one
+ * family: what moves goes along [Curve.SETTLE] for the global time (config.py's anim_time, 300 ms),
+ * what comes eases out in 260 ms or less, what goes melts away in 180 ms.
  *
  * Off, a change is there at once (no frame in between); following fingers is not an animation —
  * only what comes after they lift (gestureSnap) and their smoothing (gestureSmoothing) are.
@@ -52,19 +52,20 @@ object NewmAnimations {
             AnimationNode("windows", null, "every animation of windows below"),
             AnimationNode("windowsIn", "windows", "a window appearing: it takes its place in the layout, the others make room"),
             AnimationNode("windowsOut", "windows", "a window closing: the others take its place"),
+            AnimationNode("windowClosing", "windowsOut", "the closing window's last picture fading away over the others that take its place", millis = 180, curve = Curve.SMOOTH, styles = FADE_STYLES),
             AnimationNode("windowsMove", "windows", "a window moved, resized, made floating or tiled, put side by side, onto another workspace, swallowed by the program it started and back; the layout cleaned up (`clean`)"),
             AnimationNode("fullscreen", "windows", "a window going fullscreen and back"),
             AnimationNode("moveResize", "windows", "a window moved or resized with the mouse or fingers settling on the grid when let go"),
             AnimationNode("camera", null, "the view moving over the windows: to the next window, to the one focused, zooming in and out, making room for a bar that came or went, keeping a dragged window in sight"),
-            AnimationNode("walls", null, "one wall leaving as another comes (Super+digit), or: how long walls { style } takes", curve = Curve.EASE_OUT),
+            AnimationNode("walls", null, "one wall leaving as another comes (Super+digit), or: how long walls { style } takes"),
             AnimationNode("overview", null, "the overview opening and closing, also choosing a window in it"),
             AnimationNode("gestures", null, "what fingers start, below"),
             AnimationNode("gestureSnap", "gestures", "after a swipe or pinch, the view or the window gliding on to where it settles; its time comes from how fast the fingers went (the grid's time_scale) unless one is set"),
             AnimationNode("gestureSmoothing", "gestures", "the fingers' movement smoothed: the view follows a little behind them, softly (gestures.lp_inertia; the time is how soon it catches up, 75 ms); off: exactly under the fingers"),
-            AnimationNode("specialWorkspace", null, "a special workspace (Super+M) coming and going, the dim behind it along with it", millis = 220, curve = FAST_OUT_SLOW_IN, styles = FADE_STYLES),
+            AnimationNode("specialWorkspace", null, "a special workspace (Super+M) coming and going, the dim behind it along with it", styles = FADE_STYLES),
             AnimationNode("border", null, "the focus border moving to the focused window and changing with it (focus.anim_time, 300 ms)"),
             AnimationNode("lock", null, "the lock screen sliding in (the screen is locked before it moves) and away after unlocking"),
-            AnimationNode("launcher", null, "newm's launcher coming and going", curve = Curve.EASE_OUT),
+            AnimationNode("launcher", null, "newm's launcher coming and going"),
             AnimationNode("launcherList", "launcher", "the launcher's first rows coming in one after another", millis = 220, curve = FAST_OUT_SLOW_IN),
             AnimationNode("launcherDetail", "launcher", "a result's detail panel opening beside the list (Right) and closing", millis = 200, curve = FAST_OUT_SLOW_IN),
             AnimationNode("launcherGrow", "launcher", "the launcher growing for a graph and back", millis = 280, curve = FAST_OUT_SLOW_IN),
@@ -76,15 +77,15 @@ object NewmAnimations {
             AnimationNode("quit", "session", "newm fading out when it quits (blend_time, 1 s)"),
             AnimationNode("sessionRestore", "session", "windows kept from the last session going back to their places (250 ms, the views 300 ms)"),
             AnimationNode("popups", null, "the bar's menus (calendar, quick settings, tray menus, ...)", styles = FADE_STYLES),
-            AnimationNode("popupsIn", "popups", "a menu opening", millis = 280, curve = Curve.EASE_OUT, styles = FADE_STYLES),
+            AnimationNode("popupsIn", "popups", "a menu opening", millis = 260, curve = Curve.EASE_OUT, styles = FADE_STYLES),
             AnimationNode("popupsOut", "popups", "a menu closing", millis = 180, curve = Curve.SMOOTH, styles = FADE_STYLES),
             AnimationNode("popupsResize", "popups", "a menu growing and shrinking as what it shows changes, its parts unfolding"),
             AnimationNode("notifications", null, "notification cards", styles = FADE_STYLES),
-            AnimationNode("notificationsIn", "notifications", "a card coming", millis = 260, curve = FAST_OUT_SLOW_IN, styles = FADE_STYLES),
-            AnimationNode("notificationsOut", "notifications", "a card going", millis = 220, curve = FAST_OUT_SLOW_IN, styles = FADE_STYLES),
+            AnimationNode("notificationsIn", "notifications", "a card coming", millis = 260, curve = Curve.EASE_OUT, styles = FADE_STYLES),
+            AnimationNode("notificationsOut", "notifications", "a card going", millis = 180, curve = Curve.SMOOTH, styles = FADE_STYLES),
             AnimationNode("osd", null, "the volume and brightness slider, toasts and the cards in the middle (a network came or went)", styles = FADE_STYLES),
-            AnimationNode("osdIn", "osd", "it appearing", millis = 140, curve = FAST_OUT_SLOW_IN, styles = FADE_STYLES),
-            AnimationNode("osdOut", "osd", "it going", millis = 220, curve = FAST_OUT_SLOW_IN, styles = FADE_STYLES),
+            AnimationNode("osdIn", "osd", "it appearing", millis = 140, curve = Curve.EASE_OUT, styles = FADE_STYLES),
+            AnimationNode("osdOut", "osd", "it going", millis = 180, curve = Curve.SMOOTH, styles = FADE_STYLES),
             AnimationNode("clipboard", null, "the clipboard's history (Logo+V)", styles = FADE_STYLES),
             AnimationNode("clipboardIn", "clipboard", "it opening", millis = 260, curve = Curve.EASE_OUT, styles = FADE_STYLES),
             AnimationNode("clipboardOut", "clipboard", "it closing", millis = 180, curve = Curve.SMOOTH, styles = FADE_STYLES),
@@ -182,7 +183,7 @@ object NewmAnimations {
         (section["enabled"] as? Boolean)?.let { enabled = it }
         val millis = (section["millis"] as? Number)?.toLong()?.takeIf { it in 0..10_000 }
             ?: Math.round(animTime.coerceIn(0.0, 10.0) * 1000).also { if (section["millis"] != null) problems += "millis is 0 to 10000, not ${section["millis"]}" }
-        val curve = named(section["curve"], "curve") ?: Curve.LINEAR
+        val curve = named(section["curve"], "curve") ?: Curve.SETTLE
 
         val entries = LinkedHashMap<String, AnimationEntry>()
         for ((key, value) in section) {
@@ -194,7 +195,9 @@ object NewmAnimations {
             }
             entries[key] = entryOf(node, value, ::named, problems) ?: continue
         }
-        return AnimationSettings(TREE, enabled, millis, curve, entries)
+        val slowdown = (section["slowdown"] as? Number)?.toDouble()?.takeIf { it > 0.0 && it <= 100.0 }
+            ?: 1.0.also { if (section["slowdown"] != null) problems += "slowdown is more than 0, at most 100, not ${section["slowdown"]}" }
+        return AnimationSettings(TREE, enabled, millis, curve, entries, slowdown)
     }
 
     // One animation's settings: true/false, its look, or { enabled, millis or speed, curve, style }.
@@ -231,7 +234,7 @@ object NewmAnimations {
     // A curve: a ready one or one of [curves] by name, a Curve of config.kts, { bezier = [...] } or { spring = { ... } }.
     private fun curveOf(value: Any?, path: String, curves: Map<String, Curve>, problems: MutableList<String>): Curve? = when (value) {
         is Curve -> value
-        is String -> curves[value] ?: Curve.named(value) ?: null.also { problems += "$path: there is no curve \"$value\" (there are: linear, ease-out, ease-in-out, smooth, overshoot${curves.keys.joinToString("") { ", $it" }})" }
+        is String -> curves[value] ?: Curve.named(value) ?: null.also { problems += "$path: there is no curve \"$value\" (there are: settle, linear, ease-out, ease-in-out, smooth, overshoot${curves.keys.joinToString("") { ", $it" }})" }
         is Map<*, *> -> try {
             val bezier = value["bezier"] as? List<*>
             val spring = value["spring"] as? Map<*, *>
@@ -265,7 +268,7 @@ object NewmAnimations {
         return Math.exp(-1000.0 / (f * smoothing.millis)).coerceIn(0.0, 0.999)
     }
 
-    private val GLOBAL_KEYS = setOf("preset", "enabled", "millis", "curve", "curves", "retarget")
+    private val GLOBAL_KEYS = setOf("preset", "enabled", "millis", "curve", "curves", "retarget", "keep_speed", "slowdown")
     private val ENTRY_KEYS = listOf("enabled", "millis", "speed", "curve", "style")
 }
 

@@ -8,7 +8,7 @@ private val confFocusD = configuredValue("focus.distance", 4.0)
 private val confFocusW = configuredValue("focus.width", 2.0)
 // The border's own glide (the animation "border"): its usual time.
 private val confAnimTime = configuredValue("focus.anim_time", 0.3)
-private val confAnimateOnChange = configuredValue("focus.animate_on_change", false)
+private val confAnimateOnChange = configuredValue("focus.animate_on_change", true)
 private val confEnabled = configuredValue("focus.enabled", true)
 // "auto": the colours' accent (the palette's, else newm's light blue).
 private val confColor = configuredValue("focus.color", "auto")
@@ -142,14 +142,38 @@ class FocusBorders(private val wm: Layout) : Animatable {
         wm.damage()
     }
 
-    /** True while it glides. */
-    val animating: Boolean get() = glide?.over(System.nanoTime()) == false
+    /** True while it glides, or fades as a menu of newm's comes or goes. */
+    val animating: Boolean get() = glide?.over(System.nanoTime()) == false || menuFade(System.nanoTime()) != (if (menuOpen) 0.0 else 1.0)
+
+    // A menu of newm's has the keys (the launcher, the clipboard): no window looks chosen; the
+    // border fades away as it comes and back as it goes.
+    private var menuOpen = false
+    private var menuFadeFrom = 1.0
+    private var menuFadeAt = 0L
+
+    // How much of the border shows at [now] (0..1).
+    private fun menuFade(now: Long): Double {
+        val to = if (menuOpen) 0.0 else 1.0
+        val anim = NewmAnimations.resolveSeconds("border", confAnimTime())
+        val t = if (anim.seconds <= 0.0) 1.0 else (now - menuFadeAt) / 1e9 / anim.seconds
+        return if (t >= 1.0) to else menuFadeFrom + (to - menuFadeFrom) * anim.at(t.coerceAtLeast(0.0)).coerceIn(0.0, 1.0)
+    }
+
+    private fun seeMenu(now: Long) {
+        val open = wm.caulis.desktop.keyboardWidget != null
+        if (open == menuOpen) return
+        menuFadeFrom = menuFade(now)
+        menuOpen = open
+        menuFadeAt = now
+    }
 
     /** Draws the border around [place], where the focused window is drawn now, or on its way there. */
     fun draw(place: dev.caulis.core.WindowPlace, canvas: OverlayCanvas) {
         if (!confEnabled()) return
-        // A menu of newm's has the keys (the launcher, the clipboard): no window looks chosen.
-        if (wm.caulis.desktop.keyboardWidget != null) return
+        val now = System.nanoTime()
+        seeMenu(now)
+        val menu = menuFade(now)
+        if (menu <= 0.0) return
         // A window being moved or resized: the border goes along, unless focus { hideWhileMoving } says none.
         if (confHideWhileMoving() && (wm.overlay is MoveResizeOverlay || wm.overlay is MoveResizeFloatingOverlay)) return
         setBox()
@@ -161,7 +185,6 @@ class FocusBorders(private val wm: Layout) : Animatable {
         val d = confFocusD() * zoom
         shownDistance = d
         val target = Box(place.x - d, place.y - d, place.width + 2 * d, place.height + 2 * d)
-        val now = System.nanoTime()
         val moving = glide
         val b = moving?.at(target, now) ?: target
         if (moving != null && moving.over(now)) glide = null
@@ -178,8 +201,9 @@ class FocusBorders(private val wm: Layout) : Animatable {
         val urgent = currentView?.window?.urgent == true
         val radius = (place.cornerRadius?.toDouble() ?: confViewCornerRadius()) + d
         val rect = Rect(x, y, w, h)
-        drawGlow(rect, radius.toFloat(), zoom, place.alpha, canvas)
-        canvas.border(rect, (confFocusW() * zoom).coerceAtLeast(1.0).toFloat(), borderPaint(urgent), radius.toFloat(), place.alpha, dev.caulis.render.PaintState(focused = true, urgent = urgent), confAnimate())
+        val alpha = place.alpha * menu.toFloat()
+        drawGlow(rect, radius.toFloat(), zoom, alpha, canvas)
+        canvas.border(rect, (confFocusW() * zoom).coerceAtLeast(1.0).toFloat(), borderPaint(urgent), radius.toFloat(), alpha, dev.caulis.render.PaintState(focused = true, urgent = urgent), confAnimate())
     }
 
     // The glow: a ring outside the border only (so only the ring is drawn anew each time it moves),

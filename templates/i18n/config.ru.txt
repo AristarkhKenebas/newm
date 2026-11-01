@@ -110,6 +110,12 @@ ru: или пружина.
 en: newm's usual animations; "none": all off
 ru: обычные анимации newm; "none": все выключены
 
+en: a new animation goes on at the speed things had
+ru: новая анимация продолжает с той скоростью, что была
+
+en: all of them this many times as long, to look closely
+ru: все во столько раз дольше, чтобы рассмотреть
+
 en: all on (as preset = "newm"); false: all off
 ru: все включены (как preset = "newm"); false: все выключены
 

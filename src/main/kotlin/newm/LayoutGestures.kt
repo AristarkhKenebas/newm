@@ -30,7 +30,8 @@ internal fun Layout.gestureProviderCallback(gesture: NewmGesture): Boolean {
         log.trace { "...passing to overlay $o" }
         return o.onGesture(gesture)
     }
-    if (o != null) return false
+    // (One going away, its exit under way: new fingers do not wait for it.)
+    if (o != null && destroyingOverlay !== o) return false
 
     // gestures { on("swipe-4", "down") { ... } }: the configuration's own first, for the way the fingers go.
     val own = ownGestureBindings(gesture.kind)
@@ -51,16 +52,24 @@ internal fun Layout.ownGestureBindings(kind: String): List<Map<String, Any?>> = 
 
 // newm's own gestures (gesture_bindings): moving and resizing, swiping, zooming, the launcher.
 internal fun Layout.builtinGesture(gesture: NewmGesture): Boolean {
-    fun enter(overlay: Overlay): Boolean {
+    // (Made after the animation under way gave up its place: it reads the state from there.)
+    fun enter(make: () -> Overlay?): Boolean {
+        val before = animatingNow() || overlay != null
+        if (before && !queue.fingersTakeOver()) {
+            log.trace { "...fingers cannot take over now" }
+            return false
+        }
+        val overlay = make() ?: return false
         overlay.onGesture(gesture)
         enterOverlay(overlay)
+        if (before) queue.startNow()
         return true
     }
     val moveResize = confGestureBindingMoveResize()
     if ((hasModifier(moveResize[0]) || overviewDragging && gesture.kind == moveResize[1]) && (gesture.kind == moveResize[1] || gesture.kind == moveResize[2])) {
         log.trace { "...MoveResize" }
         // A window of a special workspace under the pointer: dragged there, out onto the wall maybe.
-        if (gesture.kind == moveResize[1] && !overviewShown()) specials.dragOverlay()?.let { return enter(it) }
+        if (gesture.kind == moveResize[1] && !overviewShown()) specials.dragOverlay()?.let { return enter { it } }
         // The window under the pointer (as Hyprland's Super+drag), focused; else the focused one.
         // (In the overview windows take no clicks: the one drawn under the pointer there.)
         val under = if (overviewShown()) viewUnderPointer() else caulis.desktop.let { d -> d.windowAt(d.pointerX, d.pointerY) }?.let(::viewOf)
@@ -70,31 +79,31 @@ internal fun Layout.builtinGesture(gesture: NewmGesture): Boolean {
             return true
         }
         val view = under?.also { if (!it.isFocused()) it.focus() } ?: findFocusedView()
-        if (view != null && view.isFloat(state)) return enter(MoveResizeFloatingOverlay(this, view))
+        if (view != null && view.isFloat(state)) return enter { MoveResizeFloatingOverlay(this, view) }
         // On screens: the window's edges by the quarter grabbed, within its screen.
         if (view != null && view.isTiled(state) && Screens.on() && gesture.kind == moveResize[2]) {
             val d = caulis.desktop
             val (ex, ey) = shownArea(view)?.let { grabbedEdges(it, d.pointerX, d.pointerY) } ?: (1 to 1)
-            return enter(ScreenResizeOverlay(this, view, ex, ey))
+            return enter { ScreenResizeOverlay(this, view, ex, ey) }
         }
-        if (view != null && view.isTiled(state)) return enter(MoveResizeOverlay(this, view))
+        if (view != null && view.isTiled(state)) return enter { MoveResizeOverlay(this, view) }
     }
     val swipe = confGestureBindingSwipe()
     if (hasModifier(swipe[0]) && gesture.kind == swipe[1]) {
         log.trace { "...Swipe" }
-        return enter(SwipeOverlay(this))
+        return enter { SwipeOverlay(this) }
     }
     if (!state.workspaceState(activeWorkspace()).isInOverview()) {
         val zoom = confGestureBindingSwipeToZoom()
         if (hasModifier(zoom[0]) && gesture.kind == zoom[1]) {
             log.trace { "...SwipeToZoom" }
-            return enter(SwipeToZoomOverlay(this))
+            return enter { SwipeToZoomOverlay(this) }
         }
     }
     val launcher = confGestureBindingLauncher()
     if (hasModifier(launcher[0]) && gesture.kind == launcher[1]) {
         log.trace { "...Launcher" }
-        return enter(LauncherOverlay(this))
+        return enter { LauncherOverlay(this) }
     }
     return false
 }

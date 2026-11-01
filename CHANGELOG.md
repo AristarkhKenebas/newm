@@ -13,6 +13,18 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ### Changed
 - A moving wallpaper waits while walls change (`walls { holdWallpaper }`), so the change gets every frame.
 - The `dragon-eye` wallpaper costs a fraction of what it did: what stands still is drawn once and kept, only what shows in the eye's opening is drawn anew, 10 times a second while the pointer rests and at `fps` while it moves; a blink draws the lids and the skin round them. To get there the head, the lids, the sky and the mouth's fire stand still between blinks: the iris and the slit go on breathing. `background { keepStill = false }` brings back the old way. Needs the Caulis this was built with: rebuild both. Other settings: `movingArea`, `movingQuietArea`, `restFps`, `movingBurst`, also for shaders of yours. It keeps one picture on the GPU: 9 MB at 1920x1200 with `mode = "static"`, 21 MB with `"follow"`.
+- Needs the Caulis of the same round (`Curve.SETTLE`, `Curve.carried`, `WindowDirector.closing`), not yet published: rebuild with it.
+- `preset = "newm"` is one family now: what moves settles softly in 300 ms (`curve = "settle"`, was a straight line; `curve = "linear"` brings it back), what comes eases out, what goes melts away in 180 ms. Walls, the launcher and special workspaces move like the rest.
+- A new animation keeps the speed things had (`animations { keepSpeed }`): turning back is a curve, not a corner. Also after fingers lift. A curve that bounces now really bounces a window's place.
+- The focus border glides to the next window by default (`focus { animateOnChange }`), and fades as the launcher or the clipboard comes and goes, instead of vanishing.
+- A gesture during an animation, or during the last gesture's snap, is taken at once instead of waiting or being lost. Keys do not wait for a closing window or a leaving overlay either; an animation starts within the frame asked, not up to 33 ms later.
+- A snap after a gesture takes 0.12 to 0.4 s, however far the throw.
+- A floating window goes to the size asked, and a program's new picture on the way changes where it goes, instead of a jump at the end; any floating window follows its program's own resize.
+
+### Added
+- A closing window's last picture fades away (the animation `windowClosing`, 180 ms) instead of vanishing.
+- `animations { slowdown }`: all animations this many times as long, to look at them closely.
+
 - A change of wall from the overview: the wall going away stays small until it is out of sight, its windows no longer grow to full size and vanish.
 - `background { mode = "fit" }`, which the ready configurations use, now means what they say: the picture stands still. Before it fell back to moving and zooming with the view, big and blurred.
 - A power mode the system refuses says so in a card, instead of only in the log.

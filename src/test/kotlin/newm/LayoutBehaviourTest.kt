@@ -506,7 +506,9 @@ class LayoutBehaviourTest {
             }
             // The player moved: the terminal behind it goes along, and comes back there.
             t.focus("player")
+            val from = t.tile("player")
             t.onLoop { t.layout.moveFocusedView(0, 1) }
+            t.eventually { assertTrue(t.tile("player") != from, "moved") }
             t.eventually { assertEquals(t.tile("player"), t.tile("term"), "behind the player") }
             val place = t.tile("player")
             gui.close()

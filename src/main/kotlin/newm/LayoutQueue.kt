@@ -69,19 +69,28 @@ class Animation(
     }
 
     /**
-     * Replaced by the next one while it runs: its final state counts from now on, and what is on
-     * the screen stays where it is, for the next one to start from there. Only one nothing waits for.
+     * Replaced by the next one while it runs: its final state counts from now on, what was to
+     * follow it follows now, and what is on the screen stays where it is, for the next one to start
+     * from there. Not an overlay's coming in (only its going), not one made for monitors gone.
      */
     fun replacedByNext(): Boolean {
-        if (!started || then != null || overlaySafe) return false
+        if (!started) return false
+        if (overlaySafe && (then == null || layout.destroyingOverlay == null)) return false
         val state = finalState
         if (state != null) {
             if (generation != layout.layoutGeneration) return false
-            layout.state = state
-            layout.keepWalls(state)
+            layout.update(state)
+        }
+        try {
+            then?.invoke()
+        } catch (e: Exception) {
+            log.error("After an animation", e)
         }
         return true
     }
+
+    /** The state it ends in (null: none, or it has not started): what changed meanwhile has to be there too. */
+    val endState: LayoutState? get() = finalState
 
     /** Given up (it failed): what was to follow it runs all the same. */
     fun abandon() {
@@ -139,6 +148,7 @@ class LayoutQueue(private val layout: Layout) {
     private var currentAnimation: Animation? = null
     private var ticker: AutoCloseable? = null
     private var started = false
+    private var tickPosted = false
 
     // About 30 times a second while something is queued, runs or the configuration wants
     // every_frame (synchronous_update); asleep otherwise (an idle compositor wakes for nothing).
@@ -186,6 +196,66 @@ class LayoutQueue(private val layout: Layout) {
             }
         }
         wake()
+        // (Now, not at the next look: a key's animation starts within the frame it was pressed in.)
+        if (started && !tickPosted) {
+            tickPosted = true
+            layout.caulis.post {
+                tickPosted = false
+                if (started) tick()
+            }
+        }
+    }
+
+    /**
+     * Fingers take over now (they do not wait for what runs: its final state counts at once, what
+     * was to follow it follows, and what is on the screen glides on from where it is onto what the
+     * fingers say). False: not possible now (animations { retarget = false }, an overlay coming in or there).
+     */
+    fun fingersTakeOver(): Boolean {
+        if (!confRetarget()) return currentAnimation == null && currentOverlay == null && pending.isEmpty()
+        val o = currentOverlay
+        if (o != null && layout.destroyingOverlay !== o) return false
+        takingOver = true
+        try {
+            // (Asked for just before: they count too.)
+            while (true) {
+                val next = pending.firstOrNull() as? Animation ?: break
+                if (next.overlaySafe) break
+                val running = currentAnimation
+                if (running != null) {
+                    if (!running.replacedByNext()) return false
+                    currentAnimation = null
+                    layout.exitConstantDamage()
+                }
+                pending.removeAt(0)
+                currentAnimation = next
+                layout.enterConstantDamage()
+                next.start()
+            }
+            val running = currentAnimation
+            if (running != null) {
+                if (!running.replacedByNext()) return false
+                currentAnimation = null
+                layout.exitConstantDamage()
+            }
+            log.trace { "Fingers take over from what runs" }
+            layout.settleUnderFingers()
+            return currentOverlay == null && currentAnimation == null
+        } finally {
+            takingOver = false
+        }
+    }
+
+    /** True while fingers take over: the old gesture is over already, the new one is not to be reset. */
+    var takingOver = false
+        private set
+
+    /** The state the animation running now ends in, or null. */
+    val runningEndState: LayoutState? get() = currentAnimation?.endState
+
+    /** An overlay asked for just now starts at once, not at the next look. */
+    fun startNow() {
+        if (started) tick()
     }
 
     fun onOverlayDestroyed() {
@@ -200,7 +270,10 @@ class LayoutQueue(private val layout: Layout) {
             // A new animation asked for while one runs: it takes over now, from where things are
             // on the screen (animations { retarget }), instead of the keys waiting in a line.
             val running = currentAnimation
-            if (first is Animation && running != null && !first.overlaySafe && currentOverlay == null && confRetarget() && running.replacedByNext()) {
+            val overlayGoing = currentOverlay != null && layout.destroyingOverlay === currentOverlay
+            if (first is Animation && running != null && !first.overlaySafe && (currentOverlay == null || overlayGoing) && confRetarget() && running.replacedByNext() ||
+                first is LauncherOverlay && running != null && currentOverlay == null && confRetarget() && running.replacedByNext()
+            ) {
                 log.trace { "Animation replaced by the next one, from where it is" }
                 currentAnimation = null
                 layout.exitConstantDamage()

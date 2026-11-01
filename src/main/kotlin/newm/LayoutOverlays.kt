@@ -64,6 +64,20 @@ fun Layout.onOverlayDestroyed() {
     queue.onOverlayDestroyed()
     overlay = null
     focusBorders.damage()
+    // (Going because new fingers came: those are not to be ended with it.)
+    if (queue.takingOver) return
     log.trace { "Resetting gesture" }
     resetGesture()
+}
+
+/**
+ * Fingers took over: what is on its way goes on from where it is onto what they say; the bars and
+ * the wallpaper, which they do not move, just end their way.
+ */
+internal fun Layout.settleUnderFingers() {
+    val camera = NewmAnimations["camera"]
+    for (part in allAnimates()) {
+        if (part is Animate<*>) part.settleLive(camera.seconds, camera.curve)
+        else if (part !== focusBorders) part.flushAnimation()
+    }
 }

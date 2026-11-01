@@ -26,7 +26,7 @@ internal data class WallLook(val dx: Double, val dy: Double, val alpha: Double) 
 internal class WallPlacing(val look: WallLook, val area: dev.caulis.geometry.Rect, val takesInput: Boolean)
 
 /** A wall on its way: from where it was shown when asked, to where it goes. */
-internal class WallSlide(val wall: Workspace, val from: WallLook, val to: WallLook, val start: Long, val seconds: Double, val curve: Curve, val leaving: Boolean) {
+internal class WallSlide(val wall: Workspace, val from: WallLook, val to: WallLook, val start: Long, val seconds: Double, val curve: Curve, val leaving: Boolean, val speedX: Double = 0.0, val speedY: Double = 0.0) {
     fun t(now: Long): Double = if (seconds <= 0.0) 1.0 else ((now - start) / 1e9 / seconds).coerceIn(0.0, 1.0)
 
     fun over(now: Long): Boolean = t(now) >= 1.0
@@ -37,7 +37,15 @@ internal class WallSlide(val wall: Workspace, val from: WallLook, val to: WallLo
         } catch (_: Exception) {
             t(now)
         }
-        return WallLook(from.dx + (to.dx - from.dx) * k, from.dy + (to.dy - from.dy) * k, (from.alpha + (to.alpha - from.alpha) * k).coerceIn(0.0, 1.0))
+        val c = curve.carried(t(now)) * seconds
+        return WallLook(from.dx + (to.dx - from.dx) * k + speedX * c, from.dy + (to.dy - from.dy) * k + speedY * c, (from.alpha + (to.alpha - from.alpha) * k).coerceIn(0.0, 1.0))
+    }
+
+    /** How fast it is going at [now], units a second: a change of mind goes on at that speed. */
+    fun speedAt(now: Long): Pair<Double, Double> {
+        val a = at(now - 8_000_000L)
+        val b = at(now)
+        return (b.dx - a.dx) / 0.008 to (b.dy - a.dy) / 0.008
     }
 }
 

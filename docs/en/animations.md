@@ -8,7 +8,7 @@ menu — every change is there at once. Fingers are still followed exactly: a sw
 moves the view with them; only what comes after they lift (the snap) and their smoothing are
 animations.
 
-One line brings back newm's look as it always was:
+One line turns them on:
 
 ```kotlin
 animations { preset = "newm" }
@@ -17,13 +17,15 @@ animations { preset = "newm" }
 The rest of this page is for choosing: as in Hyprland, all animations at once or each by name,
 each with its time, its curve and (for menus and cards) its look.
 
+`preset = "newm"`: what moves goes along one curve for one time (`settle`, 300 ms), what comes eases out in 260 ms or less, what goes melts away in 180 ms. `curve = "linear"` brings back the straight line newm once had.
+
 ## The model
 
 ```kotlin
 animations {
     enabled = true                           // all on (the same as preset = "newm"); false: all off
     millis = 300                             // the global time, for those without their own
-    curve = "linear"                         // the global curve
+    curve = "settle"                         // the global curve
     curve("snappy", 0.05, 0.9, 0.1, 1.05)    // a Bézier curve of your own (Hyprland's, CSS's numbers)
     spring("bouncy", stiffness = 300.0, damping = 14.0)
 
@@ -37,6 +39,9 @@ animations { on("overview") }               // only the overview, the rest stays
 
 - `retarget` (`true`): a new animation takes over at once from where things are on the screen, so
   quick keys never wait in a line and nothing jumps; `false`: it waits for the one running to end.
+- `keepSpeed` (`true`): a new animation goes on at the speed things had, so turning back is a soft curve, not a corner; `false`: from where they are, from rest.
+- `slowdown` (`1`): every animation this many times as long, to look at them closely.
+- Fingers do not wait: a gesture started during an animation or during the last one's snap is taken at once, and what is on its way glides under the fingers.
 - `preset`: `"newm"` (all of newm's usual animations) or `"none"` (the default); `"on"` and
   `"off"` are `enabled = true` and `false`.
 - `enabled`: on or off for all of them; wins over `preset`. One turned on by name (`on("camera")`)
@@ -46,10 +51,10 @@ animations { on("overview") }               // only the overview, the rest stays
   table below), then the global `millis` and `curve`.
 - `millis`: the time in milliseconds, 0 to 10000 (0: at once). `speed` says it in Hyprland's way,
   tenths of a second.
-- `curve`: by name — `"linear"` (newm's own: the same speed all the way), `"ease-out"` (fast at
+- `curve`: by name — `"settle"` (the usual: a spring without a bounce, fitted into the time given), `"linear"` (newm's own: the same speed all the way), `"ease-out"` (fast at
   first, gently at the end), `"ease-in-out"`, `"smooth"`, `"overshoot"` (a little past the end
   and back), or one of yours. Springs take as long as they need to rest unless a time is given.
-  newm's layout clips curves at the end: an overshoot or a bouncy spring does not go past it there.
+  A window's place follows a bounce past the end; its opacity and the rest stay between their two states.
 - `style`: the look of menus, cards and the keys' help as they come and go — `"fade"` (only
   see-through), `"popin 90%"` (growing from 90%), `"slide up 20"` (rising 20 units into place),
   `"slide down 8"` (coming down). The others have one look.
@@ -62,18 +67,19 @@ animations { on("overview") }               // only the overview, the rest stays
 | Name | Under | What it animates | Usual time, curve |
 |---|---|---|---|
 | `windows` | | every window animation below | |
-| `windowsIn` | windows | a window appearing: it takes its place, the others make room | global (300 ms), linear |
-| `windowsOut` | windows | a window closing: the others take its place | global, linear |
-| `windowsMove` | windows | a window moved, resized, made floating or tiled, side by side, onto another workspace, swallowed and back; `clean` | global, linear |
-| `fullscreen` | windows | a window going fullscreen and back | global, linear |
-| `moveResize` | windows | a window moved or resized with the mouse or fingers settling on the grid when let go | global, linear |
-| `camera` | | the view moving: to the next window, to the focused one, zooming in and out, making room for a bar, keeping a dragged window in sight | global, linear |
-| `overview` | | the overview opening and closing, choosing a window in it | global, linear |
+| `windowsIn` | windows | a window appearing: it takes its place, the others make room | global (300 ms), settle |
+| `windowsOut` | windows | a window closing: the others take its place | global, settle |
+| `windowClosing` | windowsOut | the closing window's last picture fading away over what takes its place; `style` as for menus | 180 ms, smooth |
+| `windowsMove` | windows | a window moved, resized, made floating or tiled, side by side, onto another workspace, swallowed and back; `clean` | global, settle |
+| `fullscreen` | windows | a window going fullscreen and back | global, settle |
+| `moveResize` | windows | a window moved or resized with the mouse or fingers settling on the grid when let go | global, settle |
+| `camera` | | the view moving: to the next window, to the focused one, zooming in and out, making room for a bar, keeping a dragged window in sight | global, settle |
+| `overview` | | the overview opening and closing, choosing a window in it | global, settle |
 | `gestures` | | the two below | |
-| `gestureSnap` | gestures | after a swipe or pinch, the view or the window gliding on to where it settles | from the fingers' speed (`grid { timeScale }`), linear |
+| `gestureSnap` | gestures | after a swipe or pinch, the view or the window gliding on to where it settles | from the fingers' speed (`grid { timeScale }`), settle |
 | `gestureSmoothing` | gestures | the fingers' movement smoothed: the view follows a little behind, softly; the time is how soon it catches up | 75 ms (`gestures { lpInertia = 0.8 }` at 60 Hz) |
-| `border` | | the focus border gliding to the focused window (with `focus { animateOnChange }`; with a window's own animation it goes along with that) | `focus { animTime }`, 300 ms, linear |
-| `lock` | | the lock screen sliding in and away after unlocking — the screen is locked before it moves | global, linear |
+| `border` | | the focus border gliding to the focused window (with `focus { animateOnChange }`; with a window's own animation it goes along with that) | `focus { animTime }`, 300 ms, settle |
+| `lock` | | the lock screen sliding in and away after unlocking — the screen is locked before it moves | global, settle |
 | `launcher` | | newm's launcher coming and going | global, ease-out |
 | `launcherList` | launcher | its first rows coming in one after another | 220 ms, ease (Compose's) |
 | `launcherGrow` | launcher | the launcher growing for a graph and back | 280 ms, ease (Compose's) |

@@ -326,7 +326,8 @@ class WallsTest {
     @Test
     fun `screens by keys on a monitor of its own - the border on its window, the camera only one way, on both scales`() = withNewm(mapOf(
         "animations" to mapOf("preset" to "newm", "camera" to mapOf("millis" to 1500)),
-        "focus" to mapOf("distance" to 4.0),
+        // (Only how the border keeps to its window: no glide of its own, whatever frames a software renderer manages.)
+        "focus" to mapOf("distance" to 4.0, "animate_on_change" to false),
         "screens" to mapOf("enabled" to true, "overflow" to "right", "windows_per_screen" to 1),
     ), setup = { twoMonitors() }) { t ->
         t.onLoop { t.layout.focusMonitor(1, 0) }
@@ -336,6 +337,7 @@ class WallsTest {
         t.settleWalls()
         val frames = t.record(2.0) { t.layout.focusScreen(-1) }
         assertTrue(frames.size > 1, "seen on its way")
+        println("MOTIONDBG ${frames.size}: " + frames.joinToString(" ") { "%.0f/%.0f".format(it.x, it.box.x) })
         // (Each frame the border is around the window it belongs to; its glide relative to it is over by the end.)
         for (f in frames.takeLast(frames.size / 3)) assertOnWindow(f)
         for ((p, q) in frames.filter { it.title == "a" }.zipWithNext()) assertTrue(q.x >= p.x - 0.01, "the view only one way: ${p.x} -> ${q.x}")

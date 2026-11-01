@@ -64,7 +64,9 @@ internal fun View.reducerFloating(up: Up, state: LayoutState, selfState: ViewSta
 
     // Handle client size
     result.size = if (selfState.floatSize.first > 0) selfState.floatSize else (-1 to -1)
-    var (width, height) = up.size.let { it.first.toDouble() to it.second.toDouble() }
+    // Its place has the size asked, not the last picture's: an animation goes there at once, and a
+    // new buffer on the way is no jump at its end. (Being resized by hand: what the program has drawn.)
+    var (width, height) = (if (selfState.scaleOrigin == null && selfState.floatSize.first > 0) selfState.floatSize else up.size).let { it.first.toDouble() to it.second.toDouble() }
     // For animation purposes
     if (selfState.floatSize == (0 to 0)) {
         width = 0.0

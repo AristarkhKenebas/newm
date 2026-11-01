@@ -14,6 +14,9 @@ private val log = Logger("view")
  */
 private const val RESIZE_PATIENCE = .3
 
+// animations { keepSpeed = false }: a new animation starts from where things are, not going as they went.
+internal val confKeepSpeed = configuredValue("animations.keep_speed", true)
+
 /**
  * What newm reads of a window (pywm's view "upstream state"), from the Caulis window: its size
  * and the offset of its visible part (client-side shadows), its size limits, whether it wants
@@ -301,7 +304,29 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
         val up = upState ?: return
         val cur = fromHere(reducer(up, oldState))
         val nxt = reducer(up, newState)
-        startAnimation(ViewDownInterpolation(wm, cur, nxt), dt, curve)
+        startAnimation(ViewDownInterpolation(wm, cur, nxt, keptSpeed()), dt, curve)
+    }
+
+    // How fast its place was going just now, kept when a new animation takes over (animations { keepSpeed }).
+    private fun keptSpeed(): Box = if (confKeepSpeed()) speedOf { it.box } else Box.ZERO
+
+    private var settleSpeed = Box.ZERO
+
+    private fun runningCurve() = wm.runningAnimation.second
+
+    override fun settleLive(seconds: Double, curve: dev.caulis.core.Curve) {
+        settleSpeed = keptSpeed()
+        super.settleLive(seconds, curve)
+    }
+
+    override fun blended(from: ViewDown, to: ViewDown, at: Double, carried: Double): ViewDown {
+        val box = from.box.mix(to.box, at).carrying(settleSpeed, carried)
+        return to.copy(
+            box = box, logicalBox = box,
+            mask = if (from.mask == Box.NO_MASK || to.mask == Box.NO_MASK) to.mask else from.mask.mix(to.mask, at),
+            opacity = from.opacity + (to.opacity - from.opacity) * at,
+            cornerRadius = from.cornerRadius + (to.cornerRadius - from.cornerRadius) * at,
+        )
     }
 
     override fun flushAnimation() = flushAnimationOwn()
@@ -398,10 +423,22 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
     }
 
     fun onResized(width: Int, height: Int, clientLeading: Boolean) {
-        if (clientLeading && upState?.isFloating == true) {
-            val selfState = wm.state.findViewOrNull(this)?.first
-            if (selfState != null && selfState.scaleOrigin == null) {
-                wm.state.updateViewState(this) { floatSize = width to height }
+        if (clientLeading) {
+            // (On its way to floating the state is still the one before: what it is going to be counts.)
+            val end = wm.queue.runningEndState?.takeIf { it.findViewOrNull(this) != null }
+            val selfState = (end ?: wm.state).findViewOrNull(this)?.first
+            // (Any floating one: also one made floating by a key, which its program does not know of.)
+            if (selfState != null && !selfState.isTiled && !selfState.isLayer && selfState.scaleOrigin == null && selfState.floatSize != (0 to 0)) {
+                wm.state.findViewOrNull(this)?.first?.takeIf { !it.isTiled }?.let { wm.state.updateViewState(this) { floatSize = width to height } }
+                // (The animation running ends in a state made before this: there too, or it would be undone.)
+                end?.takeIf { it !== wm.state }?.updateViewState(this) { floatSize = width to height }
+                // On its way: on towards the new size, in the time left, from where it is.
+                val up = upState
+                val left = finalTime()?.minus(now())
+                if (up != null && left != null && left > 0.0) {
+                    log.trace { "$appId drew ${width}x$height on its way: going there" }
+                    startAnimation(ViewDownInterpolation(wm, fromHere(reducer(up, wm.state)), reducer(up, end ?: wm.state), keptSpeed()), left, runningCurve())
+                }
                 damage()
             }
         }
