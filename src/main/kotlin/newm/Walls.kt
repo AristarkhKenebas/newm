@@ -11,7 +11,7 @@ private val log = Logger("walls")
 // number; each monitor shows one, the others lie hidden and cost nothing but their numbers.
 private val confDigits = configuredValue("walls.digits", "walls")
 private val confOnOtherMonitor = configuredValue("walls.on_other_monitor", "focus-monitor")
-private val confBackAndForth = configuredValue("walls.back_and_forth", false)
+private val confBackAndForth = configuredValue("walls.back_and_forth", true)
 private val confFollowWindow = configuredValue("walls.follow_window", true)
 private val confForgetEmpty = configuredValue("walls.forget_empty", true)
 private val confKeep = configuredValue<List<Int>>("walls.keep", emptyList())

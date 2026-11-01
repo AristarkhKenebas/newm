@@ -41,7 +41,7 @@ Tick what works; for what does not, write down what happened.
 - [ ] **Logo+Tab**, **Logo+Shift+Tab** go through all windows.
 - [ ] **Logo+−** / **Logo+=** (and Logo+U / Logo+N) zoom out and in; the windows stay usable.
 - [ ] **Logo+Shift+F** makes the focused window fill the screen.
-- [ ] **Logo+S** puts two windows side by side; again: back.
+- [ ] **Logo+S** changes the screen's layout, **Logo+Z** puts a window on the whole screen; again: back.
 - [ ] **Logo+Shift+H/J/K/L** moves a window on the wall.
 - [ ] **Logo+Ctrl+H/J/K/L** makes a window narrower, taller, shorter, wider, by whole tiles.
 - [ ] With a window focused, open another: it opens right of it, the windows right of it move on.

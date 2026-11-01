@@ -57,6 +57,7 @@ fun Layout.onKey(timeMillis: Int, keycode: Int, pressed: Boolean, keysyms: Strin
 }
 
 fun Layout.onModifiers(modifiers: Int, lastModifiers: Int): Boolean {
+    focusHistory.modifiers(modifiers)
     if (Mod.pressed(modifiers, lastModifiers) != 0) {
         // A move gesture started before the modifier is allowed to start again (with it).
         log.trace { "Resetting gesture" }

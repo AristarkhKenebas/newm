@@ -240,6 +240,8 @@ class View(val wm: Layout, val window: Window, val handle: Int) : Animate<ViewDo
         if (result != (null to null)) {
             mapped = true
             if (isFocused() || initialKind >= 2) wm.lastShownFocused = this
+            // (Caulis focused it before it had a place: the order of the focus starts now.)
+            if (isFocused()) wm.focusHistory.focused(this)
             // (A window kept over a restart goes back to its place.)
             val shownView = this
             wm.caulis.post { wm.session.shown(shownView) }

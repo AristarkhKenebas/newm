@@ -64,7 +64,7 @@ private val confRadius = BarSetting("corner_radius", 12)
 
 private val confTheme = BarSetting("theme", "auto")
 
-private val confLeft = BarSetting("left", listOf("window"))
+private val confLeft = BarSetting("left", listOf("wall", "window"))
 
 private val confCenter = BarSetting("center", listOf("clock"))
 

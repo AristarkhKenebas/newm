@@ -16,9 +16,24 @@ internal val confFillFirst = configuredValue("view.fill_first", false)
 
 // windows { childPlacement = "below" | "over" | "right" }: where a program's child window (a
 // dialog, a photo viewer) opens — tiled below its parent, floating over it (newm), or right of it.
-internal val confChildPlacement = configuredValue("windows.child_placement", "below")
+internal val confChildPlacement = configuredValue("windows.child_placement", "auto")
 // windows { childBySameApp = true }: a window without a parent opened by the program whose window
 // has the focus (the same connection and app id: Telegram's photo viewer) counts as its child.
+// windows { focusAfterClose = "recent" | "nearest" }: the focused window closing: the window of its screen
+// focused last ("recent"; none: the nearest), or the nearest window at once (as newm).
+internal val confFocusAfterClose = configuredValue("windows.focus_after_close", "recent")
+// windows { focusRemembers }: a key going to one of several windows that way goes to the one focused last.
+internal val confFocusRemembers = configuredValue("windows.focus_remembers", true)
+
+/**
+ * windows { childPlacement } for this window: "auto" (the default) floats a real dialog (a
+ * parent of its own) over its window, and puts a window of the same program with none (a photo viewer) below it.
+ */
+internal fun View.childPlacement(): String = when (val p = confChildPlacement()) {
+    "auto" -> if (parent != null) "over" else "below"
+    else -> p
+}
+
 internal val confChildBySameApp = configuredValue("windows.child_by_same_app", true)
 // ... but not for these programs (their new windows are windows of their own: terminals, browsers).
 internal val confChildBySameAppExcept = configuredValue("windows.child_by_same_app_except",

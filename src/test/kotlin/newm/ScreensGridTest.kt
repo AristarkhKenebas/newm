@@ -10,8 +10,9 @@ import kotlin.test.assertTrue
 class ScreensGridTest {
     private val KEY_LEFTALT = 56
 
+    // (These count on two windows a screen, in columns; the new defaults: ErgonomicsTest.)
     @BeforeTest
-    fun settings() = Config.loadConfig(emptyMap())
+    fun settings() = Config.loadConfig(mapOf("screens" to mapOf("windows_per_screen" to 2, "layout" to "columns")))
 
     @AfterTest
     fun reset() = Config.loadConfig(emptyMap())
@@ -28,7 +29,7 @@ class ScreensGridTest {
 
     private fun WorkspaceState.place(h: Int) = viewStates.getValue(h).let { listOf(it.i, it.j, it.w, it.h) }
 
-    private fun load(vararg s: Pair<String, Any?>) = Config.loadConfig(mapOf("screens" to mapOf(*s)))
+    private fun load(vararg s: Pair<String, Any?>) = Config.loadConfig(mapOf("screens" to mapOf("windows_per_screen" to 2, "layout" to "columns", *s)))
 
     @Test
     fun `new screens grow into a near-square around the focused one, not a row`() {

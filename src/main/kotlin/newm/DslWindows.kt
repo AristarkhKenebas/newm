@@ -131,8 +131,9 @@ class WindowsSection internal constructor(values: MutableMap<String, Any?>) : Se
     var newPlacement by setting<String>("new_placement")
 
     /**
-     * Where a program's child window opens (a dialog, a photo viewer): "below" (the default:
-     * tiled below its parent — in free room there, else what is below moves down), "right"
+     * Where a program's child window opens: "auto" (the default: a real dialog, with a parent of
+     * its own, floats over it; a window of the same program without one, a photo viewer, goes as
+     * "below"), "below" (tiled below its parent — in free room there, else what is below moves down), "right"
      * (tiled right of it, likewise), "over" (floating over its middle, as newm). On screens: right
      * after its window on its screen; a full screen: the next one if it has room, else a new one.
      */
@@ -140,6 +141,12 @@ class WindowsSection internal constructor(values: MutableMap<String, Any?>) : Se
 
     /** A child window closing gives the focus back to its parent, or to the window focused when it came (true); false: newm's nearest window. */
     var returnFocusToParent by setting<Boolean>("return_focus_to_parent")
+
+    /** The focused window closing: "recent" (the default: the window of its screen focused last; none: the nearest) or "nearest" (as newm). */
+    var focusAfterClose by setting<String>("focus_after_close")
+
+    /** A key going to one of several windows that way goes to the one focused last (true); false: the first of them. */
+    var focusRemembers by setting<Boolean>("focus_remembers")
 
     /**
      * A window without a parent counts as the child of the focused window when the same program
@@ -152,7 +159,7 @@ class WindowsSection internal constructor(values: MutableMap<String, Any?>) : Se
 }
 
 /**
- * The wall in whole screens: `screens { windowsPerScreen = 2; layout = "columns" }`. A screen is
+ * The wall in whole screens: `screens { windowsPerScreen = 4; layout = "grid" }`. A screen is
  * exactly the monitor's room left by the bars; it holds up to [windowsPerScreen] windows, tiled
  * by [layout]; the next window opens on a screen near the focused one, the screens growing into
  * a near-square grid ([overflow]). Windows go across them every way: by keys, dragged with the mouse.
@@ -162,17 +169,29 @@ class ScreensSection internal constructor(values: MutableMap<String, Any?>) : Se
     /** Screens (true, the default); false: newm's free wall of tiles, as the original. */
     var enabled by setting<Boolean>("enabled")
 
-    /** How many windows a screen holds (2 by default); the next one opens on the next screen. */
+    /** How many windows a screen holds (4 by default); the next one opens on the next screen. */
     var windowsPerScreen by setting<Int>("windows_per_screen")
 
     /**
-     * How a screen's windows are tiled: "columns" (the default: side by side), "rows" (one above
-     * the other), "grid" (halves, then quarters, as Hyprland's), "grid-rows" (that grid filling its rows first: halves one above the other), "dwindle" (each new one takes
+     * How a screen's windows are tiled: "grid" (the default: one whole, halves, then quarters, as Hyprland's),
+     * "columns" (side by side), "rows" (one above the other), "grid-rows" (that grid filling its rows first: halves one above the other), "dwindle" (each new one takes
      * half of the last one's room), "spiral", "master" (one big window and strips beside it,
      * as i3 and xmonad), "centered-master", "monocle" (one window a screen, as the original
      * newm), or the name of one of [customLayouts].
      */
     var layout by setting<String>("layout")
+
+    /** Super+arrow with no window that way takes one step onto the empty place there; a new window makes its screen there (true). */
+    var walkOntoEmpty by setting<Boolean>("walk_onto_empty")
+
+    /** A short line says the view stands on an empty place (true). */
+    var walkHint by setting<Boolean>("walk_hint")
+
+    /** A screen's new layout is named for a moment (true). */
+    var layoutHint by setting<Boolean>("layout_hint")
+
+    /** A neighbour on its screen getting the focus sends a window made whole (Super+Z) back to its part (true). */
+    var maximizeEndsOnFocus by setting<Boolean>("maximize_ends_on_focus")
 
     /** The master's share of the screen ("master", "centered-master"): 0.6 by default. */
     var masterRatio by setting<Double>("master_ratio")
@@ -271,7 +290,7 @@ class WallsSection internal constructor(values: MutableMap<String, Any?>) : Sect
     /** A wall a monitor already shows or holds, asked for on another: "focus-monitor" (the default, as Hyprland: the focus goes there), "bring-here" (it comes here, the other shows an empty one), "swap" (the two monitors change walls). */
     var onOtherMonitor by setting<String>("on_other_monitor")
 
-    /** The number of the wall you are on goes back to the wall before (false by default; Hyprland's workspace_back_and_forth). */
+    /** The number of the wall you are on goes back to the wall before (true by default: a look and back; Hyprland's workspace_back_and_forth). */
     var backAndForth by setting<Boolean>("back_and_forth")
 
     /** Super+Shift+digit goes along with the window (true, the default); false: the window goes, you stay. */

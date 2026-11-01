@@ -161,6 +161,8 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
             // (A window not shown yet — Caulis focuses a new one at once — is not where the next one opens beside.)
             focusedView?.takeIf { state.findViewOrNull(it) != null }?.let { lastShownFocused = it }
             for (v in views.values.toList()) v.onFocusChange()
+            focusHistory.focused(focusedView)
+            focusedView?.let(::endMaximizeFor)
             walls.focusCame(window, before, beforeWindow)
         }
         caulis.onMonitorAdded { onLayoutChange() }
@@ -545,6 +547,9 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
      * left) become halves of the screen — both two tiles tall, seen two by two. Again: back to
      * one tile each, the focused one filling the screen.
      */
+    /** The windows by when they had the focus (Super+Tab). */
+    internal val focusHistory = FocusHistory(this)
+
     /** The key whose action runs now (newm's notation, "L-s"), or null (a command, the bar, a gesture). */
     internal var runningKey: String? = null
         internal set

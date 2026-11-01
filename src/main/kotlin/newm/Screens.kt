@@ -13,17 +13,18 @@ private val log = Logger("layout")
 // windows, tiled by its layout; the next window opens on a screen near the focused one; the view
 // moves by whole screens. enabled = false: newm's free wall of tiles, as before.
 private val confScreensEnabled = configuredValue("screens.enabled", true)
-private val confWindowsPerScreen = configuredValue("screens.windows_per_screen", 2)
-private val confScreensLayout = configuredValue("screens.layout", "columns")
+private val confWindowsPerScreen = configuredValue("screens.windows_per_screen", 4)
+private val confScreensLayout = configuredValue("screens.layout", "grid")
 private val confMasterRatio = configuredValue("screens.master_ratio", 0.6)
 private val confMasterSide = configuredValue("screens.master_side", "left")
 private val confScreensGaps = configuredValue("screens.gaps", 0)
 private val confOverflow = configuredValue("screens.overflow", "grid")
 private val confPullBack = configuredValue("screens.pull_back", true)
+private val confWalkOntoEmpty = configuredValue("screens.walk_onto_empty", true)
 // screens { dropBelowFrom }: on a "grid" screen a window let go with its middle this far down the
 // screen (0.5..1; more than 1: never) goes below (not in the middle: a small drag changes nothing).
 private val confDropBelowFrom = configuredValue("screens.drop_below_from", 0.6)
-private val confLayoutCycle = configuredValue("screens.cycle", listOf("columns", "rows", "grid", "master", "monocle"))
+private val confLayoutCycle = configuredValue("screens.cycle", listOf("grid", "columns", "rows", "master", "monocle"))
 private val confCustomLayouts = configuredValue<Map<String, Any?>>("screens.custom_layouts", emptyMap())
 
 // screens { windowsUnderBar = false }: the windows are cut at the bars' edge, so nothing of a
@@ -50,6 +51,9 @@ internal object Screens {
     val LAYOUTS = listOf("columns", "rows", "grid", GRID_ROWS, "dwindle", "spiral", "master", "centered-master", "monocle")
 
     fun on(): Boolean = confScreensEnabled()
+
+    /** Super+arrow past the last windows goes onto the empty place there (screens { walkOntoEmpty }). */
+    fun walkOntoEmpty(): Boolean = confWalkOntoEmpty()
 
     /** "grid": the same grid, its rows filled first (2: one above the other; 3: a half above, two quarters below). */
     const val GRID_ROWS = "grid-rows"
@@ -314,6 +318,26 @@ internal fun WorkspaceState.placeOnScreens(screens: List<Screen>) {
             val s = viewStates[h] ?: continue
             if (s.moveOrigin != null || s.scaleOrigin != null) continue
             val r = rects[k]
+            s.i = oi + r.x.toDouble() / uw
+            s.j = oj + r.y.toDouble() / uh
+            s.w = r.width.toDouble() / uw
+            s.h = r.height.toDouble() / uh
+        }
+    }
+    // A window made whole (Super+Z), while its screen's windows and layout are the same: over the others.
+    for (screen in screens) {
+        if (screen.cell == fullscreenCell) continue
+        val key = screenKey(screen)
+        for (h in screen.windows) {
+            val s = viewStates[h] ?: continue
+            if (s.maximized == null) continue
+            if (s.maximized != key) {
+                s.maximized = null
+                continue
+            }
+            if (s.moveOrigin != null || s.scaleOrigin != null) continue
+            val (oi, oj) = Screens.origin(screen.cell)
+            val r = Screens.arrange("monocle", 1, uw, uh)[0]
             s.i = oi + r.x.toDouble() / uw
             s.j = oj + r.y.toDouble() / uh
             s.w = r.width.toDouble() / uw

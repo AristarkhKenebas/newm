@@ -34,7 +34,7 @@ internal fun Layout.gestureProviderCallback(gesture: NewmGesture): Boolean {
     if (o != null && destroyingOverlay !== o) return false
 
     // gestures { on("swipe-4", "down") { ... } }: the configuration's own first, for the way the fingers go.
-    val own = ownGestureBindings(gesture.kind)
+    val own = ownGestureBindings(gesture.kind).let { it + wallSwipeBindings(gesture.kind, it) }
     if (own.isNotEmpty()) {
         log.trace { "...own binding (${own.size} for ${gesture.kind})" }
         GestureChooser(this, gesture, own)
@@ -48,6 +48,16 @@ internal fun Layout.gestureProviderCallback(gesture: NewmGesture): Boolean {
 internal fun Layout.ownGestureBindings(kind: String): List<Map<String, Any?>> = confGestureOn().filter { b ->
     val modifier = b["modifier"] as? String
     b["kind"] == kind && hasModifier(modifier) && !(modifier == null && (kind == "move-1" || kind == "swipe-2"))
+}
+
+// gestures { wallSwipe = "swipe-4" }: those fingers sideways go along the walls, as macOS's spaces
+// (a gesture of the configuration's own for that way, or for any way, goes first; up and down stay newm's own).
+internal fun Layout.wallSwipeBindings(kind: String, own: List<Map<String, Any?>>): List<Map<String, Any?>> {
+    if (kind != confWallSwipe() || !walls.digitsAreWalls() || own.any { it["direction"] == null }) return emptyList()
+    return listOf(
+        mapOf("kind" to kind, "direction" to "left", "action" to { l: Layout -> l.walls.step(1) }),
+        mapOf("kind" to kind, "direction" to "right", "action" to { l: Layout -> l.walls.step(-1) }),
+    )
 }
 
 // newm's own gestures (gesture_bindings): moving and resizing, swiping, zooming, the launcher.

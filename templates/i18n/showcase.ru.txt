@@ -216,8 +216,8 @@ ru: и стрелками: по окнам и дальше по экранам
 en: the window with them, onto the screen that way too
 ru: окно вместе с ними, в том числе на экран в ту сторону
 
-en: what Super+Space goes through
-ru: что перебирает Super+Space
+en: what Super+S goes through
+ru: что перебирает Super+S
 
 en: --- Special workspace: music above the wall -----------------------------------------------------
 ru: --- Особое рабочее место: музыка над стеной -------------------------------------------------
@@ -248,9 +248,6 @@ ru: --- Клавиши ---------------------------------------------------------
 
 en: Super tapped alone: all windows
 ru: одна нажатая Super: все окна
-
-en: the screen's next layout (cycle above)
-ru: следующая раскладка экрана (cycle выше)
 
 en: the music, and back
 ru: музыка, и обратно

@@ -57,6 +57,9 @@ class GesturesSection internal constructor(values: MutableMap<String, Any?>, pri
     /** What a gesture does, said in a small pill while it runs (true). */
     var hints by setting<Boolean>("hints")
 
+    /** The fingers ("swipe-3", "swipe-4", "swipe-5"; "": none) that go along the walls when moved sideways ("swipe-4"). */
+    var wallSwipe by setting<String>("wall_swipe")
+
     /** Touchpad gestures from libinput (Caulis). */
     var enabled: Boolean?
         get() = nested("c")["enabled"] as Boolean?

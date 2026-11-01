@@ -167,12 +167,12 @@ clipboard { enabled = true; size = 80 }
 // --- Layout: screens of four windows --------------------------------------------------------------
 windows {
     newPlacement = "compact"
-    childPlacement = "below"
+    childPlacement = "auto"
 }
 screens {
     windowsPerScreen = 4
     layout = "grid"                          // "columns", "rows", "master", "dwindle", "monocle"
-    cycle = listOf("grid", "columns", "master", "monocle")   // what Super+Space goes through
+    cycle = listOf("grid", "columns", "master", "monocle")   // what Super+S goes through
     masterRatio = 0.6
 }
 
@@ -216,6 +216,7 @@ energy {
 // --- Keys ------------------------------------------------------------------------------------------
 keys {
     bind("Super+Return",          "launch", terminal, description = "Open a terminal")
+    bind("Super+T",               "launch", terminal, description = "Open a terminal")
     bind("Super+D",               "launcher")
     bind("Super+E",               "launch", fileManager, description = "Files")
     bind("Super+B",               "launch", browser, description = "Web browser")
@@ -244,6 +245,7 @@ keys {
     bind("Super+Ctrl+Right",      "window-wider")
     bind("Super+Ctrl+Up",         "window-shorter")
     bind("Super+Ctrl+Down",       "window-taller")
+    bind("Super+Ctrl+Equal",      "even-windows")
     bind("Super+Alt+Left",        "focus-monitor-left")
     bind("Super+Alt+Right",       "focus-monitor-right")
     bind("Super+Alt+Up",          "focus-monitor-up")
@@ -257,22 +259,31 @@ keys {
         val digit = n % 10
         bind("Super+$digit",       "go-to-digit", "$n")
         bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Ctrl+$digit",  "window-to-wall-silent", "$n")
         bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
     }
-    bind("Super+Tab",             "next-window")
+    bind("Super+BracketLeft",     "previous-wall")
+    bind("Super+BracketRight",    "next-wall")
+    bind("Super+Shift+BracketLeft", "column-to-wall-up")
+    bind("Super+Shift+BracketRight", "column-to-wall-down")
 
+    bind("Super+Tab",             "recent-window")
+    bind("Alt+Tab",               "recent-window")
+    bind("Super+Shift+Tab",       "previous-window")
     bind("Super",                 "overview")                  // Super tapped alone: all windows
     bind("Super+U",               "zoom-out")
     bind("Super+N",               "zoom-in")
     bind("Super+Shift+F",         "fit-window")
-    bind("Super+S",               "side-by-side")
 
-    bind("Super+Space",           "next-layout")               // the screen's next layout (cycle above)
     bind("Super+PageDown",        "next-screen")
     bind("Super+PageUp",          "previous-screen")
 
     bind("Super+Q",               "close-window")
+    bind("Alt+F4",                "close-window")
     bind("Super+F",               "fullscreen")
+    bind("Super+Z",               "maximize-window")
+    bind("Super+S",               "next-layout")
+    bind("Super+Space",           "next-keyboard-layout")
     bind("Super+V",               "clipboard")
     bind("Super+Shift+V",         "float")
 

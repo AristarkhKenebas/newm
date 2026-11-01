@@ -72,12 +72,12 @@ private val ACTION_GROUPS: Map<String, KeyHelpGroup> = buildMap {
     group(KeyHelpGroup.PROGRAMS, "terminal", "launch", "launcher", "radial-menu")
     group(
         KeyHelpGroup.WINDOWS, "close-window", "focus-left", "focus-right", "focus-up", "focus-down", "next-window", "previous-window",
-        "go-to-window", "next-in-stack", "move-window-left", "move-window-right", "move-window-up", "move-window-down", "window-narrower",
+        "go-to-window", "recent-window", "maximize-window", "next-in-stack", "move-window-left", "move-window-right", "move-window-up", "move-window-down", "window-narrower",
         "window-wider", "window-shorter", "window-taller", "fullscreen", "float", "swallow", "fit-window",
     )
     group(
         KeyHelpGroup.SCREENS, "side-by-side", "next-screen", "previous-screen", "window-to-next-screen", "window-to-previous-screen",
-        "swap-on-screen", "promote-to-master", "next-layout",
+        "swap-on-screen", "promote-to-master", "next-layout", "even-windows",
     )
     group(
         KeyHelpGroup.MONITORS, "next-monitor", "previous-monitor", "window-to-next-monitor", "window-to-previous-monitor", "focus-monitor-left",
@@ -91,7 +91,7 @@ private val ACTION_GROUPS: Map<String, KeyHelpGroup> = buildMap {
     group(KeyHelpGroup.SCREENSHOTS, "screenshot", "screenshot-screen", "screenshot-window")
     group(KeyHelpGroup.CLIPBOARD, "clipboard")
     group(KeyHelpGroup.SESSION, "key-help", "lock", "reload", "logout", "task-manager", "focus-timer")
-    group(KeyHelpGroup.SYSTEM, "caulis")
+    group(KeyHelpGroup.SYSTEM, "caulis", "next-keyboard-layout")
 }
 
 /** The group of [action] (a [KeyActions] name), or null for a name not known. */

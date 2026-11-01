@@ -22,7 +22,8 @@ internal object NiriPreset {
             "enabled" to true, "gaps" to 16.0, "default_width" to 0.5, "preset_widths" to listOf(1.0 / 3, 0.5, 2.0 / 3),
             "preset_heights" to listOf(1.0 / 3, 0.5, 2.0 / 3), "center_focused" to "never", "always_center_single" to false,
         ),
-        "walls" to mapOf("order" to "stack", "style" to "slide-vertical", "digits" to "walls", "empty_below" to true, "on_other_monitor" to "focus-monitor"),
+        "gestures" to mapOf("wall_swipe" to ""),
+        "walls" to mapOf("back_and_forth" to false, "order" to "stack", "style" to "slide-vertical", "digits" to "walls", "empty_below" to true, "on_other_monitor" to "focus-monitor"),
         // (Half the gap around each window: a gap between two, and with the edge the columns' own half.)
         "view" to mapOf("padding" to 8.0, "corner_radius" to 0.0, "fade" to true),
         "corner_radius" to 0,

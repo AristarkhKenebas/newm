@@ -50,6 +50,8 @@ data class ViewState(
     var slot: Int = 0,
     // Resized by hand on its screen: its part of the screen (0..1), kept while the screen's windows and layout stay the same.
     var sized: PageRect? = null,
+    // Made whole on its screen (Super+Z): the screenKey it was done for; the screen changing ends it.
+    var maximized: Int? = null,
 
     // - In columns (columns { }): its column (-1: none yet), that column's width (a part of the room; more than 1: pixels), whole room, and its own height (0: a share).
     var col: Int = -1,
@@ -286,6 +288,8 @@ class WorkspaceState(
         // by a new window): when the swallower closes, it comes back there, not where it was.
         for (s in viewStates.values) s.swallowed?.let { viewStates[it] }?.let { b -> s.i = b.i; s.j = b.j; s.w = b.w; s.h = b.h }
         var (minI, minJ, maxI, maxJ) = extent().toList()
+        // (screens { walkOntoEmpty }: the view, whole, may stand on the empty place next to the windows.)
+        val walkRoom = if (Screens.on() && Screens.walkOntoEmpty() && size <= 1.0 + 1e-6) 1 else 0
         val minIi = floor(minI)
         val minJi = floor(minJ)
         val maxIi = ceil(maxI)
@@ -296,14 +300,14 @@ class WorkspaceState(
         if (size > iSize) {
             i = minIi + .5 * iSize - .5 * size
         } else {
-            if (i < minIi) i = minIi.toDouble()
-            if (i + size - 1 > maxIi) i = maxIi - size + 1
+            if (i < minIi - walkRoom) i = (minIi - walkRoom).toDouble()
+            if (i + size - 1 > maxIi + walkRoom) i = maxIi + walkRoom - size + 1
         }
         if (size > jSize) {
             j = minJi + .5 * jSize - .5 * size
         } else {
-            if (j < minJi) j = minJi.toDouble()
-            if (j + size - 1 > maxJi) j = maxJi - size + 1
+            if (j < minJi - walkRoom) j = (minJi - walkRoom).toDouble()
+            if (j + size - 1 > maxJi + walkRoom) j = maxJi + walkRoom - size + 1
         }
 
         if (Screens.on()) {

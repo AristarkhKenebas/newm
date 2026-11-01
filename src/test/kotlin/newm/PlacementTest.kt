@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 class PlacementTest {
 
     @BeforeTest
-    fun settings() = Config.loadConfig(emptyMap())
+    fun settings() = Config.loadConfig(mapOf("screens" to mapOf("overflow" to "right", "windows_per_screen" to 2, "layout" to "columns")))
 
     @AfterTest
     fun reset() = Config.loadConfig(emptyMap())
@@ -121,7 +121,7 @@ class PlacementTest {
     private fun screens(vararg s: List<Int>) = s.withIndex().map { (k, w) -> Screen(null, w.toMutableList(), Cell(k, 0)) }.toMutableList()
 
     // (Screens in one line here; the grid: ScreensGridTest.)
-    @BeforeTest fun inLine() = Config.loadConfig(mapOf("screens" to mapOf("overflow" to "right")))
+    @BeforeTest fun inLine() = Config.loadConfig(mapOf("screens" to mapOf("overflow" to "right", "windows_per_screen" to 2, "layout" to "columns")))
     @AfterTest fun usual() = Config.loadConfig(emptyMap())
 
     private fun MutableList<Screen>.shape() = sortedBy { it.cell.col }.map { it.windows.toList() }

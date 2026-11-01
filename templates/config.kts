@@ -5,9 +5,9 @@
 // before stay until it is fixed. Lines starting with // are notes or settings turned off:
 // remove the // in front of a setting to use it.
 //
-// newm in short: windows are tiles on an endless wall. The screen shows a part of the wall —
-// zoom out (Logo+u, four fingers up) to see more of it, in (Logo+n) to see less. A new window
-// opens right of the one you are in. Logo alone shows everything (the overview).
+// newm in short: a digit chooses a wall, a wall is a big canvas of screens, windows arrange
+// themselves on a screen, four to a screen, and Logo with an arrow walks over the canvas as over a
+// map: with Shift the window comes along, with Ctrl it changes size. Logo alone shows everything.
 //
 // The guide: https://github.com/AristarkhKenebas/newm/blob/master/docs/en/README.md
 // Every setting: https://github.com/AristarkhKenebas/newm/blob/master/docs/en/settings.md
@@ -212,7 +212,7 @@ panels {
         theme = "auto"                      // "auto" (follows light or dark), "light", "dark"
         fontSize = 13
         // font = "Inter"
-        left = listOf("window")             // also "wall": a small map of your wall; "media", "cpu", "memory", "temperature", "screens", "weather"
+        left = listOf("wall", "window")     // "wall": the walls' numbers and a small map of yours; also "media", "cpu", "memory", "temperature", "screens", "weather"
         center = listOf("clock")
         right = listOf("tray", "layout", "bluetooth", "network", "volume", "battery", "notifications", "power")
         // systemGraph = listOf("cpu", "memory")   // a small graph beside these modules' numbers, when placed
@@ -304,7 +304,7 @@ screenshots {
 // --- Input ----------------------------------------------------------------------------------
 
 keyboard {
-    // Unset: the system's layouts (with Alt+Shift switching). Your own:
+    // Unset: the system's layouts (Super+Space or Alt+Shift switch them). Your own:
     // layouts = "us,ru"
     // options = "grp:alt_shift_toggle"     // Alt+Shift switches; "grp:caps_toggle": Caps Lock
     // numLock = true                       // Num Lock on from the start
@@ -327,8 +327,9 @@ mouse {
     // moveButton = "left"; resizeButton = "right"
 
     // Any button or wheel, with any keys. `newm cmd input watch` says what each button is called.
-    // Usual ones, without a line here: Super + side wheel goes along the screens (with Shift the
-    // window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
+    // Usual ones, without a line here: Super + the wheel goes along the screens (with Shift the window goes along,
+    // with Ctrl the view comes nearer or goes further); Super + its click makes the window whole; Super + side wheel
+    // goes along the screens (with Shift the window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
     // defaults = false                     // none of these usual ones
     // bind("Super+WheelClick", "overview")
     // bind("ThumbBack", "launch", "foot", pass = true)   // the program gets the press as well
@@ -353,12 +354,13 @@ mouse {
 // --- Gestures (touchpads) ----------------------------------------------------------------------
 
 gestures {
-    // Three fingers move over the wall, four zoom (up and down), five open the launcher,
+    // Three fingers move over the wall, four zoom (up and down) and go along the walls (sideways), five open the launcher,
     // Logo with one finger moves a window and with two resizes it.
     // bind(GestureAction.SWIPE, null, "swipe-3")                    // move over the wall
     // bind(GestureAction.SWIPE_TO_ZOOM, null, "swipe-4")            // up and down: zoom
     // bind(GestureAction.MOVE_RESIZE, "L", "move-1", "swipe-2")     // Logo + fingers: move, resize
     // bind(GestureAction.LAUNCHER, null, "swipe-5")
+    // wallSwipe = "swipe-4"                                         // the fingers that go along the walls sideways ("": none)
     hints = true                                                     // what a gesture does, shown at the bottom while it runs
     // lpInertia = 0.8                                               // smoother (and slower) feel
     // Gestures of your own: the way the fingers go first decides; other ways stay newm's own.
@@ -372,16 +374,22 @@ gestures {
 // Where windows open.
 windows {
     newPlacement = "compact"                // next to yours, the wall kept compact, nothing moves; "right-of-focused", "beside-focused", "end", "original" (newm's)
-    childPlacement = "below"                // a dialog or a photo viewer: "below" its window, "right", "over" (floating, as newm)
+    childPlacement = "auto"                 // a dialog floats over its window, a photo viewer goes below it; or "below", "right", "over" (floating, as newm)
     returnFocusToParent = true              // closing it gives the focus back to its window
+    // focusAfterClose = "recent"           // a window closing: the window of its screen you were in before; "nearest": the nearest
+    // focusRemembers = true                // of several windows that way, a key goes to the one you were in last
     // childBySameApp = true                // a window of the focused program without a parent (Telegram's viewer) is its child
     // childBySameAppExcept = listOf("foot", "kitty", "firefox")   // but not for these: their windows are their own
 }
 
 // The wall in whole screens: each screen holds a few windows, the next one opens on the next screen.
 screens {
-    windowsPerScreen = 2                    // how many windows share a screen (4: as Hyprland's quarters)
-    layout = "columns"                      // "rows", "grid" (halves, quarters), "master" (as i3), "dwindle", "monocle"
+    windowsPerScreen = 4                    // how many windows share a screen; the next opens a new screen
+    layout = "grid"                         // whole, halves, quarters; or "columns", "rows", "master" (as i3), "dwindle", "monocle"
+    // walkOntoEmpty = true                 // Logo+arrow with no window that way: one step onto an empty screen, a new window opens there
+    // walkHint = true                      // a short line says so
+    // layoutHint = true                    // a screen's new layout is named for a moment
+    // maximizeEndsOnFocus = true           // Logo+Z ends by itself when a neighbour on the screen gets the focus
     // masterRatio = 0.6                    // the master's share ("master")
     // masterSide = "left"                  // "right", "top", "bottom"
     // gaps = 0                             // more room between windows, pixels
@@ -390,7 +398,7 @@ screens {
     // pullBack = true                      // a window closing: the gap it leaves is closed
     // pullBackMode = "compact"             // a neighbouring screen that fits moves in; "shift": every next screen moves up
     // windowsUnderBar = false              // true: the wall goes on under the bar, as newm
-    // cycle = listOf("columns", "rows", "grid", "master", "monocle")   // what Super+Space goes through
+    // cycle = listOf("grid", "columns", "rows", "master", "monocle")   // what Super+S goes through
     // enabled = false                      // newm's free wall of tiles instead
 }
 
@@ -466,6 +474,7 @@ view {
 // Numbered walls, as Hyprland's workspaces (Super+digit). All of it can stay as it is:
 // walls {
 //     digits = "walls"                     // "screens": a digit is a screen of the wall you are on
+//     backAndForth = true                  // the digit of this wall: back to the wall before
 //     onOtherMonitor = "focus-monitor"     // a wall another monitor has: "bring-here", "swap"
 //     style = "slide"                      // "slide-vertical", "fade", "slide-fade", "none"
 // }
@@ -532,13 +541,14 @@ energy {
 keys {
     // Programs
     bind("Super+Return",          "launch", terminal, description = "Open a terminal")
+    bind("Super+T",               "launch", terminal, description = "Open a terminal")
     bind("Super+D",               "launcher")                  // find and start a program
     bind("Ctrl+Shift+Escape",     "task-manager")              // processes, end task; also "task manager" in the launcher
     // bind("Super+D",            "launch", menu)              // your own launcher instead
     bind("Super+E",               "launch", fileManager, description = "Files")
     bind("Super+B",               "launch", browser, description = "Web browser")
 
-    // Going around: the window beside
+    // Going around: the window beside; past the last window, an empty screen
     bind("Super+H",               "focus-left")
     bind("Super+J",               "focus-down")
     bind("Super+K",               "focus-up")
@@ -547,18 +557,17 @@ keys {
     bind("Super+Down",            "focus-down")
     bind("Super+Up",              "focus-up")
     bind("Super+Right",           "focus-right")
-    bind("Super+Tab",             "next-window")
-    bind("Super+Shift+Tab",       "previous-window")
-    bind("Super+T",               "next-in-stack")             // windows on the same tiles
 
     // Seeing more or less of the wall
+    bind("Super+Tab",             "recent-window")  // back to the window before, wherever it is
+    bind("Alt+Tab",               "recent-window")
+    bind("Super+Shift+Tab",       "previous-window")
     bind("Super",                 "overview")                  // Super tapped alone: all windows
     bind("Super+Minus",           "zoom-out")                  // see more
     bind("Super+Equal",           "zoom-in")                   // see fewer
     bind("Super+U",               "zoom-out")
     bind("Super+N",               "zoom-in")
-    bind("Super+Shift+F",         "fit-window")                // the window fills the screen
-    bind("Super+S",               "side-by-side")              // two windows side by side, and back
+    bind("Super+Shift+F",         "fit-window")                // the view exactly on the window's screen
 
     // Moving a window on the wall
     bind("Super+Shift+H",         "move-window-left")
@@ -570,9 +579,8 @@ keys {
     bind("Super+Shift+Up",        "move-window-up")
     bind("Super+Shift+Right",     "move-window-right")
 
-    // Screens: a few windows each
-    bind("Super+Space",           "next-layout")               // the screen's next layout
-    bind("Super+Shift+Space",     "swap-on-screen")            // the window changes places with the next one
+    // Screens: up to four windows each
+    // bind("Super+Shift+Space",  "swap-on-screen")            // the window changes places with the next one
     bind("Super+Ctrl+Return",     "promote-to-master")         // the window becomes the screen's master
     bind("Super+PageDown",        "next-screen")
     bind("Super+PageUp",          "previous-screen")
@@ -588,14 +596,20 @@ keys {
     bind("Super+Ctrl+Right",      "window-wider")
     bind("Super+Ctrl+Up",         "window-shorter")
     bind("Super+Ctrl+Down",       "window-taller")
+    bind("Super+Ctrl+Equal",      "even-windows")  // the screen's windows in even shares again
 
     // Windows
     bind("Super+Q",               "close-window")
+    bind("Alt+F4",                "close-window")
     // bind("Super+Backspace",    "close-window")              // close with Super+Backspace too
     bind("Super+F",               "fullscreen")
+    bind("Super+Z",               "maximize-window")  // the window on its whole screen, the bar still there, and back
+    bind("Super+S",               "next-layout")  // the screen's next layout
+    bind("Super+Space",           "next-keyboard-layout")  // the keyboard's next layout (with grp:win_space_toggle above: unbind this)
     bind("Super+V",               "clipboard")                 // the clipboard's history
     bind("Super+Shift+V",         "float")                     // the window floats, and back
     // bind("Super+W",            "swallow")                   // the terminal hides behind what it started
+    // bind("Super+Alt+T",        "next-in-stack")             // windows on the same tiles (the free wall)
 
     // Monitors: each has a wall of its own
     bind("Super+Alt+Left",        "focus-monitor-left")
@@ -611,8 +625,13 @@ keys {
         val digit = n % 10
         bind("Super+$digit",       "go-to-digit", "$n")
         bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Ctrl+$digit",  "window-to-wall-silent", "$n")  // the window goes there, you stay
         bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
     }
+    bind("Super+BracketLeft",     "previous-wall")
+    bind("Super+BracketRight",    "next-wall")
+    bind("Super+Shift+BracketLeft", "column-to-wall-up")
+    bind("Super+Shift+BracketRight", "column-to-wall-down")
     // bind("Super+Period",       "next-monitor")
     // bind("Super+Shift+Period", "window-to-next-monitor")
 

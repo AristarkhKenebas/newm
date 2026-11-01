@@ -66,12 +66,16 @@ The usual ones, without any line of yours:
 
 | Combination | What |
 |---|---|
+| Super + `WheelUp` / `WheelDown` | previous and next screen (150 ms apart) |
+| Super+Shift + `WheelUp` / `WheelDown` | the window onto the previous or next screen |
+| Super+Ctrl + `WheelUp` / `WheelDown` | the view nearer and further |
+| Super + `WheelClick` | the window on its whole screen, and back |
 | Super + `WheelLeft` / `WheelRight` | previous and next screen (150 ms apart: a free-spinning wheel does not race) |
 | Super+Shift + `WheelLeft` / `WheelRight` | the window onto the previous or next screen |
 | Super+Ctrl + `WheelLeft` / `WheelRight` | the window narrower or wider |
 | Super + `ThumbBack` / `ThumbForward` | previous and next wall |
 
-Alone, the side wheel scrolls in the program and the thumb buttons go back and forward in it.
+Alone, the wheels scroll in the program and the thumb buttons go back and forward in it.
 
 In config.json and config.lua the same under `mouse.bindings`: an action alone, or a table.
 

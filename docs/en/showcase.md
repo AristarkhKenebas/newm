@@ -32,7 +32,7 @@ Saved, it applies at once. Every line has a note saying what it does and what el
   windows and screen corners, windows without the focus a touch see-through.
 - **A special workspace for music**: the player opens hidden above the wall; Super+M shows it
   over a dimmed, blurred wall (Super+Ctrl+M also starts it — Kotlin code in a key).
-- **Screens** of four windows each in a grid, with a cycle of layouts on Super+Space; Super+arrows go across windows and screens, Super+Shift+arrows move the window.
+- **Screens** of four windows each in a grid, with a cycle of layouts on Super+S; Super+arrows go across windows and screens, Super+Shift+arrows move the window.
 - **A fuller bar**: the launcher's button, a small map of your wall, the window, the clock, and a
   module of its own (the processor's load; a click opens btop).
 - **A start in style**: dark until newm is ready, a slow fade, a sound; programs started with

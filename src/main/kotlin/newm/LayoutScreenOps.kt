@@ -118,6 +118,8 @@ fun Layout.promoteToMaster() = onScreens("master") { view, _, _, screens, k ->
 
 /** The focused window's screen takes the next layout of screens { cycle } (or [name]). */
 fun Layout.nextScreenLayout(name: String? = null) {
+    // (Without screens: the free wall's two windows side by side.)
+    if (!Screens.on()) { if (name == null && !Columns.on()) sideBySide(); return }
     val view = findFocusedView()
     if (view == null) {
         // (No window: the screen in view.)
@@ -127,6 +129,7 @@ fun Layout.nextScreenLayout(name: String? = null) {
         animateTo({ s ->
             val next = s.workspaceState(ws).copy()
             next.pageLayouts[cell] = name ?: Screens.nextLayout(Screens.layoutOf(next, cell))
+            sayLayout(next.pageLayouts.getValue(cell))
             null to s.settingWorkspaceState(ws, next)
         }, "windowsMove")
         return
@@ -134,6 +137,7 @@ fun Layout.nextScreenLayout(name: String? = null) {
     onScreens("layout") { _, _, _, screens, k ->
         val layout = name ?: Screens.nextLayout(Screens.layoutOf(screens[k]))
         screens[k].layout = layout
+        sayLayout(layout)
         log.info { "The screen at ${screens[k].cell}: layout $layout" }
         true
     }

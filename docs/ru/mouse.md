@@ -66,6 +66,10 @@ mouse {
 
 | Сочетание | Что |
 |---|---|
+| Super + `WheelUp` / `WheelDown` | предыдущий и следующий экран (с промежутком 150 мс) |
+| Super+Shift + `WheelUp` / `WheelDown` | окно на предыдущий или следующий экран |
+| Super+Ctrl + `WheelUp` / `WheelDown` | вид ближе и дальше |
+| Super + `WheelClick` | окно на весь свой экран, и обратно |
 | Super + `WheelLeft` / `WheelRight` | предыдущий и следующий экран (раз в 150 мс: свободно крутящееся колесо не проскочит всё) |
 | Super+Shift + `WheelLeft` / `WheelRight` | окно на предыдущий или следующий экран |
 | Super+Ctrl + `WheelLeft` / `WheelRight` | окно уже или шире |
