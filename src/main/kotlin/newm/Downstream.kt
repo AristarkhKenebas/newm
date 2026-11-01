@@ -246,7 +246,8 @@ abstract class Animate<T> {
 
     private fun safely(curve: dev.caulis.core.Curve, time: Double): Double = try {
         curve.at(time)
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        dev.caulis.log.Logger("layout").warn("Your animation's curve failed (a straight line instead): $e")
         time
     }
 
