@@ -184,7 +184,9 @@ object ShaderWallpapers {
      * of the change (walls { holdWallpaper }).
      */
     fun hold(layout: Layout, on: Boolean) {
-        holding = on && confHoldWallpaper()
+        val next = on && confHoldWallpaper()
+        if (next == holding) return
+        holding = next
         layout.caulis.desktop.wallpaperShadersPaused = paused || holding
     }
 
@@ -200,6 +202,7 @@ object ShaderWallpapers {
         if (pause != paused) {
             paused = pause
             log.info { if (pause) "The wallpaper stands still (nobody there)" else "The wallpaper moves again" }
+            desktop.wallpaperShadersPaused = pause || holding
         }
         // (In case a change of wall ended without saying so.)
         hold(layout, layout.walls.sliding)
