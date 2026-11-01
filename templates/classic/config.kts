@@ -40,6 +40,7 @@ panels {
         center = listOf("clock")
         right = listOf("tray", "layout", "bluetooth", "network", "volume", "battery", "notifications", "power")
         clock = "EEE d MMM  HH:mm"
+        date = ""
     }
     lock { preset = "card"; showAvatar = true; fieldShape = "pill" }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -149,8 +150,14 @@ internal fun Panels.LockScreen() {
             delay(200)
         }
     }
+    // The field learns of a new text only when it is drawn anew: until then its keys go on from what it had, so
+    // a key typed right after Enter would bring back the password just sent, and the next Enter send it with the key.
+    val sentOff = remember { SentPassword() }
     fun submit() {
-        if (submitPassword(password, faillock)) password = ""
+        if (submitPassword(password, faillock)) {
+            sentOff.text = password
+            password = ""
+        }
     }
     val c = lockColors()
     val panelText = c.text
@@ -215,8 +222,10 @@ internal fun Panels.LockScreen() {
                     }
                     Box(contentAlignment = Alignment.Center) {
                     if (password.isEmpty() && confLockPlaceholder().isNotEmpty()) BasicText(confLockPlaceholder(), style = message)
+                    // (Here: this part is drawn anew with each new text, the field with it.)
+                    SideEffect { sentOff.text = null }
                     BasicTextField(
-                        password, { password = it },
+                        password, { password = sentOff.without(it) },
                         Modifier.width(confLockFieldWidth().coerceIn(80.0, 1200.0).dp).focusRequester(focus)
                             .then(if (underline) Modifier.drawBehind { val w = confLockFieldBorderWidth().coerceAtLeast(1.0).toFloat() * density; drawLine(fieldBorder, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), w) }
                             else if (confLockFieldBorderWidth() > 0.0) Modifier.border(confLockFieldBorderWidth().dp, fieldBorder, fieldShape) else Modifier)

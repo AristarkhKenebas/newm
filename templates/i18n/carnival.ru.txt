@@ -1,0 +1,167 @@
+# The notes of carnival/config.kts in Russian (see config.ru.txt).
+
+en: newm — carnival: loud colours, a live wallpaper and windows that bounce a little.
+ru: newm — carnival: громкие цвета, живые обои и слегка пружинящие окна.
+
+en: Blobs of pink, turquoise and yellow melt into each other and rest when you do. Cheap for what
+ru: Капли, розовые, бирюзовые и жёлтые, перетекают друг в друга и замирают вместе с вами. Дёшево для такого
+
+en: it is (half the pixels, 20 frames a second, 8 on battery, still after a minute), but it does use the GPU.
+ru: зрелища (половина пикселей, 20 кадров в секунду, 8 от батареи, замирает через минуту), но видеокарту использует.
+
+en: To use it: move this file to ~/.config/newm/config.kts (keep your own as config.kts.bak) and save.
+ru: Как включить: переместите этот файл в ~/.config/newm/config.kts (свой сохраните как config.kts.bak) и сохраните.
+
+en: The other ready ones: docs/en/templates.md.
+ru: Другие готовые: docs/ru/templates.md.
+
+en: a moving wallpaper, drawn by the GPU
+ru: движущиеся обои, рисует видеокарта
+
+en: half the pixels each way: a quarter of the work
+ru: половина пикселей по каждой стороне: четверть работы
+
+en: still after so many seconds without input
+ru: замирает через столько секунд без ввода
+
+en: a gradient, written as Hyprland's col.active_border
+ru: градиент, записанный как col.active_border в Hyprland
+
+en: a little past and back
+ru: чуть дальше и обратно
+
+en: "columns", "rows", "master", "dwindle", "monocle"
+ru: "columns", "rows", "master", "dwindle", "monocle"
+
+en: The programs you use (the keys below start them).
+ru: Программы, которыми вы пользуетесь (их запускают клавиши ниже).
+
+en: $TERMINAL, else the first installed
+ru: $TERMINAL, иначе первый установленный
+
+en: Super+E
+ru: Super+E
+
+en: Super+B
+ru: Super+B
+
+en: Programs
+ru: Программы
+
+en: find and start a program
+ru: найти и запустить программу
+
+en: processes, end task; also "task manager" in the launcher
+ru: процессы, снять задачу; также "task manager" в лаунчере
+
+en: your own launcher instead
+ru: свой лаунчер вместо него
+
+en: Going around: the window beside
+ru: По сторонам: соседнее окно
+
+en: back to the window before, wherever it is
+ru: назад к прежнему окну, где бы оно ни было
+
+en: Seeing more or less of the wall
+ru: Видеть больше или меньше стены
+
+en: Super tapped alone: all windows
+ru: одна нажатая Super: все окна
+
+en: see more
+ru: видеть больше
+
+en: see fewer
+ru: видеть меньше
+
+en: the window fills the screen
+ru: окно заполняет экран
+
+en: Moving a window on the wall
+ru: Двигать окно по стене
+
+en: Screens: a few windows each
+ru: Экраны: по несколько окон на каждом
+
+en: the screen's next layout
+ru: следующая раскладка экрана
+
+en: the keyboard's next layout (with grp:win_space_toggle above: unbind this)
+ru: следующая раскладка клавиатуры (если выше grp:win_space_toggle: уберите эту строку)
+
+en: the window becomes the screen's master
+ru: окно становится главным на экране
+
+en: Its size (on screens: within its screen; else in tiles, one tile: a screen at zoom 1)
+ru: Его размер (на экранах — в пределах своего экрана; иначе в плитках, одна плитка: экран при масштабе 1)
+
+en: the screen's windows in even shares again
+ru: окна экрана снова ровными долями
+
+en: Windows
+ru: Окна
+
+en: close with Super+Backspace too
+ru: закрывать и по Super+Backspace
+
+en: the window on its whole screen, the bar still there, and back
+ru: окно на весь свой экран, панель видна, и обратно
+
+en: the clipboard's history
+ru: история буфера обмена
+
+en: the window floats, and back
+ru: окно плавает и обратно
+
+en: the terminal hides behind what it started
+ru: терминал прячется за запущенное из него
+
+en: Monitors: each has a wall of its own
+ru: Мониторы: у каждого своя стена
+
+en: it keeps its size
+ru: размер сохраняется
+
+en: Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
+ru: Стены: на каждую цифру своя, как воркспейсы Hyprland; Super+0 это стена 10 (walls { digits = "screens" } выше: экран этой стены)
+
+en: the window goes there
+ru: окно уходит туда
+
+en: the window goes there, you stay
+ru: окно идёт туда, вы остаётесь
+
+en: that wall onto this monitor
+ru: та стена на этот монитор
+
+en: Special workspaces: a layer above the wall (see specialWorkspace above)
+ru: Особые рабочие пространства: слой над стеной (см. specialWorkspace выше)
+
+en: The session
+ru: Сеанс
+
+en: these keys
+ru: эти клавиши
+
+en: load this file again
+ru: загрузить этот файл заново
+
+en: The laptop's keys (they work on the lock screen too)
+ru: Клавиши ноутбука (работают и на экране блокировки)
+
+en: Screenshots, as Windows has them
+ru: Снимки экрана, как в Windows
+
+en: choose a part, a window or the screen
+ru: выбрать область, окно или экран
+
+en: A Hyprland-like set, ready to use: remove the // in front of the lines you want.
+ru: Набор как в Hyprland, готовый к использованию: уберите // перед нужными строками.
+
+en: a key of newm's taken away
+ru: клавиша newm убрана
+
+en: Or with code of your own inside { }:
+ru: Или со своим кодом внутри { }:
+

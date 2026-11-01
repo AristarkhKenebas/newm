@@ -14,12 +14,12 @@ private val confOnOtherMonitor = configuredValue("walls.on_other_monitor", "focu
 private val confBackAndForth = configuredValue("walls.back_and_forth", true)
 private val confFollowWindow = configuredValue("walls.follow_window", true)
 private val confForgetEmpty = configuredValue("walls.forget_empty", true)
-private val confKeep = configuredValue<List<Int>>("walls.keep", emptyList())
+internal val confKeep = configuredValue<List<Int>>("walls.keep", emptyList())
 private val confStyle = configuredValue("walls.style", "slide")
 private val confGap = configuredValue("walls.gap", 0)
 private val confFadeTo = configuredValue("walls.slide_fade", 0.0)
 private val confWallSuspendAfter = configuredValue("walls.suspend_after", 1.0)
-private val confOnMonitorGone = configuredValue("walls.on_monitor_gone", "keep-wall")
+internal val confOnMonitorGone = configuredValue("walls.on_monitor_gone", "keep-wall")
 private val confHideSpecial = configuredValue("walls.hide_special", false)
 internal val confWallOrder = configuredValue("walls.order", "numbers")
 internal val confBarShows = configuredValue("walls.bar_shows", "both")
@@ -39,7 +39,7 @@ private val confOpenBelow = configuredValue("walls.empty_below", true)
  */
 internal class Walls(internal val wm: Layout) {
     val hidden = LinkedHashMap<Int, Workspace>()
-    private val slides = LinkedHashMap<Int, WallSlide>()
+    internal val slides = LinkedHashMap<Int, WallSlide>()
 
     // Walls that left in the overview, sliding away: out of it once out of sight, or their windows
     // would grow to their full size on the way.
@@ -52,7 +52,7 @@ internal class Walls(internal val wm: Layout) {
 
     /** Counted up when a wall is made or forgotten (an animation's final state made before is brought up to date). */
     var version = 0
-        private set
+        internal set
 
     /** Super+digit is a wall of its own (walls { digits = "walls" }), else a screen of this wall. */
     fun digitsAreWalls(): Boolean = when (val d = confDigits()) {
@@ -480,7 +480,7 @@ internal class Walls(internal val wm: Layout) {
         return n
     }
 
-    private fun isEmpty(wall: Workspace): Boolean =
+    internal fun isEmpty(wall: Workspace): Boolean =
         wm.state.workspaceStates[wall.handle]?.let { s -> s.viewStates.keys.all { h -> wm.viewByHandle(h)?.isPanel() == true } } ?: true
 
     /** The hidden walls with nothing on them go (walls { forgetEmpty, keep }): their numbers are free again. */
@@ -538,57 +538,6 @@ internal class Walls(internal val wm: Layout) {
     // --- monitors --------------------------------------------------------------------------------
 
     internal fun monitorOf(wall: Workspace): Monitor? = wall.outputs.firstOrNull { it != null }
-
-    /**
-     * The monitors changed: [before] were the walls shown, [wm.workspaces] the new ones (their
-     * handles matched where a monitor stayed). A wall that lost its monitor lies hidden on another,
-     * remembering it (walls { onMonitorGone = "merge" }: its windows join the first monitor's); a
-     * wall whose monitor came back shows there again. Nothing is on its way any more.
-     */
-    fun monitorsChanged(before: List<Workspace>) {
-        slides.clear()
-        val keep = confOnMonitorGone() != "merge"
-        val now = wm.workspaces
-        val first = now.firstOrNull { it.outputs.any { o -> o != null } } ?: return
-        if (keep) for (wall in before) {
-            if (now.any { it.handle == wall.handle }) continue
-            if (isEmpty(wall) && wall.wallNumber !in confKeep()) continue
-            hidden[wall.handle] = wall
-            log.info { "Wall ${wall.wallNumber}: its monitor ${wall.home} is gone, hidden on ${first.home ?: first.outputs.firstOrNull()?.name}" }
-        }
-        // Each monitor: a number of its own; one coming back shows its wall.
-        for (w in now) {
-            w.home = w.home ?: monitorOf(w)?.name
-            if (w.wallNumber == 0) w.wallNumber = -1
-        }
-        for (w in now) {
-            if (w.wallNumber > 0) continue
-            val back = hidden.values.firstOrNull { it.home != null && it.home == monitorOf(w)?.name && now.none { n -> n.handle == it.handle } }
-            if (back != null) {
-                log.info { "Monitor ${back.home} is back: wall ${back.wallNumber} shows there again" }
-                hidden.remove(back.handle)
-                w.handle = back.handle
-                w.wallNumber = back.wallNumber
-                w.focusViewHint = back.focusViewHint
-            } else {
-                w.wallNumber = 0
-                w.wallNumber = freeNumberBesides(now)
-            }
-        }
-        // The hidden ones on the monitors there are now, at their sizes.
-        for (wall in hidden.values) {
-            val on = now.firstOrNull { monitorOf(it)?.name == wall.home } ?: first
-            wall.takeGeometry(on.geometry())
-        }
-        version++
-    }
-
-    private fun freeNumberBesides(walls: List<Workspace>): Int {
-        val used = (walls + hidden.values).map { it.wallNumber }.toSet()
-        var n = 1
-        while (n in used) n++
-        return n
-    }
 
     // --- being seen ------------------------------------------------------------------------------
 

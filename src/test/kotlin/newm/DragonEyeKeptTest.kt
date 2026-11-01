@@ -115,6 +115,10 @@ class DragonEyeKeptTest {
         val mine = t.onLoop { ShaderWallpapers.forMonitor(ShaderWallpapers.shader(t.layout, "dragon-eye")!!, t.caulis.desktop.monitors[0]) }.movingArea
         assertEquals(MovingArea(0.1, 0.1, 0.2, 0.2, 4, 13.0, 0.7), mine)
         assertNotNull(a.quietArea, "between blinks only the opening")
+        assertEquals(listOf(600.0, 0.3, 2.0), listOf(a.keptSeconds, a.settleSeconds, a.maxKeptSize))
+        Config.loadConfig(settings + ("background" to (settings["background"] as Map<String, Any?> + mapOf("kept_seconds" to 30.0, "settle_seconds" to 1.0, "max_kept_size" to 3.0))))
+        val kept = assertNotNull(t.onLoop { ShaderWallpapers.forMonitor(ShaderWallpapers.shader(t.layout, "dragon-eye")!!, t.caulis.desktop.monitors[0]) }.movingArea)
+        assertEquals(listOf(30.0, 1.0, 3.0), listOf(kept.keptSeconds, kept.settleSeconds, kept.maxKeptSize))
     }
 
     @Test

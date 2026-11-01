@@ -26,10 +26,10 @@ class TemplatesTest {
 
     @Test
     fun `each compiles and its notes have their words in every language`() {
-        for (name in listOf("light", "bare", "calm", "classic", "glacier", "dawn", "drift", "plain", "ribbon", "harbor")) {
+        for (name in listOf("light", "bare", "calm", "classic", "glacier", "dawn", "drift", "plain", "ribbon", "harbor", "monk", "voyage", "vista", "carnival")) {
             val source = text(name)
             run(source)
-            for (language in TemplateText.LANGUAGES) {
+            for (language in TemplateText.languagesOf(name)) {
                 val table = TemplateText.table(language, name)
                 val notes = TemplateText.notes(source)
                 assertEquals(emptyList(), notes.filter { it !in table }, "$name: notes without words in $language")
@@ -73,7 +73,7 @@ class TemplatesTest {
         val keysOf = { source: String -> Regex("""(?m)^\s*bind\("([^"]+)"""").findAll(source).map { it.groupValues[1] }.toSet() }
         val all = keysOf(text("."))
         assertTrue(all.size > 60, "the default has its keys")
-        for (name in listOf("dawn", "drift", "plain", "ribbon", "harbor")) {
+        for (name in listOf("dawn", "drift", "plain", "ribbon", "harbor", "monk", "voyage", "vista", "carnival")) {
             val source = text(name)
             assertEquals(emptySet(), all - keysOf(source), "$name: keys of the default")
             assertTrue("/home/" !in source && "\"/" !in source.substringBefore("\nkeys {"), "$name: no absolute paths")
@@ -85,6 +85,12 @@ class TemplatesTest {
         assertTrue("path" !in plain && "shader" !in plain && "gradient" in plain, "the plain one has no picture")
         @Suppress("UNCHECKED_CAST") val dock = run(text("harbor"))["dock"] as Map<String, Any?>
         assertEquals(true, dock["enabled"])
+        @Suppress("UNCHECKED_CAST") val carnival = run(text("carnival"))["background"] as Map<String, Any?>
+        assertTrue((carnival["fps"] as Int) <= 20 && carnival["resolution"] == 0.5 && (carnival["pause_after"] as Int) > 0, "the live one is cheap")
+        for (name in listOf("monk", "voyage")) {
+            @Suppress("UNCHECKED_CAST") val animations = run(text(name))["animations"] as Map<String, Any?>
+            assertEquals("none", animations["preset"], name)
+        }
     }
 
     @Test

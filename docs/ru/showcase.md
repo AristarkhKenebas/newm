@@ -14,7 +14,7 @@ cp showcase/config.kts config.kts
 После сохранения она сразу применяется. У каждой строки есть заметка: что она делает и чем ещё
 может быть.
 
-![Витрина: Jadefire, обои dragon-eye, прозрачные терминалы](../assets/desktop.png)
+![Витрина: Jadefire, обои dragon-eye, прозрачные терминалы](../assets/shots/jadefire.jpg)
 
 ## Что она включает
 
@@ -42,7 +42,7 @@ cp showcase/config.kts config.kts
 
 | Обзор (одна Logo) | Лаунчер (Super+D) |
 |---|---|
-| ![Все окна над глазом](../assets/overview.png) | ![Лаунчер в Jadefire](../assets/launcher.png) |
+| ![Все окна над глазом](../assets/shots/overview.jpg) | ![Лаунчер в Jadefire](../assets/shots/jadefire-launcher.jpg) |
 
 ## Обои
 

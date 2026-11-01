@@ -15,7 +15,8 @@
 `config.json` рядом с `config.kts` не читается, и карточка говорит об этом.
 
 Имена — как в [Все настройки](settings.md), в snake_case: `cornerRadius` — это
-`corner_radius`, `topBar` — `top_bar`.
+`corner_radius`, `topBar` — `top_bar`. В `animations` анимации сохраняют имена в camelCase
+(`windowsIn`, как в Hyprland), а единственная настройка из двух слов работает в обоих видах: `keepSpeed` и `keep_speed`.
 
 **Файл в любом формате — это вся конфигурация.** То, чего в нём нет, берёт встроенное значение
 newm, а оно не всегда совпадает со стартовым `config.kts`: без таблицы `keys` клавиш нет

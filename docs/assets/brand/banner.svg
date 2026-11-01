@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 640" width="1280" height="640">
-  <title>newm: an endless wall of windows, made for touchpads</title>
+  <title>newm: your windows arrange themselves, you just walk around</title>
   <!-- The repository's banner and social preview. The picture is the dragon-eye wallpaper
        (banner-art.jpg); the text is plain text in Inter. To make the PNG:
        rsvg-convert banner.svg -o banner.png -->
@@ -20,8 +20,8 @@
   <image xlink:href="logo.svg" x="760" y="120" width="104" height="104"/>
   <text x="888" y="212" font-family="Inter, sans-serif" font-weight="800" font-size="96" letter-spacing="-3" fill="url(#word)">newm</text>
   <text font-family="Inter, sans-serif" font-size="32" font-weight="500" fill="#e8f0ea">
-    <tspan x="768" y="296">An endless wall of windows,</tspan>
-    <tspan x="768" y="338">made for touchpads.</tspan>
+    <tspan x="768" y="296">Windows arrange themselves.</tspan>
+    <tspan x="768" y="338">You just walk around.</tspan>
   </text>
   <text x="768" y="392" font-family="Inter, sans-serif" font-size="21" fill="#a3b5aa">Wayland compositor on Caulis · Kotlin/JVM</text>
   <text x="768" y="456" font-family="Inter, sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#f2b33d">JADEFIRE</text>

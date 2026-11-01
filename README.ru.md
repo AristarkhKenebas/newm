@@ -1,103 +1,85 @@
 <div align="center">
 
-<img src="docs/assets/brand/banner.png" alt="newm — бесконечная стена из окон, сделанная для тачпада" width="100%">
+<img src="docs/assets/brand/banner.png" alt="newm — ваши окна на большом холсте, в одной цифре от вас" width="100%">
 
 # <img src="docs/assets/brand/logo.svg" alt="" height="40" align="center"> newm
 
-**Бесконечная стена из окон, сделанная для тачпада.**
+**Окна раскладываются сами. Вы просто ходите между ними.**
 
-[English](README.md) · **Русский**
+[English](README.md) · **Русский** · [Deutsch](docs/de/getting-started.md) · [Español](docs/es/getting-started.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-3ddc97.svg?labelColor=111a15)](LICENSE)
 [![Wayland compositor](https://img.shields.io/badge/Wayland-compositor-13995f.svg?labelColor=111a15)](https://wayland.freedesktop.org/)
 [![On Caulis](https://img.shields.io/badge/on-Caulis%20%C2%B7%20Kotlin%2FJVM-f2b33d.svg?labelColor=111a15)](https://github.com/AristarkhKenebas/caulis)
 [![Look: Jadefire](https://img.shields.io/badge/look-Jadefire-e8552d.svg?labelColor=111a15)](docs/ru/brand.md)
 
-![Рабочий стол newm](docs/assets/desktop.png)
-
 </div>
 
-newm — это композитор Wayland. Обычные оконные менеджеры втискивают окна в экран. newm
-раскладывает их по бесконечной стене из плиток, а экран — это окно на эту стену. Тремя
-пальцами на тачпаде вы двигаетесь по ней, четырьмя приближаете и отдаляете. При отдалении
-каждое окно получает новый размер, так что им по-прежнему удобно пользоваться. Нажмите
-одну клавишу Logo — и увидите все окна сразу.
+Большинство оконных менеджеров делают из вас чемпиона по пятнашкам. newm, композитор Wayland, решает эту головоломку за вас:
 
-| Обзор | Лаунчер |
-|---|---|
-| ![Все окна сразу](docs/assets/overview.png) | ![Лаунчер](docs/assets/launcher.png) |
+- **Цифра выбирает стену.** Работа на 1, почта на 2, та самая игра на 7.
+- **Стена это большой холст из экранов.** Открывайте окна, они устроятся сами: одно на весь экран, потом половины, потом четверти. Пятое начнёт новый экран по соседству.
+- **Super со стрелкой ходит по холсту, как по карте.** С Shift окно идёт с вами, с Ctrl меняет размер. Коротко нажмите одну Super, и видно всё сразу.
 
-<p align="center"><img src="docs/assets/wallpapers/dragon-eye.webp" alt="Обои dragon-eye следят за указателем" width="560"><br>
-<sub>Живые обои, которые следят за указателем, в собственном облике newm <a href="docs/ru/brand.md">Jadefire</a> — <a href="docs/ru/showcase.md">конфигурация-витрина</a></sub></p>
+Это вся модель. Она помещается в один твит, а к обеду будет уже в пальцах.
 
-## Готовые облики
+<p align="center"><img src="docs/assets/shots/default.jpg" alt="newm в исходном виде: неподвижная картинка, три терминала на экране, островки панели сверху"><br>
+<sub><b>Как есть.</b> Неподвижная картинка, без размытия, пока вы ничего не делаете, ничего не рисуется. Вентилятор ноутбука про него забудет.</sub></p>
 
-По одному файлу, с заметкой на каждой строке. Скопируйте любой поверх своего `config.kts` и сохраните.
+## Установка в три строки
 
-<table>
-<tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/showcase.png" alt="showcase"></a><br><sub><b>showcase</b>: глаз дракона, всё на максимум</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/glacier.png" alt="glacier"></a><br><sub><b>glacier</b>: синий лёд, оживающий под указателем</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/light.png" alt="light"></a><br><sub><b>light</b>: маленькая и быстрая</sub></td></tr>
-<tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/calm.png" alt="calm"></a><br><sub><b>calm</b>: тихие цвета, медленное движение</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/classic.png" alt="classic"></a><br><sub><b>classic</b>: одна сплошная полоса, как всегда</sub></td><td width="33%" align="center"><sub><b>bare</b>: только окна, без панели, около 200 МБ в покое</sub><br><br><a href="docs/ru/templates.md">Все →</a></td></tr>
-</table>
-
-## Что в нём есть
-
-- **Жесты тачпада**, которые следуют за пальцами: движение, масштаб, обзор, лаунчер.
-  Logo + перетаскивание мышью двигает окна и меняет их размер.
-- **Обзор**: все окна сразу; наведите, щёлкните — и вы там.
-- **Своя панель**: часы и календарь, трей, уведомления, Wi-Fi, Bluetooth, звук, батарея и
-  быстрые настройки как на телефоне. waybar или любая другая панель тоже подойдёт.
-- **Встроено**: экран блокировки (ваш пароль, проверка через PAM), лаунчер, история буфера
-  обмена (Logo+V), снимки экрана (область, окно, экран), подсказка по клавишам (Logo+/).
-- **Конфигурация в `config.kts`**, с пояснением к каждой настройке. Сохраните файл — newm
-  сразу применит его; ошибка появится карточкой, а newm оставит то, что работало. JSON, Lua и
-  `config.py` старого newm тоже работают.
-- **Внешний вид**: скруглённые углы, размытие, цвета из ваших обоев, светлая или тёмная тема
-  для newm и ваших программ, градиенты рамок и собственные шейдеры рамок.
-- **Анимации** в стиле Hyprland, каждая по имени. По умолчанию они выключены;
-  `animations { preset = "newm" }` включает набор newm.
-- **Особый рабочий стол** поверх стены и выпадающие окна (scratchpad).
-- **Автозапуск и плавный старт**: чёрный экран, пока newm не готов, затем плавное появление,
-  затем ваши программы одна за другой.
-- **Программы X11** через Xwayland, **демонстрация экрана** через порталы.
-- **Nix**: flake с пакетом, модулем NixOS и модулем home-manager.
-
-## Быстрый старт
-
-### NixOS
-
-```nix
-# flake.nix
-inputs.newm.url = "github:AristarkhKenebas/newm";
-inputs.newm.inputs.nixpkgs.follows = "nixpkgs";   # по желанию, безопасно (но не nixpkgs-gradle)
-
-# ваша конфигурация NixOS
-imports = [ newm.nixosModules.default ];
-programs.newm.enable = true;
+```sh
+git clone https://github.com/AristarkhKenebas/newm
+cd newm
+./install.sh
 ```
 
-`sudo nixos-rebuild switch`, затем выберите «newm» на экране входа или наберите `newm` в
-текстовой консоли. Подробнее: [NixOS](docs/ru/install/nixos.md).
+Потом войдите в текстовой консоли и наберите `newm` или выберите его на экране входа. Нужны Java 27 и несколько библиотек: [точные команды для каждого дистрибутива](docs/ru/install.md). На NixOS это флейк: [NixOS](docs/ru/install/nixos.md).
 
-### Любой другой Linux
+Заблудились? **Super+/** показывает все клавиши, по ним есть поиск. **Super+T** это терминал, **Super+D** находит что угодно.
 
-1. **Установите Java 27** и библиотеки, которые открывает newm (Mesa, libinput, libseat, ...).
-   Точная команда — на странице вашего дистрибутива ниже. Нет пакета Java 27? Возьмите
-   [Temurin](docs/ru/install.md#java-27) и положите его в `/usr/lib/jvm`.
-2. **Соберите и установите:**
+## Посмотрим вокруг
 
-   ```sh
-   git clone https://github.com/AristarkhKenebas/newm
-   cd newm
-   ./install.sh
-   ```
+<p align="center"><img src="docs/assets/shots/jadefire.jpg" alt="Облик Jadefire: глаз дракона как живые обои, текущая рамка фокуса"><br>
+<sub><b>Jadefire</b> (<code>showcase/</code>): собственный облик newm. Узкий зрачок дракона следит за указателем, а сам дракон моргает. Перерисовывается только глаз, остальная картинка хранится готовой.</sub></p>
 
-   (Или `./gradlew installDist` и запуск `build/install/newm/bin/newm`.)
-3. **Запустите**: войдите в текстовой консоли (Ctrl+Alt+F3) и наберите `newm` или выберите
-   «newm» на экране входа.
+<table>
+<tr><td width="50%" align="center"><img src="docs/assets/templates/glacier.jpg" alt="glacier"><br><sub><b>glacier</b>: решётка ледяных кристаллов, которые просыпаются рядом с указателем</sub></td>
+<td width="50%" align="center"><img src="docs/assets/templates/harbor.jpg" alt="harbor"><br><sub><b>harbor</b>: строка меню и Dock, для тех, кто их любит</sub></td></tr>
+<tr><td align="center"><img src="docs/assets/templates/plain.jpg" alt="plain"><br><sub><b>plain</b>: никакой картинки, только перетекающие цвета</sub></td>
+<td align="center"><img src="docs/assets/templates/ribbon.jpg" alt="ribbon"><br><sub><b>ribbon</b>: одна панель от края до края</sub></td></tr>
+<tr><td align="center"><img src="docs/assets/shots/launcher.jpg" alt="Лаунчер"><br><sub><b>Лаунчер</b> (Super+D): программы, файлы, вычисления, графики, эмодзи и даже настройки самого newm. Опечатки прощаются</sub></td>
+<td align="center"><img src="docs/assets/shots/keys.jpg" alt="Справка по клавишам"><br><sub><b>Справка по клавишам</b> (Super+/): с поиском, а Enter выполняет выбранную строку</sub></td></tr>
+<tr><td align="center"><img src="docs/assets/shots/overview.jpg" alt="Обзор"><br><sub><b>Обзор</b> (короткая Super): всё сразу, показали на окно и вы там</sub></td>
+<td align="center"><img src="docs/assets/shots/lock.jpg" alt="Четыре экрана блокировки"><br><sub><b>Экран блокировки</b>: устройте его как нравится. Он ещё и скажет про Caps Lock и раскладку</sub></td></tr>
+</table>
 
-Первый запуск запишет вашу конфигурацию в `~/.config/newm/config.kts`. **Logo+/** покажет все
-клавиши, **Logo+Return** откроет терминал, **Logo+D** — лаунчер, **Logo+Shift+Escape** —
-выход из сеанса.
+### Все готовые облики
+
+Их шестнадцать, каждый один файл с заметкой на каждой строке и одними и теми же клавишами. Положите любой вместо своего `config.kts`, сохраните, и всё: выходить из сеанса не надо.
+
+<table>
+<tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/dawn.jpg" alt="dawn"></a><br><sub><b>dawn</b>: горные гряды на заре, неподвижная картинка</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/drift.jpg" alt="drift"></a><br><sub><b>drift</b>: движущиеся обои, которые стоят дёшево</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/calm.jpg" alt="calm"></a><br><sub><b>calm</b>: тихие цвета, медленное движение</sub></td></tr>
+<tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/classic.jpg" alt="classic"></a><br><sub><b>classic</b>: как рабочий стол выглядел всегда</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/light.jpg" alt="light"></a><br><sub><b>light</b>: слабые машины, долгая батарея</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/bare.jpg" alt="bare"></a><br><sub><b>bare</b>: без панели, только окна</sub></td></tr>
+<tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/niri.jpg" alt="niri"></a><br><sub><b>niri</b>: прокручиваемые столбцы и клавиши niri</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/monk.jpg" alt="monk"></a><br><sub><b>monk</b>: только клавиатура</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/voyage.jpg" alt="voyage"></a><br><sub><b>voyage</b>: бережёт батарею</sub></td></tr>
+<tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/vista.jpg" alt="vista"></a><br><sub><b>vista</b>: большие и сверхширокие мониторы</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/carnival.jpg" alt="carnival"></a><br><sub><b>carnival</b>: громкие цвета, живые обои</sub></td></tr>
+</table>
+
+```sh
+cd ~/.config/newm && mv config.kts config.kts.bak && cp carnival/config.kts config.kts
+```
+
+## Чем он отличается
+
+- **Окна встают сами и предсказуемо.** Никаких окон-щепок и двоичного дерева в голове. Четыре на экран, потом следующий экран.
+- **Сохранили, и работает.** Поменяли `config.kts`, сохранили, видите результат. Ошибка покажется на экране со своей строкой, а рабочий стол продолжит работать.
+- **Написан для людей.** В стартовом конфиге заметка на каждой строке на вашем языке: русском, английском, немецком или испанском ([добавить язык](docs/README.md) можно одним файлом).
+- **Всё встроено, ничего не обязательно**: панель с Wi-Fi, Bluetooth, звуком и быстрыми настройками, уведомления, лаунчер, экран блокировки, история буфера, снимки экрана, диспетчер задач, Dock. Любите waybar, mako и fuzzel? Они работают.
+- **Сначала тачпад.** Три пальца двигают, четыре меняют масштаб и стены, пять открывают лаунчер, и всё идёт за пальцами.
+- **Тихий по умолчанию.** Живые обои и размытие в одной строке от вас, а не в счёте за батарею.
+- **Берите свои привычки.** `preset = "niri"` даёт прокручиваемые столбцы и клавиши niri. Анимации, кривые, правила и разрешения Hyprland [называются так же](docs/ru/hyprland.md). Читаются и JSON, Lua и `config.py` старого newm.
+- **Плагины**: [Lua](docs/ru/plugins.md) (просто, в песочнице) или jar (весь API, перезагрузка на ходу).
+- **Скучное тоже есть**: X11-программы через Xwayland, показ экрана через порталы, флейк и модуль NixOS, `newm cmd report` для отчёта об ошибке без ваших личных данных.
 
 ## Установка в вашей системе
 
@@ -114,6 +96,8 @@ programs.newm.enable = true;
 | Что-то другое | [Другие системы](docs/ru/install/other.md) |
 
 ## Документация
+
+На [других языках](docs/README.md): [English](docs/en/README.md), [Deutsch](docs/de/getting-started.md), [Español](docs/es/getting-started.md).
 
 - [Установка](docs/ru/install.md): что нужно newm, и все системы
 - [Каждый день](docs/ru/using.md): клавиши, жесты, обзор, снимки экрана, буфер обмена

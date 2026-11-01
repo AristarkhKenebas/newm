@@ -143,13 +143,16 @@ class LockTest {
                 waitUntil("RU") { onLoop(caulis) { layout.notes().layout } == "RU" }
                 // The key of "a" types "ф" now; Enter checks it.
                 press(caulis, KEY_A)
-                press(caulis, KEY_ENTER)
+                // Enter, and the next key before any frame could show the field emptied: a fast typist on a busy machine.
+                onLoop(caulis) {
+                    for (code in intArrayOf(KEY_ENTER, KEY_B)) {
+                        caulis.simulateKey(code, true)
+                        caulis.simulateKey(code, false)
+                    }
+                }
                 assertEquals("ф", checked.poll(10, TimeUnit.SECONDS))
                 onLoop(caulis) { assertFalse(layout.notes().canSubmit, "one check at a time") }
-                // (A frame for the lock screen to show the field emptied, as between a person's keys.)
-                Thread.sleep(200)
                 // Typed while it is checked, and Enter: kept, not checked.
-                press(caulis, KEY_B)
                 press(caulis, KEY_ENTER)
                 Thread.sleep(300)
                 assertTrue(checked.isEmpty(), "nothing checked meanwhile")
@@ -162,6 +165,13 @@ class LockTest {
                 // What was typed meanwhile is still there: Enter checks it now.
                 press(caulis, KEY_ENTER)
                 assertEquals("и", checked.poll(10, TimeUnit.SECONDS))
+                // The field has been drawn empty: the same password typed again is whole.
+                waitUntil("asked again") { onLoop(caulis) { layout.notes().canSubmit } }
+                Thread.sleep(300)
+                press(caulis, KEY_B)
+                press(caulis, KEY_A)
+                press(caulis, KEY_ENTER)
+                assertEquals("иф", checked.poll(10, TimeUnit.SECONDS))
                 // Caps Lock is told.
                 assertFalse(onLoop(caulis) { layout.notes().capsLock })
                 press(caulis, KEY_CAPSLOCK)

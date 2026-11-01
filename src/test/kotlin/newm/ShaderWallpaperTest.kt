@@ -31,6 +31,9 @@ class ShaderWallpaperTest {
                 movingArea = listOf(0.1, 0.2, 0.3, 0.4)
                 restFps = 5
                 movingBurst = listOf(10.0, 0.5)
+                keptSeconds = 30.0
+                settleSeconds = 1.0
+                maxKeptSize = 3.0
             }
         }
         @Suppress("UNCHECKED_CAST")
@@ -46,6 +49,7 @@ class ShaderWallpaperTest {
         assertEquals(listOf(0.1, 0.2, 0.3, 0.4), b["moving_area"])
         assertEquals(5, b["rest_fps"])
         assertEquals(listOf(10.0, 0.5), b["moving_burst"])
+        assertEquals(listOf(30.0, 1.0, 3.0), listOf(b["kept_seconds"], b["settle_seconds"], b["max_kept_size"]))
     }
 
     @Test

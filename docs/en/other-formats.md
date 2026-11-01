@@ -16,7 +16,8 @@ format reloads on save and shows its mistakes the same way. A `config.json` lyin
 `config.kts` is not read, and a card says so.
 
 The names are those of [Every setting](settings.md), in snake_case: `cornerRadius` is
-`corner_radius`, `topBar` is `top_bar`.
+`corner_radius`, `topBar` is `top_bar`. In `animations` the animations keep their camelCase names
+(`windowsIn`, as Hyprland's), and its one setting of two words works either way: `keepSpeed` or `keep_speed`.
 
 **A file in any format is the whole configuration.** What it leaves out has newm's built-in
 default, which is not always what the starting `config.kts` has: without a `keys` table there

@@ -51,7 +51,7 @@ compositor {
     trimMemoryEveryMinutes = 1
 }
 
-// Screens of a few windows each, side by side on the wall; Super+Space changes how they lie.
+// Screens of a few windows each, side by side on the wall; Super+S changes how they lie.
 screens {
     windowsPerScreen = 4
     layout = "columns"                       // "grid", "rows", "master", "dwindle", "monocle"
@@ -72,6 +72,7 @@ val browser = "firefox"                      // Super+B
 keys {
     // Programs
     bind("Super+Return",          "launch", terminal, description = "Open a terminal")
+    bind("Super+T",               "launch", terminal, description = "Open a terminal")
     bind("Super+D",               "launcher")                  // find and start a program
     bind("Ctrl+Shift+Escape",     "task-manager")              // processes, end task; also "task manager" in the launcher
     // bind("Super+D",            "launch", menu)              // your own launcher instead
@@ -87,9 +88,9 @@ keys {
     bind("Super+Down",            "focus-down")
     bind("Super+Up",              "focus-up")
     bind("Super+Right",           "focus-right")
-    bind("Super+Tab",             "next-window")
+    bind("Super+Tab",             "recent-window")             // back to the window before, wherever it is
+    bind("Alt+Tab",               "recent-window")
     bind("Super+Shift+Tab",       "previous-window")
-    bind("Super+T",               "next-in-stack")             // windows on the same tiles
 
     // Seeing more or less of the wall
     bind("Super",                 "overview")                  // Super tapped alone: all windows
@@ -98,7 +99,6 @@ keys {
     bind("Super+U",               "zoom-out")
     bind("Super+N",               "zoom-in")
     bind("Super+Shift+F",         "fit-window")                // the window fills the screen
-    bind("Super+S",               "side-by-side")              // two windows side by side, and back
 
     // Moving a window on the wall
     bind("Super+Shift+H",         "move-window-left")
@@ -111,8 +111,8 @@ keys {
     bind("Super+Shift+Right",     "move-window-right")
 
     // Screens: a few windows each
-    bind("Super+Space",           "next-layout")               // the screen's next layout
-    bind("Super+Shift+Space",     "swap-on-screen")            // the window changes places with the next one
+    bind("Super+S",               "next-layout")               // the screen's next layout
+    bind("Super+Space",           "next-keyboard-layout")      // the keyboard's next layout (with grp:win_space_toggle above: unbind this)
     bind("Super+Ctrl+Return",     "promote-to-master")         // the window becomes the screen's master
     bind("Super+PageDown",        "next-screen")
     bind("Super+PageUp",          "previous-screen")
@@ -128,11 +128,14 @@ keys {
     bind("Super+Ctrl+Right",      "window-wider")
     bind("Super+Ctrl+Up",         "window-shorter")
     bind("Super+Ctrl+Down",       "window-taller")
+    bind("Super+Ctrl+Equal",      "even-windows")              // the screen's windows in even shares again
 
     // Windows
     bind("Super+Q",               "close-window")
+    bind("Alt+F4",                "close-window")
     // bind("Super+Backspace",    "close-window")              // close with Super+Backspace too
     bind("Super+F",               "fullscreen")
+    bind("Super+Z",               "maximize-window")           // the window on its whole screen, the bar still there, and back
     bind("Super+V",               "clipboard")                 // the clipboard's history
     bind("Super+Shift+V",         "float")                     // the window floats, and back
     // bind("Super+W",            "swallow")                   // the terminal hides behind what it started
@@ -151,8 +154,13 @@ keys {
         val digit = n % 10
         bind("Super+$digit",       "go-to-digit", "$n")
         bind("Super+Shift+$digit", "window-to-digit", "$n")    // the window goes there
+        bind("Super+Ctrl+$digit",  "window-to-wall-silent", "$n")  // the window goes there, you stay
         bind("Super+Alt+$digit",   "wall-here", "$n")          // that wall onto this monitor
     }
+    bind("Super+BracketLeft",     "previous-wall")
+    bind("Super+BracketRight",    "next-wall")
+    bind("Super+Shift+BracketLeft", "column-to-wall-up")
+    bind("Super+Shift+BracketRight", "column-to-wall-down")
     // bind("Super+Period",       "next-monitor")
     // bind("Super+Shift+Period", "window-to-next-monitor")
 

@@ -13,7 +13,7 @@ cp showcase/config.kts config.kts
 
 Saved, it applies at once. Every line has a note saying what it does and what else it can be.
 
-![The showcase: Jadefire, the dragon-eye wallpaper, see-through terminals](../assets/desktop.png)
+![The showcase: Jadefire, the dragon-eye wallpaper, see-through terminals](../assets/shots/jadefire.jpg)
 
 ## What it turns on
 
@@ -40,7 +40,7 @@ Saved, it applies at once. Every line has a note saying what it does and what el
 
 | The overview (Logo alone) | The launcher (Super+D) |
 |---|---|
-| ![Every window over the eye](../assets/overview.png) | ![The launcher in Jadefire](../assets/launcher.png) |
+| ![Every window over the eye](../assets/shots/overview.jpg) | ![The launcher in Jadefire](../assets/shots/jadefire-launcher.jpg) |
 
 ## The wallpapers
 

@@ -102,6 +102,15 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
     /** All that moves outside bursts, inside [movingArea]: `listOf(x, y, width, height)`. Unset: the shader's own; a file of yours none. */
     var movingQuietArea by setting<List<Double>>("moving_quiet_area")
 
+    /** With a moving part: how long what is kept stays while nothing draws it, seconds (600; at least 1). Drawing it again costs one full frame. */
+    var keptSeconds by setting<Double>("kept_seconds")
+
+    /** With a moving part: how long a new size stands still before it is drawn again, seconds (0.3). A zooming view stretches the old one meanwhile. */
+    var settleSeconds by setting<Double>("settle_seconds")
+
+    /** With a moving part: the most it is, times the monitor's pixels each way (2.0; 4 bytes a pixel). Further in it is stretched. */
+    var maxKeptSize by setting<Double>("max_kept_size")
+
     /** Its pace and its strength (1.0 each). */
     var speed by setting<Double>("speed")
     var intensity by setting<Double>("intensity")

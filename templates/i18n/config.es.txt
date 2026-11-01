@@ -1,0 +1,531 @@
+# The notes of config.kts in Spanish: a machine translation, corrections are welcome.
+# Each "en:" line is a note of config.kts as it is there, the "es:" line under it the same in Spanish.
+
+en: newm — your configuration (~/.config/newm/config.kts).
+es: newm — tu configuración (~/.config/newm/config.kts).
+
+en: newm made this file the first time it started. Change anything and save: newm takes it on
+es: newm creó este archivo la primera vez que arrancó. Cambia lo que quieras y guarda: newm lo aplica
+
+en: at once, no need to log out. A mistake shows up on screen with its line, and the settings
+es: al momento, sin cerrar sesión. Un error aparece en pantalla con su línea, y los ajustes
+
+en: before stay until it is fixed. Lines starting with // are notes or settings turned off:
+es: anteriores siguen hasta que se corrija. Las líneas con // son notas o ajustes desactivados:
+
+en: remove the // in front of a setting to use it.
+es: quita el // delante de un ajuste para usarlo.
+
+en: newm in short: a digit chooses a wall, a wall is a big canvas of screens, windows arrange
+es: newm en breve: un dígito elige una pared, una pared es un gran lienzo de pantallas, las ventanas se
+
+en: themselves on a screen, four to a screen, and Super with an arrow walks over the canvas as over a
+es: colocan solas en una pantalla, cuatro por pantalla, y Super con una flecha camina por el lienzo como por un
+
+en: map: with Shift the window comes along, with Ctrl it changes size. Super alone shows everything,
+es: mapa: con Shift la ventana viene contigo, con Ctrl cambia de tamaño. Super solo lo muestra todo,
+
+en: Super+/ shows every key.
+es: Super+/ muestra todas las teclas.
+
+en: As it comes it is quiet: a still picture, no moving wallpaper, no blur, nothing drawn while you do nothing.
+es: Tal como viene es silencioso: una imagen quieta, sin fondo animado, sin desenfoque, nada se dibuja mientras no haces nada.
+
+en: This file has what people change most; the rest has its defaults.
+es: Aquí está lo que más se cambia; lo demás tiene sus valores por defecto.
+
+en: The guide: https://github.com/AristarkhKenebas/newm/blob/master/docs/en/README.md
+es: La guía: https://github.com/AristarkhKenebas/newm/blob/master/docs/es/getting-started.md
+
+en: Every setting: https://github.com/AristarkhKenebas/newm/blob/master/docs/en/settings.md
+es: Todos los ajustes (en inglés): https://github.com/AristarkhKenebas/newm/blob/master/docs/en/settings.md
+
+en: Ready looks to copy over this file (a folder each, next to it): docs/en/templates.md
+es: Estilos listos para copiar sobre este archivo (una carpeta cada uno, al lado): docs/en/templates.md
+
+en: --- Your programs --------------------------------------------------------------------------
+es: --- Tus programas --------------------------------------------------------------------------
+
+en: By a name of your own: the keys at the end start them. Any Kotlin works in this file.
+es: Con un nombre tuyo: las teclas del final los abren. En este archivo funciona cualquier Kotlin.
+
+en: $TERMINAL, else the first installed: alacritty, foot, kitty, ...; or "foot"
+es: $TERMINAL, si no, el primero instalado: alacritty, foot, kitty, ...; o "foot"
+
+en: Super+E
+es: Super+E
+
+en: Super+B
+es: Super+B
+
+en: a launcher of your own for Super+D ("wofi --show drun"); without: newm's own
+es: un lanzador tuyo para Super+D ("wofi --show drun"); sin él: el de newm
+
+en: --- Monitors -------------------------------------------------------------------------------
+es: --- Monitores ------------------------------------------------------------------------------
+
+en: Unset: each monitor at its best mode, side by side. A monitor of its own (connectors: `newm cmd debug`):
+es: Sin definir: cada monitor en su mejor modo, uno al lado del otro. Un monitor en concreto (conectores: `newm cmd debug`):
+
+en: --- Keyboard, touchpad, mouse --------------------------------------------------------------
+es: --- Teclado, panel táctil, ratón -----------------------------------------------------------
+
+en: Unset: the system's layouts (Super+Space or Alt+Shift switch them). Your own:
+es: Sin definir: las distribuciones del sistema (Super+Espacio o Alt+Shift las cambian). Las tuyas:
+
+en: Alt+Shift switches; "grp:caps_toggle": Caps Lock
+es: Alt+Shift cambia; "grp:caps_toggle": Bloq Mayús
+
+en: held keys: how fast they repeat, and after how long (ms)
+es: teclas mantenidas: lo rápido que se repiten y tras cuánto tiempo (ms)
+
+en: the window under the mouse gets the keyboard (false: a click)
+es: la ventana bajo el ratón recibe el teclado (false: con un clic)
+
+en: -1.0 to 1.0 (Hyprland's sensitivity)
+es: -1.0 a 1.0 (sensitivity de Hyprland)
+
+en: Super + left drag moves a window, Super + right drag resizes it
+es: Super + arrastrar con el izquierdo mueve una ventana, Super + arrastrar con el derecho cambia su tamaño
+
+en: Super + the wheel goes along the screens, with Shift the window comes along, with Ctrl the view comes nearer.
+es: Super + la rueda recorre las pantallas, con Shift la ventana viene contigo, con Ctrl la vista se acerca.
+
+en: any button or wheel, with any keys: docs/en/mouse.md
+es: cualquier botón o rueda, con cualquier tecla: docs/en/mouse.md
+
+en: Three fingers move over the wall, four zoom (up and down) and go along the walls (sideways), five open the launcher.
+es: Tres dedos se mueven por la pared, cuatro hacen zoom (arriba y abajo) y recorren las paredes (de lado), cinco abren el lanzador.
+
+en: what a gesture does, shown at the bottom while it runs
+es: lo que hace un gesto, mostrado abajo mientras dura
+
+en: --- Look -----------------------------------------------------------------------------------
+es: --- Aspecto --------------------------------------------------------------------------------
+
+en: newm's own; or "~/Pictures/wallpaper.jpg" (an SVG stays sharp)
+es: el de newm; o "~/Pictures/wallpaper.jpg" (un SVG se mantiene nítido)
+
+en: it stands still; "follow": moves and zooms with the view
+es: se queda quieto; "follow": se mueve y hace zoom con la vista
+
+en: one colour instead of a picture: no file at all
+es: un solo color en vez de una imagen: ningún archivo
+
+en: a moving wallpaper (uses the GPU): "dragon-eye", "ember-sky", "scales", "deep-forest", "molten"
+es: un fondo animado (usa la GPU): "dragon-eye", "ember-sky", "scales", "deep-forest", "molten"
+
+en: newm's own look: colours, focus border and a moving wallpaper at once
+es: el estilo propio de newm: colores, borde de foco y fondo animado a la vez
+
+en: the screen's own corners rounded (0: square)
+es: las esquinas de la pantalla redondeadas (0: rectas)
+
+en: "auto" (the quick settings' choice), "dark" or "light"
+es: "auto" (lo elegido en los ajustes rápidos), "dark" o "light"
+
+en: newm's menus: "auto" (the system's), "en" or "ru"
+es: los menús de newm: "auto" (los del sistema), "en" o "ru"
+
+en: The colours of the bar, the menus and the focus border are made from the wallpaper, as phones do.
+es: Los colores de la barra, los menús y el borde de foco salen del fondo, como en los móviles.
+
+en: keep them fixed: "wallpaper", "nord", "jadefire" or a colour
+es: fijarlos: "wallpaper", "nord", "jadefire" o un color
+
+en: windows' corners
+es: las esquinas de las ventanas
+
+en: the gap around each window
+es: el espacio alrededor de cada ventana
+
+en: windows without the focus a little see-through (1.0: not)
+es: ventanas sin foco algo transparentes (1.0: no)
+
+en: Rules for some windows, decided when they open (their app id: `newm cmd debug` lists them).
+es: Reglas para algunas ventanas, decididas al abrirse (su app id: `newm cmd debug` las lista).
+
+en: what is behind it blurred (uses the GPU; set the terminal's own opacity too)
+es: lo que hay detrás, desenfocado (usa la GPU; ajusta también la opacidad del propio terminal)
+
+en: The line around the focused window.
+es: La línea alrededor de la ventana con foco.
+
+en: "auto": the colours' accent; or "#RRGGBB" / "#RRGGBBAA" (see-through)
+es: "auto": el acento de los colores; o "#RRGGBB" / "#RRGGBBAA" (transparente)
+
+en: how far outside the window
+es: a qué distancia fuera de la ventana
+
+en: a living glow outward from the border, pixels (0: none; it draws all the time)
+es: un brillo vivo hacia fuera del borde, en píxeles (0: ninguno; dibuja todo el tiempo)
+
+en: --- Animations -----------------------------------------------------------------------------
+es: --- Animaciones ----------------------------------------------------------------------------
+
+en: Windows glide to their places, the view glides when it moves. Each can be changed by name,
+es: Las ventanas se deslizan a su sitio, la vista se desliza al moverse. Cada una se cambia por su nombre,
+
+en: as in Hyprland: docs/en/animations.md has all the names and curves.
+es: como en Hyprland: docs/en/animations.md tiene todos los nombres y curvas.
+
+en: newm's usual animations; "none": all off
+es: las animaciones habituales de newm; "none": todas apagadas
+
+en: how long those without their own take
+es: cuánto duran las que no tienen tiempo propio
+
+en: "linear", "ease-out", "smooth", "overshoot" (a little past and back)
+es: "linear", "ease-out", "smooth", "overshoot" (un poco más allá y vuelta)
+
+en: a curve of your own, used below by its name
+es: una curva tuya, usada abajo por su nombre
+
+en: all window animations
+es: todas las animaciones de ventanas
+
+en: a window appearing: it takes its place, the others make room
+es: aparece una ventana: ocupa su sitio, las demás le hacen hueco
+
+en: a look: "fade", "popin 90%", "slide up 20", "slide down 8"
+es: un estilo: "fade", "popin 90%", "slide up 20", "slide down 8"
+
+en: --- Windows, screens, walls ----------------------------------------------------------------
+es: --- Ventanas, pantallas, paredes -----------------------------------------------------------
+
+en: next to yours, the wall kept compact, nothing moves; "right-of-focused", "end", "original" (newm's)
+es: junto a la tuya, la pared sigue compacta, nada se mueve; "right-of-focused", "end", "original" (como newm)
+
+en: a dialog floats over its window, a photo viewer goes below it; or "below", "right", "over"
+es: un diálogo flota sobre su ventana, un visor de fotos va debajo; o "below", "right", "over"
+
+en: closing it gives the focus back to its window
+es: al cerrarla, el foco vuelve a su ventana
+
+en: A screen holds a few windows, the next one opens on a new screen.
+es: Una pantalla tiene unas pocas ventanas, la siguiente se abre en una pantalla nueva.
+
+en: how many windows share a screen
+es: cuántas ventanas comparten una pantalla
+
+en: whole, halves, quarters; or "columns", "rows", "master" (as i3), "dwindle", "monocle"
+es: entera, mitades, cuartos; o "columns", "rows", "master" (como i3), "dwindle", "monocle"
+
+en: what Super+S goes through
+es: lo que recorre Super+S
+
+en: Super+arrow with no window that way: one step onto an empty screen, a new window opens there
+es: Super+flecha sin ventana en esa dirección: un paso a una pantalla vacía, una ventana nueva se abre allí
+
+en: newm's free wall of tiles instead
+es: en su lugar, la pared libre de mosaicos de newm
+
+en: Resizing with the mouse.
+es: Cambiar el tamaño con el ratón.
+
+en: the quarter grabbed decides the corner, as Hyprland
+es: el cuarto que agarras decide la esquina, como en Hyprland
+
+en: the room beside a window, dragged, resizes it
+es: el espacio junto a una ventana, al arrastrarlo, cambia su tamaño
+
+en: Numbered walls, as Hyprland's workspaces (Super+digit). All of it can stay as it is:
+es: Paredes numeradas, como los workspaces de Hyprland (Super+dígito). Todo esto puede quedarse así:
+
+en: "screens": a digit is a screen of the wall you are on
+es: "screens": un dígito es una pantalla de tu pared
+
+en: the digit of this wall: back to the wall before
+es: el dígito de esta pared: volver a la pared anterior
+
+en: "slide-vertical", "fade", "slide-fade", "none"
+es: "slide-vertical", "fade", "slide-fade", "none"
+
+en: The overview (Super alone): every window at once.
+es: La vista general (Super solo): todas las ventanas a la vez.
+
+en: true: the windows take clicks there
+es: true: las ventanas reciben clics allí
+
+en: a click chooses a window and ends the overview
+es: un clic elige una ventana y termina la vista general
+
+en: the window under the pointer is the chosen one
+es: la ventana bajo el puntero es la elegida
+
+en: a window dragged moves, onto another monitor too
+es: una ventana arrastrada se mueve, también a otro monitor
+
+en: A layer above the wall with windows of its own, shown with Super+grave.
+es: Una capa sobre la pared con ventanas propias, se muestra con Super+tecla del acento grave.
+
+en: the wall behind darker
+es: la pared de detrás más oscura
+
+en: room to the screen's edges
+es: espacio hasta los bordes de la pantalla
+
+en: --- The bar and the menus ------------------------------------------------------------------
+es: --- La barra y los menús -------------------------------------------------------------------
+
+en: newm's own bar: see-through islands floating at the top edge (docs/en/bars.md).
+es: La barra propia de newm: islas transparentes flotando en el borde superior (docs/en/bars.md).
+
+en: an island's height
+es: la altura de una isla
+
+en: the gap to the screen's edges
+es: el espacio hasta los bordes de la pantalla
+
+en: "auto" (follows light or dark), "light", "dark"
+es: "auto" (sigue claro u oscuro), "light", "dark"
+
+en: true: what is behind it blurred (uses the GPU)
+es: true: lo que hay detrás, desenfocado (usa la GPU)
+
+en: "wall": the walls' numbers and a small map of yours; also "media", "cpu", "memory", "temperature", "weather"
+es: "wall": los números de las paredes y un pequeño mapa de la tuya; también "media", "cpu", "memory", "temperature", "weather"
+
+en: java.time patterns: "h:mm a", "HH:mm:ss"
+es: patrones de java.time: "h:mm a", "HH:mm:ss"
+
+en: "" for none
+es: "" para ninguno
+
+en: the look: "islands", "solid", "floating", "minimal", "macos", "classic"
+es: el estilo: "islands", "solid", "floating", "minimal", "macos", "classic"
+
+en: Or a bar program of your own (turn topBar off then; a waybar in newm's look is in bars/waybar of this folder):
+es: O tu propio programa de barra (apaga topBar entonces; un waybar con el estilo de newm está en bars/waybar de esta carpeta):
+
+en: its size: parts of the screen
+es: su tamaño: fracciones de la pantalla
+
+en: only its parts over the wallpaper, nothing of the windows
+es: solo sus partes sobre el fondo, nada de las ventanas
+
+en: card, plain, left, bottom, minimal
+es: card, plain, left, bottom, minimal
+
+en: ~/.face or avatar = "..."
+es: ~/.face o avatar = "..."
+
+en: always first
+es: siempre primero
+
+en: "list" (newm's), "grid" (pages of icons) or "categories"
+es: "list" (el de newm), "grid" (páginas de iconos) o "categories"
+
+en: Notifications of programs: cards at the top right, a history behind the bar's bell.
+es: Notificaciones de programas: tarjetas arriba a la derecha, un historial tras la campana de la barra.
+
+en: false: leave them to mako or dunst
+es: false: dejarlas a mako o dunst
+
+en: how long a card stays
+es: cuánto dura una tarjeta
+
+en: do not disturb by itself every night
+es: no molestar solo, cada noche
+
+en: What shows on the screen by itself.
+es: Lo que aparece solo en la pantalla.
+
+en: Wi-Fi, a cable or Bluetooth coming or going: "cards", "text" or "off"
+es: Wi-Fi, un cable o Bluetooth que llega o se va: "cards", "text" u "off"
+
+en: The clipboard's history (Super+V).
+es: El historial del portapapeles (Super+V).
+
+en: how many are kept (pinned ones on top of these)
+es: cuántos se guardan (los fijados, además)
+
+en: programs whose copies are never kept
+es: programas cuyas copias nunca se guardan
+
+en: Screenshots (Super+Shift+S or Print: choose; Super+Print: the screen; Alt+Print: the window).
+es: Capturas (Super+Shift+S o Impr: elegir; Super+Impr: la pantalla; Alt+Impr: la ventana).
+
+en: the chooser starts choosing a part; W chooses a window
+es: el selector empieza eligiendo una parte; W elige una ventana
+
+en: The Dock: pinned and running programs at an edge of the screen. Off here; the ready harbor/ uses it.
+es: El Dock: programas fijados y abiertos en un borde de la pantalla. Aquí apagado; lo usa el harbor/ listo.
+
+en: true: out of sight until the pointer reaches the edge
+es: true: oculto hasta que el puntero llega al borde
+
+en: --- Rest and memory ------------------------------------------------------------------------
+es: --- Descanso y memoria ---------------------------------------------------------------------
+
+en: seconds without input: dim, lock, suspend
+es: segundos sin actividad: atenuar, bloquear, suspender
+
+en: and the screens go dark (0: never)
+es: y las pantallas se apagan (0: nunca)
+
+en: Less memory held: menus not shown give theirs back sooner, the next opening is a moment slower.
+es: Menos memoria ocupada: los menús ocultos devuelven la suya antes, la siguiente apertura tarda un momento más.
+
+en: --- The start ------------------------------------------------------------------------------
+es: --- El arranque ----------------------------------------------------------------------------
+
+en: Programs started with the session, once. `newm cmd autostart` lists them.
+es: Programas que arrancan con la sesión, una vez. `newm cmd autostart` los lista.
+
+en: a piece of shell
+es: un trozo de shell
+
+en: also the programs of ~/.config/autostart
+es: también los programas de ~/.config/autostart
+
+en: A sound as newm fades in: "airy", "classic", "glass", "soft", or a file of yours.
+es: Un sonido al aparecer newm: "airy", "classic", "glass", "soft" o un archivo tuyo.
+
+en: false: silent
+es: false: en silencio
+
+en: Dark until newm is ready, then it fades in.
+es: Oscuro hasta que newm está listo, luego aparece.
+
+en: Plugins: files in ~/.config/newm/plugins. A jar plugin runs with your rights: only what you trust.
+es: Plugins: archivos en ~/.config/newm/plugins. Un plugin jar se ejecuta con tus permisos: solo lo que sea de confianza.
+
+en: --- Keybindings ----------------------------------------------------------------------------
+es: --- Atajos de teclado ----------------------------------------------------------------------
+
+en: A key in one line: bind("Super+Backspace", "close-window"). Keys are written as you say them: Super, Ctrl, Alt, Shift and a key;
+es: Una tecla en una línea: bind("Super+Backspace", "close-window"). Las teclas se escriben como se dicen: Super, Ctrl, Alt, Shift y una tecla;
+
+en: "Super" alone is Super tapped. Every action's name: docs/en/keys.md; `newm cmd keys` lists
+es: "Super" solo es una pulsación corta de Super. El nombre de cada acción: docs/en/keys.md; `newm cmd keys` lista
+
+en: the keys bound now, Super+/ shows them, unbind("Super+Q") takes one away.
+es: las teclas asignadas ahora, Super+/ las muestra, unbind("Super+Q") quita una.
+
+en: Programs
+es: Programas
+
+en: find and start a program
+es: buscar y abrir un programa
+
+en: processes, end task; also "task manager" in the launcher
+es: procesos, terminar tarea; también "task manager" en el lanzador
+
+en: your own launcher instead
+es: tu propio lanzador en su lugar
+
+en: Going around: the window beside; past the last window, an empty screen
+es: Moverse: la ventana de al lado; pasada la última ventana, una pantalla vacía
+
+en: back to the window before, wherever it is
+es: volver a la ventana anterior, esté donde esté
+
+en: Seeing more or less of the wall
+es: Ver más o menos de la pared
+
+en: Super tapped alone: all windows
+es: Super pulsado solo: todas las ventanas
+
+en: see more
+es: ver más
+
+en: see fewer
+es: ver menos
+
+en: the view exactly on the window's screen
+es: la vista justo en la pantalla de la ventana
+
+en: Moving a window on the wall
+es: Mover una ventana por la pared
+
+en: Screens: up to four windows each
+es: Pantallas: hasta cuatro ventanas cada una
+
+en: the window changes places with the next one
+es: la ventana cambia de sitio con la siguiente
+
+en: the window becomes the screen's master
+es: la ventana pasa a ser la principal de la pantalla
+
+en: Its size (on screens: within its screen; else in tiles, one tile: a screen at zoom 1)
+es: Su tamaño (en pantallas: dentro de su pantalla; si no, en mosaicos, un mosaico: una pantalla con zoom 1)
+
+en: the screen's windows in even shares again
+es: las ventanas de la pantalla, otra vez a partes iguales
+
+en: Windows
+es: Ventanas
+
+en: close with Super+Backspace too
+es: cerrar también con Super+Retroceso
+
+en: the window on its whole screen, the bar still there, and back
+es: la ventana en toda su pantalla, la barra sigue, y vuelta
+
+en: the screen's next layout
+es: la siguiente disposición de la pantalla
+
+en: the keyboard's next layout (with grp:win_space_toggle above: unbind this)
+es: la siguiente distribución del teclado (con grp:win_space_toggle arriba: quita esta)
+
+en: the clipboard's history
+es: el historial del portapapeles
+
+en: the window floats, and back
+es: la ventana flota, y vuelta
+
+en: the terminal hides behind what it started
+es: el terminal se oculta tras lo que abrió
+
+en: windows on the same tiles (the free wall)
+es: ventanas en los mismos mosaicos (la pared libre)
+
+en: Monitors: each has a wall of its own
+es: Monitores: cada uno tiene su propia pared
+
+en: it keeps its size
+es: conserva su tamaño
+
+en: Walls: a separate wall per digit; Super+0 is wall 10
+es: Paredes: una por dígito; Super+0 es la pared 10
+
+en: the window goes there
+es: la ventana va allí
+
+en: the window goes there, you stay
+es: la ventana va allí, tú te quedas
+
+en: that wall onto this monitor
+es: esa pared a este monitor
+
+en: The layer above the wall (specialWorkspace above)
+es: La capa sobre la pared (specialWorkspace arriba)
+
+en: The session
+es: La sesión
+
+en: these keys
+es: estas teclas
+
+en: load this file again
+es: volver a cargar este archivo
+
+en: The laptop's keys (they work on the lock screen too)
+es: Las teclas del portátil (también funcionan en la pantalla de bloqueo)
+
+en: Screenshots, as Windows has them
+es: Capturas, como en Windows
+
+en: choose a part, a window or the screen
+es: elegir una parte, una ventana o la pantalla
+
+en: Keys you may like too: remove the // in front of the lines you want.
+es: Teclas que quizá te gusten: quita el // delante de las líneas que quieras.
+
+en: a key of newm's taken away
+es: una tecla de newm quitada
+
+en: Or with code of your own inside { }:
+es: O con tu propio código dentro de { }:
+

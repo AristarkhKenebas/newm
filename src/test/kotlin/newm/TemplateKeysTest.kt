@@ -5,7 +5,7 @@ import kotlin.test.assertTrue
 
 /** Every ready configuration has the arrows: going, moving, resizing, and across monitors. */
 class TemplateKeysTest {
-    private val templates = listOf("config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "light/config.kts", "showcase/config.kts", "glacier/config.kts", "dawn/config.kts", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts")
+    private val templates = listOf("config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "light/config.kts", "showcase/config.kts", "glacier/config.kts", "dawn/config.kts", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts", "monk/config.kts", "voyage/config.kts", "vista/config.kts", "carnival/config.kts")
 
     private fun text(name: String) = TemplateKeysTest::class.java.getResourceAsStream("/newm/templates/$name")!!.use { String(it.readAllBytes()) }
 

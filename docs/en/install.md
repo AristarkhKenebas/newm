@@ -175,7 +175,7 @@ newm cmd <command>      # talk to the running newm (see Every setting)
 newm writes your configuration folder, `~/.config/newm/` (from `/etc/newm` if there is one,
 else from its own templates):
 
-- `config.kts`: every setting, with a note on each. Open it in any editor while newm runs.
+- `config.kts`: what people change most, with a note on each line. Open it in any editor while newm runs; the rest is in [Every setting](settings.md).
   Each time you save it, newm takes it on at once.
 - `README.md`: which file of the folder newm reads.
 - `examples/`: the configuration in Lua and JSON.

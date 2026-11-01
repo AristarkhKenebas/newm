@@ -16,6 +16,20 @@ class AnimationsTest {
     fun reset() = Config.loadConfig(emptyMap())
 
     @Test
+    fun `keepSpeed and keep_speed both turn it off in JSON and Lua`() {
+        for (name in listOf("keepSpeed", "keep_speed")) {
+            val (values, problems) = DataConfig.settings(mapOf("animations" to mapOf(name to false)), Caulis(), "config.lua")
+            assertEquals(emptyList(), problems, name)
+            Config.loadConfig(values)
+            try {
+                assertEquals(false, confKeepSpeed(), name)
+            } finally {
+                Config.loadConfig(emptyMap())
+            }
+        }
+    }
+
+    @Test
     fun `off by default, all of them`() {
         Config.loadConfig(emptyMap())
         for (name in NewmAnimations.TREE.names) assertEquals(false, NewmAnimations[name].on, "$name is off by default")

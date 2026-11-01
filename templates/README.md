@@ -16,7 +16,8 @@ wallpaper, a glowing border, springs, blur, music in a special workspace): copy 
 
 The other folders are looks to choose from, each complete with every key: `light`, `bare`, `calm`, `classic`, `glacier`, `niri`,
 `dawn` (a still picture), `drift` (a moving wallpaper at low cost), `plain` (no wallpaper), `ribbon` (one bar from edge to
-edge), `harbor` (a thin menu bar and a Dock): docs/en/templates.md.
+edge), `harbor` (a thin menu bar and a Dock), `monk` (the keyboard only), `voyage` (a laptop's battery),
+`vista` (a big or ultrawide monitor), `carnival` (loud colours, a live wallpaper): docs/en/templates.md.
 
 `bars/` has bars to choose from:
 

@@ -351,6 +351,8 @@ colors {
 
 ### The language
 
+The notes of the starting `config.kts` are written once, in the system's language: English, Russian, German or Spanish (the last two are machine translations, and [a language more](../README.md) is a file more). The other ready configurations have English and Russian notes.
+
 newm's menus speak Russian when the system's language is Russian. To choose:
 
 ```kotlin

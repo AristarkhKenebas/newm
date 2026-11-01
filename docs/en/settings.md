@@ -48,6 +48,7 @@ setting in use.
 | `restFps` | `10` | with a moving part, while the pointer rests: frames a second (`0`: as `fps`) |
 | `movingBurst` | the shader's | full pace for a moment: `listOf(every, seconds)` of its time (dragon-eye: its blinks) |
 | `movingQuietArea` | the shader's | all that moves outside bursts, inside `movingArea`: `listOf(x, y, width, height)` (dragon-eye: the eye's opening) |
+| `keptSeconds`, `settleSeconds`, `maxKeptSize` | `600`, `0.3`, `2.0` | with a moving part: how long what is kept stays while nothing draws it (at least 1 s; drawing it again costs one full frame), how long a new size stands still before it is drawn again, and its most, times the monitor's pixels each way (4 bytes a pixel; further in it is stretched) |
 | `speed`, `intensity` | `1.0`, `1.0` | its pace and its strength |
 | `shaderValues` | the shader's | its own settings by name: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7); ice-lattice `cellSize` (1), `sparkle` (1) |
 | `shaderColors` | the shader's | its colours: jade, amber, ember, the dark (`listOf("#3ddc97", "#f2b33d", "#e8552d", "#060908")`) |
@@ -1124,6 +1125,15 @@ Actions: `go-to-digit n`, `window-to-digit n`, `go-to-wall n`, `window-to-wall n
 ## preset = "niri"
 
 `preset = "niri"` gives scrolling columns (`columns { }`), a stack of walls per monitor with an empty one below, niri's default keys and animations. It is a default below your configuration: everything you set goes over it, your keys too. `niri { configKdl = "~/.config/niri/config.kdl" }` takes the main settings of a niri configuration (layout, binds, animations, input, output, spawn-at-startup, environment); `newm cmd niri-import [file]` shows what is taken and what is left out. Custom shaders cannot be taken. Not there yet: tabbed columns, the screenshot UI of niri, touchpad gestures with niri's numbers, recent-windows switcher, window rules from the file.
+
+`columns { }`, the scrolling columns of this preset:
+
+| Setting | Default | What |
+|---|---|---|
+| `defaultWidth` | `0.5` | a new column's width: a part of the room; more than 1: pixels |
+| `presetWidths`, `presetHeights` | | the widths `next-column-width` and the heights `next-window-height` go through |
+| `centerFocused` | `"never"` | `"never"` (the view moves as little as it can), `"always"`, `"on-overflow"` |
+| `alwaysCenterSingle` | `false` | a column alone on its wall stands in the middle |
 
 ## plugins
 
