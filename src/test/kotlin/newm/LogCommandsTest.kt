@@ -107,7 +107,8 @@ class LogCommandsTest {
 
     @Test
     fun `of a Java crash file only the head and the stacks are taken`() {
-        val file = Files.createTempFile("hs_err_pid", ".log")
+        // (Not named as Java names them, and not in /tmp: a real newm would take it for a crash.)
+        val file = Files.createTempDirectory("java-crash").resolve("crash.log")
         Files.writeString(file, """
             # A fatal error has been detected
             # Problematic frame: C [libfoo.so+0x10]

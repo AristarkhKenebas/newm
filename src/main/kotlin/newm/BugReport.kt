@@ -41,7 +41,8 @@ internal fun bugReport(args: List<String>, ask: (String, String?) -> String?) {
 
 /** Writes [text] to a new file only you can read, in [folder]. */
 internal fun writeReport(text: String, folder: Path): Path {
-    Files.createDirectories(folder)
+    Files.createDirectories(folder.parent)
+    privateFolder(folder)
     val file = folder.resolve("newm-report-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".txt")
     Files.deleteIfExists(file)
     Files.createFile(file, java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")))

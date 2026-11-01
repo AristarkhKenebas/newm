@@ -552,6 +552,9 @@ val RU: Map<String, String> = mapOf(
     // what to do about a failure (see newm's ConfigHints)
     "Something went wrong last time, and newm kept a report: {file}" to "В прошлый раз что-то пошло не так, newm сохранил отчёт: {file}",
     "newm cmd report makes one ready to send." to "newm cmd report соберёт отчёт для отправки.",
+    "cannot be loaded" to "не загружается",
+    "The settings before stay until it is saved without mistakes." to "Прежние настройки действуют, пока файл не будет сохранён без ошибок.",
+    "newm runs with its default configuration until it is saved without mistakes." to "newm работает с настройками по умолчанию, пока файл не будет сохранён без ошибок.",
     "More: newm cmd log problems" to "Подробнее: newm cmd log problems",
     "A name newm does not know: look for a typo. Every setting is in docs/en/settings.md, and Super+/ lists the actions." to "Это имя newm не знает: проверьте, нет ли опечатки. Все настройки есть в docs/ru/settings.md, а действия показывает Super+/.",
     "A bracket or a quote is missing or left over, on this line or one above it." to "Не хватает скобки или кавычки либо есть лишняя, в этой строке или выше.",

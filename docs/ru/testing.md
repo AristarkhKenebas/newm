@@ -224,7 +224,7 @@
 Обычно в журнале только проблемы. Чтобы поймать больше, перед тем как повторить шаги:
 
 ```sh
-newm cmd log                 # области: windows, focus, input, gestures, render, xwayland, ...
+newm cmd log levels          # области: windows, focus, input, gestures, render, xwayland, ...
 newm cmd log windows 3       # одна область во всех подробностях, сразу (0..3)
 newm cmd log windows reset   # вернуть как было
 ```

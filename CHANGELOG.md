@@ -10,6 +10,17 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Added
+- `newm cmd log` shows the log's last lines, also with no newm running: `log 200`, `log problems`, `log follow`, `log path`. Levels change as `log input=3 bar=2`, `input=reset`, `reset`, `all=2`; `log levels` lists them. **Changed**: `newm cmd log` alone used to list the areas; that is `log levels` now. `log input 3` still works.
+- `newm cmd report` writes a bug report in one file, also with no newm running: versions, the configuration's path, the last crash report, the state and the logs, with secrets, home folders, user and computer names, addresses, window titles and Wi-Fi names taken out. `with-config` adds the configuration, `-` prints it.
+- Crash reports in `~/.local/state/newm/crashes` for an exception nothing caught, a failed start, a stuck newm and a crash of Java itself; the next start shows a card with the path.
+- `log { }`: `level`, `areas`, `fileLimitMb`, `fileKeep`, `fileLevel`, `crashReports`, `crashReportLines`, `crashReportsKept`, `crashCard`. The log file now has a size limit and level 2 by default, so what came before a crash stays on disk.
+- `compositor { stallWarnMillis }`: the loop busy for 1 s is logged as a problem, with what it was.
+- A hint for the frequent mistakes in a configuration (a typo, a bracket, a value of the wrong kind, JSON, Lua, a colour, a key, a path), and under the cards of problems.
+
+### Fixed
+- Many failures that were silent are logged now, saying which window, key, overlay, monitor or file: a broken curve, a wrong time format or quiet hours, an unreadable launcher history or session file, a window that could not be placed, a failing `newm cmd`.
+
 ### Changed
 - A change of wall from the overview: the wall going away stays small until it is out of sight, its windows no longer grow to full size and vanish.
 - `background { mode = "fit" }`, which the ready configurations use, now means what they say: the picture stands still. Before it fell back to moving and zooming with the view, big and blurred.

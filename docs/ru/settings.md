@@ -494,6 +494,7 @@ keys {
 | `configCompilerJvmOptions` | `"-XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss4m -Djava.awt.headless=true"` | параметры Java короткоживущего процесса, компилирующего config.kts (компилятор Kotlin никогда не работает внутри newm); для следующей компиляции — первая при запуске берёт переменную окружения `NEWM_CONFIG_COMPILER_OPTS` |
 | `configCompilerTimeoutSeconds` | `180` | сколько секунд самое большее на компиляцию config.kts, затем она останавливается, и об этом сообщается (первая при запуске: `NEWM_CONFIG_COMPILER_TIMEOUT`) |
 | `stallReportMillis` | `50` | если цикл newm занят одним делом столько (мс) или дольше, это пишется в журнал с тем, что это было (`CAULIS_LOG=native=2`); `0`: не следить |
+| `stallWarnMillis` | `1000` | занятость такой длины (мс) пишется как проблема на уровне 1, с тем, что это было; `0`: никогда |
 | `trimMemory` | `true` | память, освобождённая библиотекой C (Skia, драйвер GPU, шрифты), отдаётся системе после старта и время от времени |
 | `trimMemoryEveryMinutes` | `2` | как часто после старта; `0`: только после старта |
 | `mallocPools` | `2` | самое большее столько пулов malloc glibc для самого newm (у программ — свои, как у glibc); `0`: как у glibc; только при запуске |
@@ -878,6 +879,24 @@ JSON: `permissions = { rules = { { program = "/usr/bin/grim", feature = "screenc
 | `middleClickPaste` | `true` | выделенное вставляется средней кнопкой (`middle_click_paste`); со следующего запуска |
 | `backgroundColor` | тёмно-серый | цвет под всем, где нет обоев (`background_color`) |
 
+## log { }
+
+Журнал и отчёты о падениях; см. [Если что-то пошло не так](troubleshooting.md).
+
+| Настройка | По умолчанию | Что |
+|---|---|---|
+| `level` | `1` | сколько писать: 0 почти ничего, 1 проблемы, 2 что происходит, 3 каждый шаг (`CAULIS_LOG` важнее) |
+| `areas` | нет | некоторые области подробнее: `mapOf("input" to 3)`; список даёт `newm cmd log levels` |
+| `fileLimitMb` | `16` | при таком размере файл откладывается; `0`: без предела |
+| `fileKeep` | `2` | сколько отложенных файлов хранить до следующего запуска |
+| `fileLevel` | `2` | в файле как минимум этот уровень, от 0 до 2, что бы ни было в консоли |
+| `crashReports` | `true` | отчёт в `~/.local/state/newm/crashes`, если что-то остановит newm |
+| `crashReportLines` | `200` | сколько строк журнала попадёт в отчёт, от 0 до 1000 |
+| `crashReportsKept` | `10` | сколько отчётов хранить |
+| `crashCard` | `true` | карточка при следующем запуске сообщит об отчёте |
+
+В Lua и JSON: `log = { file_limit_mb, file_keep, file_level, crash_reports, crash_report_lines, crash_reports_kept, crash_card, level, areas }`.
+
 ## windowRule { }, layerRule { }
 
 Правила Caulis — для того, чего нет в `view { rules }` newm (правила окон Hyprland о том, как
@@ -975,8 +994,11 @@ newm cmd restart keep           # то же, и ваши окна откроют
 newm cmd restore-rest           # окна, оставленные тогда (больше session { maxWindows })
 newm cmd autostart              # программы из autostart { } и как каждая из них
 newm cmd play-startup-sound     # звук запуска сейчас (или пресет: play-startup-sound glass)
-newm cmd log                    # области журнала
-newm cmd log input 3            # одна область журнала подробно (0..3), сразу; "log input reset": обратно
+newm cmd log [200]              # последние строки журнала, и без запущенного newm
+newm cmd log problems           # только ошибки и предупреждения; "log follow": по мере появления
+newm cmd log levels             # области и их уровни
+newm cmd log input=3 bar=2      # области подробно (0..3), сразу; "input=reset", "reset": обратно; "all=2": все
+newm cmd report                 # отчёт об ошибке одним файлом, без личного (см. troubleshooting)
 newm cmd full-redraw on         # каждый кадр целиком (для мерцания); off: обратно
 newm cmd unlock                 # снять блокировку без пароля: выключено, пока нет enableUnlockCommand = true
 ```

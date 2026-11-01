@@ -220,7 +220,7 @@ is best). Put in it:
 The log normally has only problems. To catch more, before you do the steps again:
 
 ```sh
-newm cmd log                 # the areas: windows, focus, input, gestures, render, xwayland, ...
+newm cmd log levels          # the areas: windows, focus, input, gestures, render, xwayland, ...
 newm cmd log windows 3       # one area in full detail, at once (0..3)
 newm cmd log windows reset   # back to normal
 ```

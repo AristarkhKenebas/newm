@@ -165,9 +165,9 @@ class ConfigLoader(private val caulis: Caulis, private val handler: PyConfig.Han
     }
 
     private fun failed(what: String) {
-        val after = if (running) "The settings before stay" else "newm runs with its default configuration"
+        val after = newm.bar.tr(if (running) "The settings before stay until it is saved without mistakes." else "newm runs with its default configuration until it is saved without mistakes.")
         val hint = ConfigHints.hint(what)?.let { "\n" + newm.bar.tr(it) }.orEmpty()
-        show("${path.fileName} cannot be loaded — $what$hint\n$after until it is saved without mistakes.", NoticeLevel.ERROR)
+        show("${path.fileName} ${newm.bar.tr("cannot be loaded")} — $what$hint\n$after", NoticeLevel.ERROR)
     }
 
     /**

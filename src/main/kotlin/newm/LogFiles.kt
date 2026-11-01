@@ -63,10 +63,10 @@ internal object LogFiles {
         }
         val found = nativeCrashFiles().filter { Files.getLastModifiedTime(it).toMillis() > since }.maxByOrNull { Files.getLastModifiedTime(it).toMillis() } ?: return
         try {
-            Files.createDirectories(crashes())
+            privateFolder(Files.createDirectories(crashes().parent).resolve(crashes().fileName))
             val file = crashes().resolve("crash-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + "-native.txt")
             Files.createFile(file, java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")))
-            Files.writeString(file, "# Crash report\n\nWhat happened: Java crashed (in native code)\nThe whole file: ${found}\n\n" + nativeCrashBrief(found))
+            Files.writeString(file, "# Crash report\n\nWhat happened: Java crashed (in native code)\nThe whole file (it holds your environment and memory: do not send it): " + Redactor().clean(found.toString()) + "\n\n" + nativeCrashBrief(found))
             Files.writeString(mark, "")
             log.warn("Java crashed last time: a report of it is in $file")
         } catch (e: java.io.IOException) {
