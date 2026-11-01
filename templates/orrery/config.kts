@@ -95,6 +95,8 @@ osd {
     position = "bottom"
 }
 
+// cursor { theme = "Bibata-Modern-Ice"; size = 24; hideAfter = 5 }
+
 screens {
     windowsPerScreen = 4                     // screens of four windows
     layout = "grid"                          // "columns", "rows", "master", "dwindle", "monocle"

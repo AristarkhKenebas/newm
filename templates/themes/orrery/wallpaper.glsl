@@ -199,9 +199,9 @@ vec4 twinkle(vec2 at) {
     float d = length(p);
     float core = exp(-d * d / max(movingData.y * movingData.y, 0.2));
     // A small cross on the brighter ones.
-    float cross = (exp(-abs(p.x) * 1.3) * exp(-p.y * p.y * 1.2) + exp(-abs(p.y) * 1.3) * exp(-p.x * p.x * 1.2)) * movingData.z;
+    float flare = (exp(-abs(p.x) * 1.3) * exp(-p.y * p.y * 1.2) + exp(-abs(p.y) * 1.3) * exp(-p.x * p.x * 1.2)) * movingData.z;
     float edge = smoothstep(0.5 * min(box.x, box.y), 0.3 * min(box.x, box.y), d);
-    return vec4(starColor(movingData.w) * (core + 0.45 * cross) * edge * movingData.x, 0.0);
+    return vec4(starColor(movingData.w) * (core + 0.45 * flare) * edge * movingData.x, 0.0);
 }
 
 vec4 meteor(vec2 at) {

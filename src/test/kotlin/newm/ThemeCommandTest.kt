@@ -197,6 +197,36 @@ class ThemeCommandTest {
     }
 
     @Test
+    fun `a file from Nix is explained and left`() = Home().use { h ->
+        val link = h.root.resolve(".config/foot/foot.ini")
+        Files.delete(link)
+        Files.createSymbolicLink(link, Path.of("/nix/store/0000-home-manager-files/foot.ini"))
+        assertEquals(1, h.theme("apply", "--only", "foot"))
+        assertTrue(Files.isSymbolicLink(link))
+        assertFalse(h.root.resolve(".config/foot/newm-orrery.ini").exists(), "whole or not at all")
+        assertTrue(h.output.any { "Nix" in it }, h.output.joinToString("\n"))
+    }
+
+    @Test
+    fun `open terminals are told, only when not asked otherwise`() = Home().use { h ->
+        val pts = Files.createDirectories(h.root.resolve("pts"))
+        val one = pts.resolve("1")
+        one.writeText("")
+        pts.resolve("ptmx").writeText("")
+        assertEquals(0, themeCommand(listOf("apply", "--only", "foot"), h.places, { h.output += it }, pts))
+        assertTrue("]11;#0e1019" in one.readText() && "]4;1;#" in one.readText(), one.readText())
+        assertEquals("", pts.resolve("ptmx").readText())
+        one.writeText("")
+        assertEquals(0, themeCommand(listOf("apply", "--only", "foot", "--no-live"), h.places, { h.output += it }, pts))
+        assertEquals("", one.readText())
+        assertEquals(0, themeCommand(listOf("revert"), h.places, { h.output += it }, pts))
+        assertTrue("]110" in one.readText())
+        val before = one.readText()
+        assertEquals(0, themeCommand(listOf("apply", "--only", "foot", "--dry-run"), h.places, { h.output += it }, pts))
+        assertEquals(before, one.readText(), "a dry run tells nobody")
+    }
+
+    @Test
     fun `a file that is there and not newm's is not written over`() = Home().use { h ->
         val mine = h.put(".config/nvim/colors/orrery.lua", "-- mine\n")
         assertEquals(1, h.theme("apply", "--only", "nvim"))

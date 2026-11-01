@@ -1,6 +1,6 @@
 # Orrery: the only place a colour of this look is written. Everything else, the bar, the border,
 # the wallpaper, every program's theme, takes them from here by name. Change a line, and
-# `newm theme apply` carries it to your programs; newm itself takes it on when saved.
+# `newm theme apply` carries it to your programs; newm itself takes it on the next time it starts.
 #
 # A theme of your own: copy this folder to ~/.config/newm/themes/<name>/ and change this file.
 # [roles] and [ansi] say what each colour is for, so any palette themes every program.
