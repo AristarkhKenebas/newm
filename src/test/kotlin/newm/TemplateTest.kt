@@ -84,7 +84,32 @@ class TemplateTest {
         assertEquals("ru", lang("LC_MESSAGES" to "ru_RU.UTF-8", "LANG" to "en_US.UTF-8"))
         assertEquals("en", lang("LC_ALL" to "en_GB.UTF-8", "LANG" to "ru_RU.UTF-8"))
         assertEquals("ru", lang("LANGUAGE" to "ru:en", "LANG" to "en_US.UTF-8"))
-        assertEquals("en", lang("LANG" to "de_DE.UTF-8"))
+        assertEquals("de", lang("LANG" to "de_DE.UTF-8"))
+        assertEquals("es", lang("LC_ALL" to "es_AR.UTF-8"))
+        assertEquals("en", lang("LANG" to "fr_FR.UTF-8"), "no notes in French yet: English")
+    }
+
+    @Test
+    fun `the default template speaks German and Spanish, the other ones stay English there`() {
+        assertEquals(listOf("ru", "de", "es"), TemplateText.languagesOf("config"))
+        assertEquals(listOf("ru"), TemplateText.languagesOf("dawn"))
+        assertTrue("// newm — deine Konfiguration" in TemplateText.translate(template, "de"))
+        assertTrue("// newm — tu configuración" in TemplateText.translate(template, "es"))
+        val dawn = TemplateTest::class.java.getResourceAsStream("/newm/templates/dawn/config.kts")!!.use { String(it.readAllBytes()) }
+        assertEquals(dawn, TemplateText.translate(dawn, "de", "dawn"))
+    }
+
+    @Test
+    fun `as it comes it is quiet`() {
+        val values = run(template)
+        @Suppress("UNCHECKED_CAST") val background = values["background"] as Map<String, Any?>
+        assertEquals("static", background["mode"])
+        assertTrue("shader" !in background && "theme" !in values, "no moving wallpaper")
+        @Suppress("UNCHECKED_CAST") val panels = values["panels"] as Map<String, Any?>
+        @Suppress("UNCHECKED_CAST") val bar = (panels["top_bar"] as Map<String, Any?>)["native"] as Map<String, Any?>
+        assertEquals(false, bar["blur"], "no blur behind the bar")
+        assertTrue("dock" !in values || (values["dock"] as Map<*, *>)["enabled"] != true, "the Dock is off")
+        assertTrue(template.lines().count() < 450, "short enough to read")
     }
 
     @Test

@@ -1,6 +1,6 @@
 # The notes of config.kts in Russian: each "en:" line is a note of config.kts as it is there,
 # the "ru:" line under it the same in Russian. A test checks that every note has its line here.
-# Another language: a file config.<language>.txt like this one, and its name in TemplateText.LANGUAGES.
+# Another language: a file config.<language>.txt like this one, and its code in TemplateText.LANGUAGES.
 
 en: newm — your configuration (~/.config/newm/config.kts).
 ru: newm — ваша конфигурация (~/.config/newm/config.kts).
@@ -20,11 +20,20 @@ ru: настройки: уберите // перед настройкой, чт�
 en: newm in short: a digit chooses a wall, a wall is a big canvas of screens, windows arrange
 ru: newm коротко: цифра выбирает стену, стена это большой холст из экранов, окна раскладываются сами,
 
-en: themselves on a screen, four to a screen, and Logo with an arrow walks over the canvas as over a
-ru: по четыре на экран, а Logo со стрелкой ходит по холсту, как по карте:
+en: themselves on a screen, four to a screen, and Super with an arrow walks over the canvas as over a
+ru: сами раскладываются на экране, по четыре на экран, а Super со стрелкой ходит по холсту, как по
 
-en: map: with Shift the window comes along, with Ctrl it changes size. Logo alone shows everything.
-ru: с Shift окно идёт с собой, с Ctrl меняет размер. Logo отдельно показывает всё.
+en: map: with Shift the window comes along, with Ctrl it changes size. Super alone shows everything,
+ru: карте: с Shift окно идёт с вами, с Ctrl меняет размер. Одна Super показывает всё,
+
+en: Super+/ shows every key.
+ru: Super+/ показывает все клавиши.
+
+en: As it comes it is quiet: a still picture, no moving wallpaper, no blur, nothing drawn while you do nothing.
+ru: В таком виде он тихий: неподвижная картинка, без движущихся обоев, без размытия, пока вы ничего не делаете, ничего не рисуется.
+
+en: This file has what people change most; the rest has its defaults.
+ru: Здесь то, что меняют чаще всего; у остального свои значения по умолчанию.
 
 en: The guide: https://github.com/AristarkhKenebas/newm/blob/master/docs/en/README.md
 ru: Руководство: https://github.com/AristarkhKenebas/newm/blob/master/docs/ru/README.md
@@ -32,29 +41,83 @@ ru: Руководство: https://github.com/AristarkhKenebas/newm/blob/master
 en: Every setting: https://github.com/AristarkhKenebas/newm/blob/master/docs/en/settings.md
 ru: Все настройки: https://github.com/AristarkhKenebas/newm/blob/master/docs/ru/settings.md
 
+en: Ready looks to copy over this file (a folder each, next to it): docs/en/templates.md
+ru: Готовые оформления, чтобы положить вместо этого файла (у каждого своя папка рядом): docs/ru/templates.md
+
+en: --- Your programs --------------------------------------------------------------------------
+ru: --- Ваши программы ------------------------------------------------------------------------- 
+
+en: By a name of your own: the keys at the end start them. Any Kotlin works in this file.
+ru: Каждая под вашим именем: клавиши в конце файла их запускают. В этом файле работает любой Kotlin.
+
+en: $TERMINAL, else the first installed: alacritty, foot, kitty, ...; or "foot"
+ru: $TERMINAL, иначе первый установленный: alacritty, foot, kitty, ...; или "foot"
+
+en: Super+E
+ru: Super+E
+
+en: Super+B
+ru: Super+B
+
+en: a launcher of your own for Super+D ("wofi --show drun"); without: newm's own
+ru: свой лаунчер для Super+D ("wofi --show drun"); без него — лаунчер newm
+
+en: --- Monitors -------------------------------------------------------------------------------
+ru: --- Мониторы ------------------------------------------------------------------------------- 
+
+en: Unset: each monitor at its best mode, side by side. A monitor of its own (connectors: `newm cmd debug`):
+ru: Без настроек: каждый монитор в лучшем режиме, рядом друг с другом. Свой монитор (разъёмы: `newm cmd debug`):
+
+en: --- Keyboard, touchpad, mouse --------------------------------------------------------------
+ru: --- Клавиатура, тачпад, мышь ---------------------------------------------------------------
+
+en: Unset: the system's layouts (Super+Space or Alt+Shift switch them). Your own:
+ru: Не задано: раскладки системы (переключают Super+Space или Alt+Shift). Свои:
+
+en: Alt+Shift switches; "grp:caps_toggle": Caps Lock
+ru: Alt+Shift переключает; "grp:caps_toggle": Caps Lock
+
+en: held keys: how fast they repeat, and after how long (ms)
+ru: удерживаемые клавиши: как быстро повторяются и через сколько (мс)
+
+en: the window under the mouse gets the keyboard (false: a click)
+ru: окно под мышью получает клавиатуру (false: по щелчку)
+
+en: -1.0 to 1.0 (Hyprland's sensitivity)
+ru: от -1.0 до 1.0 (sensitivity в Hyprland)
+
+en: Super + left drag moves a window, Super + right drag resizes it
+ru: Super + левая кнопка двигает окно, Super + правая меняет его размер
+
+en: Super + the wheel goes along the screens, with Shift the window comes along, with Ctrl the view comes nearer.
+ru: Super + колесо ходит по экранам, с Shift окно идёт с вами, с Ctrl вид становится ближе.
+
+en: any button or wheel, with any keys: docs/en/mouse.md
+ru: любая кнопка или колесо, с любыми клавишами: docs/ru/mouse.md
+
+en: Three fingers move over the wall, four zoom (up and down) and go along the walls (sideways), five open the launcher.
+ru: Три пальца двигают по стене, четыре меняют масштаб (вверх и вниз) и ходят по стенам (вбок), пять открывают лаунчер.
+
+en: what a gesture does, shown at the bottom while it runs
+ru: что делает жест, показывается внизу, пока он идёт
+
+en: --- Look -----------------------------------------------------------------------------------
+ru: --- Внешний вид ---------------------------------------------------------------------------- 
+
 en: newm's own; or "~/Pictures/wallpaper.jpg" (an SVG stays sharp)
 ru: обои newm; или "~/Pictures/wallpaper.jpg" (SVG остаётся чётким)
 
-en: a moving wallpaper instead: "dragon-eye", "ember-sky", "scales", "deep-forest", "molten" or a .glsl file
-ru: живые обои вместо картинки: "dragon-eye", "ember-sky", "scales", "deep-forest", "molten" или файл .glsl
+en: it stands still; "follow": moves and zooms with the view
+ru: стоит на месте; "follow": движется и масштабируется вместе с видом
 
-en: how often it is drawn a second (fpsOnBattery = 15 on battery)
-ru: сколько раз в секунду они рисуются (fpsOnBattery = 15 от батареи)
+en: one colour instead of a picture: no file at all
+ru: один цвет вместо картинки: файла нет вовсе
 
-en: dragon-eye: what stands still is drawn once, only the eye anew (false: all of it, every frame)
-ru: dragon-eye: неподвижное рисуется один раз, заново только глаз (false: всё и каждый кадр)
+en: a moving wallpaper (uses the GPU): "dragon-eye", "ember-sky", "scales", "deep-forest", "molten"
+ru: движущиеся обои (работает видеокарта): "dragon-eye", "ember-sky", "scales", "deep-forest", "molten"
 
-en: and how often while the pointer rests
-ru: и как часто, пока указатель не движется
-
-en: "follow": moves and zooms with the view; "static": stands still
-ru: "follow": двигаются и масштабируются вместе с видом; "static": стоят на месте
-
-en: pixels of the picture kept along its long side (0: enough for your monitors; -1: all)
-ru: сколько пикселей картинки хранить по длинной стороне (0: сколько нужно мониторам; -1: все)
-
-en: how quickly it follows (seconds)
-ru: как быстро они следуют (секунды)
+en: newm's own look: colours, focus border and a moving wallpaper at once
+ru: свой облик newm: цвета, рамка фокуса и живые обои сразу
 
 en: the screen's own corners rounded (0: square)
 ru: скругление углов самого экрана (0: прямые)
@@ -65,289 +128,29 @@ ru: "auto" (выбор в быстрых настройках), "dark" или "l
 en: newm's menus: "auto" (the system's), "en" or "ru"
 ru: меню newm: "auto" (как в системе), "en" или "ru"
 
-en: times in the menus and on the lock screen ("h:mm a": 3:45 PM)
-ru: время в меню и на экране блокировки ("h:mm a": 3:45 PM)
+en: The colours of the bar, the menus and the focus border are made from the wallpaper, as phones do.
+ru: Цвета панели, меню и рамки фокуса сделаны из обоев, как на телефонах.
 
-en: The colours of the bar, the menus and the focus border: made from the wallpaper, as phones do.
-ru: Цвета панели, меню и рамки фокуса: из обоев, как на телефонах.
+en: keep them fixed: "wallpaper", "nord", "jadefire" or a colour
+ru: закрепить их: "wallpaper", "nord", "jadefire" или свой цвет
 
-en: The quick settings (the bar's grid button) choose among them; set them here to keep them fixed.
-ru: Быстрые настройки (кнопка-сетка на панели) выбирают среди них; задайте их здесь, чтобы закрепить.
-
-en: "wallpaper", "nord" (the classic ones), "jadefire" or "#5b8cc8"
-ru: "wallpaper", "nord" (классические), "jadefire" или "#5b8cc8"
-
-en: newm's own look: colours, focus border and a moving wallpaper at once
-ru: свой облик newm: цвета, рамка фокуса и живые обои сразу
-
-en: "tonal", "vibrant", "expressive", "neutral", "monochrome"
-ru: "tonal", "vibrant", "expressive", "neutral", "monochrome"
-
-en: newm's usual animations are on: windows glide to their places, the view glides when it moves.
-ru: Обычные анимации newm включены: окна плавно встают на места, вид плавно движется.
-
-en: Turn them off with preset = "none" (every change is there at once; fingers are still followed).
-ru: Выключить: preset = "none" (всё меняется сразу; за пальцами вид всё равно следует).
-
-en: As in Hyprland, each can be changed by name: a setting for a name is for those under it too
-ru: Как в Hyprland, каждую можно изменить по имени: настройка имени действует и на те, что под ним
-
-en: ("windows" for windowsIn, windowsOut, ...), unless they say otherwise. Each takes enabled,
-ru: ("windows" — на windowsIn, windowsOut, ...), если они не говорят иного. Каждая принимает enabled,
-
-en: its time in millis, a curve by its name and, for the menus and cards, a look (style): "fade",
-ru: своё время в millis, кривую по имени и, для меню и карточек, вид (style): "fade",
-
-en: "popin 90%", "slide up 20". Curves: "linear" (newm's own), "ease-out", "ease-in-out",
-ru: "popin 90%", "slide up 20". Кривые: "linear" (собственная newm), "ease-out", "ease-in-out",
-
-en: "smooth", "overshoot" (a little past and back), or your own: a Bézier curve with Hyprland's
-ru: "smooth", "overshoot" (чуть дальше и назад) или своя: кривая Безье с числами Hyprland
-
-en: numbers, or a spring.
-ru: или пружина.
-
-en: newm's usual animations; "none": all off
-ru: обычные анимации newm; "none": все выключены
-
-en: a new animation goes on at the speed things had
-ru: новая анимация продолжает с той скоростью, что была
-
-en: all of them this many times as long, to look closely
-ru: все во столько раз дольше, чтобы рассмотреть
-
-en: all on (as preset = "newm"); false: all off
-ru: все включены (как preset = "newm"); false: все выключены
-
-en: the global time (ms) of those without their own
-ru: общее время (мс) тех, у кого нет своего
-
-en: the global curve
-ru: общая кривая
-
-en: a curve of your own, used below by its name
-ru: своя кривая, ниже используется по имени
-
-en: Windows (time: the global one, 300 ms; curve: linear)
-ru: Окна (время: общее, 300 мс; кривая: linear)
-
-en: all window animations below
-ru: все анимации окон ниже
-
-en: a window appearing: it takes its place, the others make room
-ru: окно появляется: встаёт на место, остальные расступаются
-
-en: a window closing: the others take its place
-ru: окно закрывается: остальные занимают его место
-
-en: moved, resized, floating or tiled, side by side, onto another workspace
-ru: перемещено, изменён размер, плавает или в плитке, рядом, на другое рабочее пространство
-
-en: going fullscreen and back
-ru: переход в полный экран и обратно
-
-en: moved or resized with the mouse or fingers: settling on the grid when let go
-ru: перемещено или изменено мышью или пальцами: встаёт на сетку, когда отпустили
-
-en: The view and gestures
-ru: Вид и жесты
-
-en: the view moving: to the next window, zooming in and out, a bar coming
-ru: вид движется: к следующему окну, отдаление и приближение, появление панели
-
-en: the overview opening and closing (Logo alone)
-ru: обзор открывается и закрывается (одна Logo)
-
-en: after a swipe or pinch: gliding on to where it settles (time from the fingers' speed)
-ru: после свайпа или щипка: доезжает туда, где остановится (время от скорости пальцев)
-
-en: fingers smoothed: the view follows softly (75 ms); off: exactly under them
-ru: сглаживание пальцев: вид следует мягко (75 мс); выключено: точно под пальцами
-
-en: newm's own parts
-ru: Собственные части newm
-
-en: the focus border gliding to the focused window (300 ms)
-ru: рамка фокуса переезжает к окну в фокусе (300 мс)
-
-en: the lock screen sliding in (the screen is locked before) and out
-ru: экран блокировки въезжает (экран заблокирован раньше) и уезжает
-
-en: the launcher coming and going (ease-out)
-ru: лаунчер появляется и исчезает (ease-out)
-
-en: its first rows coming in one after another (220 ms)
-ru: его первые строки появляются одна за другой (220 мс)
-
-en: the wallpaper gliding behind the view (150 ms)
-ru: обои плывут за видом (150 мс)
-
-en: the wallpaper fading in the first time (600 ms)
-ru: обои проявляются в первый раз (600 мс)
-
-en: newm fading in after it started and out when it quits (1 s)
-ru: newm проявляется после запуска и гаснет при выходе (1 с)
-
-en: windows of the last session going back to their places
-ru: окна прошлого сеанса возвращаются на свои места
-
-en: the screen's brightness gliding to a new level
-ru: яркость экрана плавно переходит к новому уровню
-
-en: The bar, menus and cards: each "...In" and "...Out" on its own too (times: in / out)
-ru: Панель, меню и карточки: у каждой "...In" и "...Out" и по отдельности (время: появление / исчезновение)
-
-en: the bar's menus (280 / 180 ms); popupsResize: growing as they change
-ru: меню панели (280 / 180 мс); popupsResize: рост при изменении
-
-en: a look: "fade", "popin 90%", "slide up 20", "slide down 8"
-ru: вид: "fade", "popin 90%", "slide up 20", "slide down 8"
-
-en: notification cards (260 / 220 ms)
-ru: карточки уведомлений (260 / 220 мс)
-
-en: the volume and brightness slider and toasts (140 / 220 ms)
-ru: ползунок громкости и яркости и всплывающие надписи (140 / 220 мс)
-
-en: the clipboard's history, Logo+V (260 / 180 ms)
-ru: история буфера обмена, Logo+V (260 / 180 мс)
-
-en: the keys' help, Logo+/ (260 / 180 ms)
-ru: подсказка по клавишам, Logo+/ (260 / 180 мс)
-
-en: small motions: hover, toggles, lists scrolling, the refresh icon turning
-ru: мелкие движения: наведение, переключатели, прокрутка списков, вращение значка обновления
-
-en: fading in at the start, out at the end (seconds)
-ru: проявление при запуске, угасание при выходе (секунды)
-
-en: windows' corners (bigger cuts into what programs draw at their edges)
-ru: углы окон (больше — сильнее срезает то, что программы рисуют у краёв)
+en: windows' corners
+ru: углы окон
 
 en: the gap around each window
 ru: промежуток вокруг каждого окна
 
-en: the gap around a fullscreen window
-ru: промежуток вокруг окна в полном экране
-
 en: windows without the focus a little see-through (1.0: not)
 ru: окна без фокуса немного прозрачные (1.0: нет)
-
-en: windows fade in and out
-ru: окна плавно появляются и исчезают
-
-en: programs are told when they are fullscreen
-ru: программам сообщается, что они в полном экране
-
-en: programs may ask for it (a video's button)
-ru: программы могут попросить о нём (кнопка у видео)
-
-en: floating windows open at their smallest size
-ru: плавающие окна открываются наименьшими
-
-en: true: the first window fills the screen (false: a quarter, as newm)
-ru: true: первое окно занимает весь экран (false: четверть, как в newm)
-
-en: true: a window made bigger by keys pushes its neighbours aside
-ru: true: окно, увеличенное клавишами, раздвигает соседей
-
-en: true: a window being resized is drawn at its own size, not stretched
-ru: true: окно при изменении размера рисуется в своём размере, не растягивается
-
-en: true: a program that drew another size is fitted in its shape, not stretched
-ru: true: программа, нарисовавшая другой размер, вписывается в своей форме, не растягивается
-
-en: true: fullscreen stays when the view moves away
-ru: true: полный экран остаётся, когда вид уходит от окна
 
 en: Rules for some windows, decided when they open (their app id: `newm cmd debug` lists them).
 ru: Правила для некоторых окон, решаются при открытии (их app id показывает `newm cmd debug`).
 
-en: See-through terminals with what is behind them blurred (set the terminal's own
-ru: Прозрачные терминалы с размытым фоном за ними (задайте и прозрачность
+en: what is behind it blurred (uses the GPU; set the terminal's own opacity too)
+ru: то, что за окном, размыто (работает видеокарта; задайте и прозрачность самого терминала)
 
-en: opacity too, for alacritty that is window.opacity = 0.85).
-ru: самого терминала, для alacritty это window.opacity = 0.85).
-
-en: Where windows open.
-ru: Где открываются окна.
-
-en: next to yours, the wall kept compact, nothing moves; "right-of-focused", "beside-focused", "end", "original" (newm's)
-ru: рядом с вашим, стена остаётся плотной, ничего не сдвигается; "right-of-focused", "beside-focused", "end", "original" (как в newm)
-
-en: a dialog floats over its window, a photo viewer goes below it; or "below", "right", "over" (floating, as newm)
-ru: диалог плавает над своим окном, просмотрщик фото встаёт под ним; или "below", "right", "over" (плавает, как в newm)
-
-en: closing it gives the focus back to its window
-ru: при закрытии фокус возвращается его окну
-
-en: a window of the focused program without a parent (Telegram's viewer) is its child
-ru: окно программы в фокусе без родителя (просмотр Telegram) — её дочернее
-
-en: but not for these: their windows are their own
-ru: но не для этих: их окна — самостоятельные
-
-en: The wall in whole screens: each screen holds a few windows, the next one opens on the next screen.
-ru: Стена из целых экранов: на каждом экране несколько окон, следующее открывается на следующем экране.
-
-en: how many windows share a screen; the next opens a new screen
-ru: сколько окон делят экран; следующее откроет новый экран
-
-en: whole, halves, quarters; or "columns", "rows", "master" (as i3), "dwindle", "monocle"
-ru: целиком, половины, четверти; или "columns", "rows", "master" (как в i3), "dwindle", "monocle"
-
-en: the master's share ("master")
-ru: доля главного окна ("master")
-
-en: "right", "top", "bottom"
-ru: "right", "top", "bottom"
-
-en: more room between windows, pixels
-ru: больше места между окнами, в пикселях
-
-en: how the screens lie: "grid" (rows and columns, near a square), or one line: "right", "down"
-ru: как лежат экраны: "grid" (ряды и столбцы, ближе к квадрату) или одной линией: "right", "down"
-
-en: on a grid screen, a window let go this far down goes below the others
-ru: на экране grid окно, отпущенное так низко, встаёт под остальными
-
-en: a window closing: the gap it leaves is closed
-ru: окно закрылось — оставленный промежуток закрывается
-en: a neighbouring screen that fits moves in; "shift": every next screen moves up
-ru: соседний экран, который помещается, переезжает туда; "shift": все следующие экраны подтягиваются
-
-en: true: the wall goes on under the bar, as newm
-ru: true — стена продолжается под панелью, как в newm
-
-en: what Super+S goes through
-ru: что перебирает Super+S
-
-en: newm's free wall of tiles instead
-ru: вместо этого свободная стена плиток newm
-
-en: Resizing windows on screens: only within their screen; zoom out for room.
-ru: Размер окон на экранах меняется только в пределах их экрана; для места отдалите вид.
-
-en: the quarter grabbed decides the corner, as Hyprland
-ru: четверть, за которую взяли, выбирает угол, как в Hyprland
-
-en: the room beside a window, dragged, resizes it
-ru: если тянуть промежуток рядом с окном, меняется его размер
-
-en: how far from a window, pixels
-ru: насколько далеко от окна, в пикселях
-
-en: nothing grows past its screen
-ru: ничто не вырастает за свой экран
-
-en: a corner keeps the window's shape
-ru: угол сохраняет форму окна
-
-en: with Super held
-ru: при зажатой Super
-
-en: a line around the focused window
-ru: линия вокруг окна в фокусе
+en: The line around the focused window.
+ru: Линия вокруг окна с фокусом.
 
 en: "auto": the colours' accent; or "#RRGGBB" / "#RRGGBBAA" (see-through)
 ru: "auto": акцент цветов; или "#RRGGBB" / "#RRGGBBAA" (полупрозрачный)
@@ -355,44 +158,92 @@ ru: "auto": акцент цветов; или "#RRGGBB" / "#RRGGBBAA" (полу�
 en: how far outside the window
 ru: насколько снаружи окна
 
-en: the line glides to the next window
-ru: линия переезжает к следующему окну
+en: a living glow outward from the border, pixels (0: none; it draws all the time)
+ru: живое свечение наружу от рамки, в пикселях (0: нет; рисуется постоянно)
 
-en: a gradient, written as Hyprland's col.active_border
-ru: градиент, записанный как col.active_border в Hyprland
+en: --- Animations -----------------------------------------------------------------------------
+ru: --- Анимации ------------------------------------------------------------------------------- 
 
-en: a window wanting attention, not focused
-ru: окно, просящее внимания, без фокуса
+en: Windows glide to their places, the view glides when it moves. Each can be changed by name,
+ru: Окна плавно встают на места, вид плавно движется. Каждую анимацию можно менять по имени,
 
-en: your own GLSL (next to this file), read again when saved;
-ru: свой GLSL (рядом с этим файлом), перечитывается при сохранении;
+en: as in Hyprland: docs/en/animations.md has all the names and curves.
+ru: как в Hyprland: в docs/ru/animations.md все имена и кривые.
 
-en: with vec4 paint(vec2 at): progress, time, size and colors are at hand
-ru: в vec4 paint(vec2 at) доступны progress, time, size и colors
+en: newm's usual animations; "none": all off
+ru: обычные анимации newm; "none": все выключены
 
-en: a living glow outward from the border, pixels (0: none)
-ru: живое свечение наружу от рамки, в пикселях (0: нет)
+en: how long those without their own take
+ru: сколько идут те, у кого нет своего времени
 
-en: how strong, 0..2
-ru: насколько сильное, 0..2
+en: "linear", "ease-out", "smooth", "overshoot" (a little past and back)
+ru: "linear", "ease-out", "smooth", "overshoot" (чуть дальше и обратно)
 
-en: "auto": the colours' accent; or "#RRGGBB"
-ru: "auto": акцент цветов; или "#RRGGBB"
+en: a curve of your own, used below by its name
+ru: своя кривая, ниже используется по имени
 
-en: false: the shader's own time stands still
-ru: false: собственное время шейдера стоит на месте
+en: all window animations
+ru: все анимации окон
 
-en: A small map of the wall in a corner; a click on it goes there.
-ru: Маленькая карта стены в углу; щелчок по ней переходит туда.
+en: a window appearing: it takes its place, the others make room
+ru: окно появляется: встаёт на место, остальные расступаются
 
-en: top-left, top-right, bottom-left, bottom-right
-ru: сверху слева, сверху справа, снизу слева, снизу справа
+en: a look: "fade", "popin 90%", "slide up 20", "slide down 8"
+ru: вид: "fade", "popin 90%", "slide up 20", "slide down 8"
 
-en: seconds after the view moved; 0: always
-ru: секунд после сдвига вида; 0 — всегда
+en: --- Windows, screens, walls ----------------------------------------------------------------
+ru: --- Окна, экраны, стены --------------------------------------------------------------------
 
-en: The overview (Logo alone): every window at once.
-ru: Обзор (одна Logo): все окна сразу.
+en: next to yours, the wall kept compact, nothing moves; "right-of-focused", "end", "original" (newm's)
+ru: рядом с вашим, стена остаётся компактной, ничто не двигается; "right-of-focused", "end", "original" (как в newm)
+
+en: a dialog floats over its window, a photo viewer goes below it; or "below", "right", "over"
+ru: диалог плавает над своим окном, просмотрщик фото встаёт под ним; или "below", "right", "over"
+
+en: closing it gives the focus back to its window
+ru: при закрытии фокус возвращается его окну
+
+en: A screen holds a few windows, the next one opens on a new screen.
+ru: На экране несколько окон, следующее откроется на новом экране.
+
+en: how many windows share a screen
+ru: сколько окон делят экран
+
+en: whole, halves, quarters; or "columns", "rows", "master" (as i3), "dwindle", "monocle"
+ru: целиком, половины, четверти; или "columns", "rows", "master" (как в i3), "dwindle", "monocle"
+
+en: what Super+S goes through
+ru: что перебирает Super+S
+
+en: Super+arrow with no window that way: one step onto an empty screen, a new window opens there
+ru: Super+стрелка, а в ту сторону окон нет: шаг на пустой экран, новое окно откроется там
+
+en: newm's free wall of tiles instead
+ru: вместо этого свободная стена плиток newm
+
+en: Resizing with the mouse.
+ru: Размер мышью.
+
+en: the quarter grabbed decides the corner, as Hyprland
+ru: четверть, за которую взяли, выбирает угол, как в Hyprland
+
+en: the room beside a window, dragged, resizes it
+ru: если тянуть промежуток рядом с окном, меняется его размер
+
+en: Numbered walls, as Hyprland's workspaces (Super+digit). All of it can stay as it is:
+ru: Стены с номерами, как воркспейсы Hyprland (Super+цифра). Всё это можно оставить как есть:
+
+en: "screens": a digit is a screen of the wall you are on
+ru: "screens": цифра это экран стены, на которой вы
+
+en: the digit of this wall: back to the wall before
+ru: цифра этой стены: назад на прежнюю стену
+
+en: "slide-vertical", "fade", "slide-fade", "none"
+ru: "slide-vertical", "fade", "slide-fade", "none"
+
+en: The overview (Super alone): every window at once.
+ru: Обзор (одна Super): все окна сразу.
 
 en: true: the windows take clicks there
 ru: true: окна в обзоре получают щелчки
@@ -406,43 +257,20 @@ ru: выбранное окно — то, что под указателем
 en: a window dragged moves, onto another monitor too
 ru: окно, которое тянут, перемещается, и на другой монитор тоже
 
-en: Special workspaces (Hyprland's "special"): a layer above the wall with windows of its own,
-ru: Особые рабочие пространства ("special" в Hyprland): слой над стеной со своими окнами,
-
-en: shown with the keys below (Logo+grave).
-ru: показывается клавишами ниже (Logo+grave).
-en: A program that always opens there, hidden until shown (Super+M below):
-ru: Программа, которая всегда открывается там, скрытой, пока её не покажут (Super+M ниже):
+en: A layer above the wall with windows of its own, shown with Super+grave.
+ru: Слой над стеной со своими окнами, показывается по Super+`.
 
 en: the wall behind darker
 ru: стена за ним темнее
 
-en: and blurred (0: not)
-ru: и размыта (0: нет)
-
 en: room to the screen's edges
 ru: отступ от краёв экрана
 
-en: how much of the screen
-ru: какую часть экрана занимает
+en: --- The bar and the menus ------------------------------------------------------------------
+ru: --- Панель и меню --------------------------------------------------------------------------
 
-en: windows opening while it is shown go into it
-ru: окна, открытые, пока оно показано, попадают в него
-
-en: its windows' corners (else as view { cornerRadius })
-ru: углы его окон (иначе как view { cornerRadius })
-
-en: room around each of its windows (else as view { padding })
-ru: отступ вокруг каждого его окна (иначе как view { padding })
-
-en: newm's own bar at the top: see-through islands floating at the edge — the focused window,
-ru: Собственная панель newm сверху: полупрозрачные острова у края — окно в фокусе,
-
-en: the clock (click: the calendar), the tray (background programs) and the network, volume,
-ru: часы (щелчок: календарь), трей (фоновые программы) и сеть, громкость,
-
-en: battery, notifications and power.
-ru: батарея, уведомления и питание.
+en: newm's own bar: see-through islands floating at the top edge (docs/en/bars.md).
+ru: Собственная панель newm: полупрозрачные островки у верхнего края (docs/ru/bars.md).
 
 en: an island's height
 ru: высота острова
@@ -453,71 +281,44 @@ ru: промежуток до краёв экрана
 en: "auto" (follows light or dark), "light", "dark"
 ru: "auto" (следует светлой или тёмной теме), "light", "dark"
 
+en: true: what is behind it blurred (uses the GPU)
+ru: true: то, что за ней, размыто (работает видеокарта)
+
+en: "wall": the walls' numbers and a small map of yours; also "media", "cpu", "memory", "temperature", "weather"
+ru: "wall": номера стен и маленькая карта вашей; ещё "media", "cpu", "memory", "temperature", "weather"
+
 en: java.time patterns: "h:mm a", "HH:mm:ss"
 ru: шаблоны java.time: "h:mm a", "HH:mm:ss"
 
 en: "" for none
 ru: "" — без даты
 
-en: the battery's percent beside it
-ru: процент батареи рядом с ней
-
-en: and islandColor, textColor: your own colours
-ru: и islandColor, textColor: ваши цвета
-
-en: shown by the module "texts"
-ru: показывается модулем "texts"
-
 en: the look: "islands", "solid", "floating", "minimal", "macos", "classic"
 ru: вид: "islands", "solid", "floating", "minimal", "macos", "classic"
 
-en: A bar at the bottom too:
-ru: Панель ещё и снизу:
-
-en: Or a bar program of your own instead (turn topBar off then; a waybar in newm's look
-ru: Или вместо неё своя программа-панель (тогда выключите topBar; waybar в стиле newm
-
-en: is in bars/waybar of this folder):
-ru: лежит в bars/waybar этой папки):
+en: Or a bar program of your own (turn topBar off then; a waybar in newm's look is in bars/waybar of this folder):
+ru: Или своя программа-панель (тогда выключите topBar; waybar в стиле newm лежит в bars/waybar этой папки):
 
 en: its size: parts of the screen
 ru: его размер: доли экрана
 
-en: how many programs you start most are shown first
-ru: сколько самых запускаемых программ показывается первыми
+en: only its parts over the wallpaper, nothing of the windows
+ru: только его части поверх обоев, ничего из окон
 
-en: programs left out of it
-ru: программы, которых в нём нет
+en: card, plain, left, bottom, minimal
+ru: card, plain, left, bottom, minimal
 
-en: letters a word typed may have wrong ("fierfox" finds Firefox; 0: exact only)
-ru: сколько букв в слове может быть неверно ("fierfox" найдёт Firefox; 0: только точно)
-
-en: what the search finds
-ru: что находит поиск
-
-en: "> htop" runs htop
-ru: "> htop" запускает htop
+en: ~/.face or avatar = "..."
+ru: ~/.face или avatar = "..."
 
 en: always first
 ru: всегда первыми
 
-en: the programs started last, next
-ru: последние запущенные программы, следом
-
 en: "list" (newm's), "grid" (pages of icons) or "categories"
 ru: "list" (список newm), "grid" (страницы значков) или "categories"
 
-en: smaller rows
-ru: строки ниже
-
-en: The quick settings' tiles (the bar's grid button), in order; more: "media", "mic", "night_light", "airplane", "record", "power_profile".
-ru: Плитки быстрых настроек (кнопка-сетка на панели) по порядку; ещё: "media", "mic", "night_light", "airplane", "record", "power_profile".
-
-en: Notifications of programs (Telegram's messages, a download done): cards at the top right,
-ru: Уведомления программ (сообщения Telegram, готовая загрузка): карточки справа сверху,
-
-en: a history behind the bar's bell.
-ru: история за колокольчиком на панели.
+en: Notifications of programs: cards at the top right, a history behind the bar's bell.
+ru: Уведомления программ: карточки справа вверху, история за колокольчиком панели.
 
 en: false: leave them to mako or dunst
 ru: false: оставить их mako или dunst
@@ -525,14 +326,8 @@ ru: false: оставить их mako или dunst
 en: how long a card stays
 ru: сколько держится карточка
 
-en: true: no cards, only the history
-ru: true: без карточек, только история
-
 en: do not disturb by itself every night
 ru: «не беспокоить» само каждую ночь
-
-en: or "top_left", "top", "bottom_right", "bottom_left", "bottom"
-ru: или "top_left", "top", "bottom_right", "bottom_left", "bottom"
 
 en: What shows on the screen by itself.
 ru: Что показывается на экране само.
@@ -540,14 +335,8 @@ ru: Что показывается на экране само.
 en: Wi-Fi, a cable or Bluetooth coming or going: "cards", "text" or "off"
 ru: Wi-Fi, кабель или Bluetooth подключились или отключились: "cards", "text" или "off"
 
-en: how long the volume and brightness slider shows
-ru: сколько показывается ползунок громкости и яркости
-
-en: where: "bottom", "top", "center"
-ru: где: "bottom", "top", "center"
-
-en: The clipboard's history (Logo+V).
-ru: История буфера обмена (Logo+V).
+en: The clipboard's history (Super+V).
+ru: История буфера обмена (Super+V).
 
 en: how many are kept (pinned ones on top of these)
 ru: сколько хранить (закреплённые — сверх этого)
@@ -555,86 +344,65 @@ ru: сколько хранить (закреплённые — сверх эт�
 en: programs whose copies are never kept
 ru: программы, чьё скопированное никогда не хранится
 
-en: Screenshots (Logo+Shift+S or Print: choose; Logo+Print: the screen; Alt+Print: the window).
-ru: Снимки экрана (Logo+Shift+S или Print: выбрать; Logo+Print: экран; Alt+Print: окно).
+en: Screenshots (Super+Shift+S or Print: choose; Super+Print: the screen; Alt+Print: the window).
+ru: Снимки экрана (Super+Shift+S или Print: выбрать; Super+Print: экран; Alt+Print: окно).
 
 en: the chooser starts choosing a part; W chooses a window
 ru: выбор начинается с области; W выбирает окно
 
-en: true: it starts with the kind used last
-ru: true: начинать с вида, выбранного в прошлый раз
-
-en: true: a click (not a drag) takes the window under it
-ru: true: щелчок (не протягивание) берёт окно под указателем
-
-en: the area chosen last is there again (Esc clears it)
-ru: область, выбранная в прошлый раз, снова на месте (Esc убирает её)
-
-en: the pointer in the picture
-ru: указатель на снимке
-
-en: a command run with each file saved
-ru: команда, запускаемая с каждым сохранённым файлом
-
-en: Unset: the system's layouts (Super+Space or Alt+Shift switch them). Your own:
-ru: Не задано: раскладки системы (переключают Super+Space или Alt+Shift). Свои:
-
-en: Alt+Shift switches; "grp:caps_toggle": Caps Lock
-ru: Alt+Shift переключает; "grp:caps_toggle": Caps Lock
-
-en: Num Lock on from the start
-ru: Num Lock включён с самого начала
-
-en: the window under the mouse gets the keyboard (false: a click)
-ru: окно под мышью получает клавиатуру (false: по щелчку)
-
-en: X11 programs
-ru: программы X11
-
-en: Logo + left drag moves a window, Logo + right drag resizes it
-ru: Logo + тянуть левой кнопкой двигает окно, Logo + тянуть правой меняет размер
-
-en: hideAfter: seconds the mouse is still
-ru: hideAfter: сколько секунд мышь неподвижна
-
-en: --- The Dock -------------------------------------------------------------------------------
-ru: --- Dock -------------------------------------------------------------------------------
-
-en: Pinned and running programs with icons at an edge of the screen; windows tile in what is left
-ru: Закреплённые и запущенные программы со значками у края экрана; окна встают плиткой в том, что осталось
-
-en: (docs/en/settings.md has all its settings; the ready harbor/ uses it).
-ru: (все настройки в docs/ru/settings.md; его использует готовая harbor/).
+en: The Dock: pinned and running programs at an edge of the screen. Off here; the ready harbor/ uses it.
+ru: Dock: закреплённые и запущенные программы у края экрана. Здесь выключен; его использует готовый harbor/.
 
 en: true: out of sight until the pointer reaches the edge
 ru: true: не виден, пока указатель не дойдёт до края
 
-en: one colour instead of a picture: no file at all
-ru: один цвет вместо картинки: файла нет вовсе
+en: --- Rest and memory ------------------------------------------------------------------------
+ru: --- Отдых и память -------------------------------------------------------------------------
 
-en: or colours running into each other; gradientAngle = 160.0: which way (0 up, 90 right)
-ru: или цвета, перетекающие друг в друга; gradientAngle = 160.0: куда (0 вверх, 90 вправо)
+en: seconds without input: dim, lock, suspend
+ru: секунды без действий: затемнить, заблокировать, усыпить
 
-en: A key in one line: bind("Super+Backspace", "close-window"). Keys are written as you say them:
-ru: Клавиша в одну строку: bind("Super+Backspace", "close-window"). Клавиши пишутся, как вы их называете:
+en: and the screens go dark (0: never)
+ru: и экраны гаснут (0: никогда)
 
-en: Super (also Logo, Win), Ctrl, Alt, Shift and a key: a letter, a digit, Return, Space, Tab,
-ru: Super (а также Logo, Win), Ctrl, Alt, Shift и клавиша: буква, цифра, Return, Space, Tab,
+en: Less memory held: menus not shown give theirs back sooner, the next opening is a moment slower.
+ru: Меньше памяти: скрытые меню отдают её раньше, следующее открытие на миг дольше.
 
-en: Escape, Backspace, Delete, Left, F1, Print and so on (case does not matter). "Super" alone is
-ru: Escape, Backspace, Delete, Left, F1, Print и так далее (регистр не важен). Одна "Super" — это
+en: --- The start ------------------------------------------------------------------------------
+ru: --- Запуск ---------------------------------------------------------------------------------
 
-en: Super tapped. Every action's name: docs/en/keys.md; `newm cmd keys` lists the keys bound now,
-ru: нажатая отдельно Super. Имена всех действий: docs/ru/keys.md; `newm cmd keys` перечисляет назначенные клавиши,
+en: Programs started with the session, once. `newm cmd autostart` lists them.
+ru: Программы, запускаемые с сеансом, один раз. `newm cmd autostart` их перечисляет.
 
-en: Logo+/ shows them. unbind("Super+Q") takes a key away. newm's own way works too, with any of
-ru: Logo+/ показывает их. unbind("Super+Q") убирает клавишу. Прежний способ newm тоже работает, с любыми
+en: a piece of shell
+ru: кусочек shell
 
-en: newm's functions inside { }: see the last lines of this block.
-ru: функциями newm внутри { }: см. последние строки этого блока.
+en: also the programs of ~/.config/autostart
+ru: ещё и программы из ~/.config/autostart
 
-en: $TERMINAL, else the first installed: alacritty, foot, kitty, ...; or "foot"
-ru: $TERMINAL, иначе первый установленный: alacritty, foot, kitty, ...; или "foot"
+en: A sound as newm fades in: "airy", "classic", "glass", "soft", or a file of yours.
+ru: Звук, когда newm проявляется: "airy", "classic", "glass", "soft" или ваш файл.
+
+en: false: silent
+ru: false: тихо
+
+en: Dark until newm is ready, then it fades in.
+ru: Темно, пока newm не готов, потом он проявляется.
+
+en: Plugins: files in ~/.config/newm/plugins. A jar plugin runs with your rights: only what you trust.
+ru: Плагины: файлы в ~/.config/newm/plugins. Jar-плагин работает с вашими правами: только то, чему доверяете.
+
+en: --- Keybindings ----------------------------------------------------------------------------
+ru: --- Клавиши -------------------------------------------------------------------------------- 
+
+en: A key in one line: bind("Super+Backspace", "close-window"). Keys are written as you say them: Super, Ctrl, Alt, Shift and a key;
+ru: Клавиша в одну строку: bind("Super+Backspace", "close-window"). Клавиши пишутся, как говорятся: Super, Ctrl, Alt, Shift и клавиша;
+
+en: "Super" alone is Super tapped. Every action's name: docs/en/keys.md; `newm cmd keys` lists
+ru: "Super" сама по себе: короткое нажатие Super. Имена всех действий: docs/ru/keys.md; `newm cmd keys` перечисляет
+
+en: the keys bound now, Super+/ shows them, unbind("Super+Q") takes one away.
+ru: клавиши сейчас, Super+/ их показывает, unbind("Super+Q") убирает одну.
 
 en: Programs
 ru: Программы
@@ -642,8 +410,17 @@ ru: Программы
 en: find and start a program
 ru: найти и запустить программу
 
+en: processes, end task; also "task manager" in the launcher
+ru: процессы, снять задачу; также "task manager" в лаунчере
+
+en: your own launcher instead
+ru: свой лаунчер вместо него
+
 en: Going around: the window beside; past the last window, an empty screen
 ru: Перемещение: окно рядом; за последним окном пустой экран
+
+en: back to the window before, wherever it is
+ru: назад к прежнему окну, где бы оно ни было
 
 en: Seeing more or less of the wall
 ru: Видеть больше или меньше стены
@@ -657,20 +434,17 @@ ru: видеть больше
 en: see fewer
 ru: видеть меньше
 
+en: the view exactly on the window's screen
+ru: вид ровно на экран окна
+
 en: Moving a window on the wall
 ru: Двигать окно по стене
 
 en: Screens: up to four windows each
 ru: Экраны: до четырёх окон на каждом
 
-en: the screen's next layout
-ru: следующая раскладка экрана
-
 en: the window changes places with the next one
 ru: окно меняется местами со следующим
-
-en: it keeps its size
-ru: размер сохраняется
 
 en: the window becomes the screen's master
 ru: окно становится главным на экране
@@ -678,11 +452,23 @@ ru: окно становится главным на экране
 en: Its size (on screens: within its screen; else in tiles, one tile: a screen at zoom 1)
 ru: Его размер (на экранах — в пределах своего экрана; иначе в плитках, одна плитка: экран при масштабе 1)
 
+en: the screen's windows in even shares again
+ru: окна экрана снова ровными долями
+
 en: Windows
 ru: Окна
 
 en: close with Super+Backspace too
 ru: закрывать и по Super+Backspace
+
+en: the window on its whole screen, the bar still there, and back
+ru: окно на весь свой экран, панель видна, и обратно
+
+en: the screen's next layout
+ru: следующая раскладка экрана
+
+en: the keyboard's next layout (with grp:win_space_toggle above: unbind this)
+ru: следующая раскладка клавиатуры (если выше grp:win_space_toggle: уберите эту строку)
 
 en: the clipboard's history
 ru: история буфера обмена
@@ -693,11 +479,29 @@ ru: окно плавает и обратно
 en: the terminal hides behind what it started
 ru: терминал прячется за запущенное из него
 
+en: windows on the same tiles (the free wall)
+ru: окна на одних плитках (свободная стена)
+
 en: Monitors: each has a wall of its own
 ru: Мониторы: у каждого своя стена
 
-en: Special workspaces: a layer above the wall (see specialWorkspace above)
-ru: Особые рабочие пространства: слой над стеной (см. specialWorkspace выше)
+en: it keeps its size
+ru: размер сохраняется
+
+en: Walls: a separate wall per digit; Super+0 is wall 10
+ru: Стены: у каждой цифры своя; Super+0 это стена 10
+
+en: the window goes there
+ru: окно уходит туда
+
+en: the window goes there, you stay
+ru: окно идёт туда, вы остаётесь
+
+en: that wall onto this monitor
+ru: та стена на этот монитор
+
+en: The layer above the wall (specialWorkspace above)
+ru: Слой над стеной (specialWorkspace выше)
 
 en: The session
 ru: Сеанс
@@ -717,9 +521,8 @@ ru: Снимки экрана, как в Windows
 en: choose a part, a window or the screen
 ru: выбрать область, окно или экран
 
-en: A Hyprland-like set, ready to use: remove the // in front of the lines you want.
-ru: Набор как в Hyprland, готовый к использованию: уберите // перед нужными строками.
-
+en: Keys you may like too: remove the // in front of the lines you want.
+ru: Клавиши, которые могут пригодиться: уберите // перед нужными строками.
 
 en: a key of newm's taken away
 ru: клавиша newm убрана
@@ -727,468 +530,3 @@ ru: клавиша newm убрана
 en: Or with code of your own inside { }:
 ru: Или со своим кодом внутри { }:
 
-en: --- Gestures (touchpads) ----------------------------------------------------------------------
-ru: --- Жесты (тачпады) ---------------------------------------------------------------------------
-
-en: Three fingers move over the wall, four zoom (up and down) and go along the walls (sideways), five open the launcher,
-ru: Три пальца двигают по стене, четыре меняют масштаб (вверх и вниз) и листают стены (вбок), пять открывают запускалку,
-
-en: Logo with one finger moves a window and with two resizes it.
-ru: Logo с одним пальцем двигает окно, с двумя — меняет его размер.
-
-en: move over the wall
-ru: двигаться по стене
-
-en: up and down: zoom
-ru: вверх и вниз: масштаб
-
-en: Logo + fingers: move, resize
-ru: Logo + пальцы: двигать, менять размер
-
-en: what a gesture does, shown at the bottom while it runs
-ru: что делает жест, показывается внизу, пока он идёт
-
-en: smoother (and slower) feel
-ru: мягче (и медленнее)
-
-en: Gestures of your own: the way the fingers go first decides; other ways stay newm's own.
-ru: Свои жесты: решает, куда пальцы пошли сначала; другие направления остаются жестами newm.
-
-en: Programs started with the session: one after another once newm is shown, once per session
-ru: Программы, запускаемые с сеансом: одна за другой, когда newm показан, раз за сеанс
-
-en: (saving this file starts only what you added). `newm cmd autostart` lists them.
-ru: (сохранение этого файла запускает только добавленное). `newm cmd autostart` их перечисляет.
-
-en: Plugins: files in ~/.config/newm/plugins. A jar plugin runs with your rights: only what you trust.
-ru: Плагины: файлы в ~/.config/newm/plugins. Jar-плагин работает с вашими правами: только то, чему доверяете.
-
-en: these stay off
-ru: эти остаются выключенными
-
-en: what a plugin is told
-ru: что сообщается плагину
-
-en: this Lua plugin may start programs
-ru: этому Lua-плагину можно запускать программы
-
-en: a bar of your own
-ru: своя панель
-
-en: a piece of shell
-ru: кусочек shell
-
-en: also the programs of ~/.config/autostart
-ru: ещё и программы из ~/.config/autostart
-
-en: Dark until newm is ready, then it fades in.
-ru: Темно, пока newm не готов, потом он проявляется.
-
-en: A sound as newm fades in: "airy", "classic", "glass", "soft", or a file of yours.
-ru: Звук, когда newm проявляется: "airy", "classic", "glass", "soft" или ваш файл.
-
-en: false: silent
-ru: false: тихо
-
-en: The windows opened again after `newm cmd restart keep` (and, if you like, after logging in).
-ru: Окна, открываемые снова после `newm cmd restart keep` (и, если хотите, после входа).
-
-en: true: your last session's windows come back at login
-ru: true: окна прошлого сеанса возвращаются при входе
-
-en: programs never started again
-ru: программы, которые никогда не запускаются снова
-
-en: (or in autostart { } above)
-ru: (или в autostart { } выше)
-
-en: seconds without input: dim, lock, suspend
-ru: секунды без действий: затемнить, заблокировать, усыпить
-
-en: and the screens go dark (0: never)
-ru: и экраны гаснут (0: никогда)
-
-en: something of your own after so many seconds
-ru: что-то своё через столько-то секунд
-
-en: what keeps the screen on (videos): all by default
-ru: что не даёт экрану гаснуть (видео): по умолчанию всё
-
-en: the first keyboard layout while locked ("keep": the one in use; shown either way)
-ru: первая раскладка, пока экран заблокирован ("keep": текущая; видна в любом случае)
-
-en: panels (waybar, mako) stay drawn while locked (hidden by default)
-ru: панели (waybar, mako) остаются видны под блокировкой (по умолчанию скрыты)
-
-en: a small keyboard on the lock screen (touch screens)
-ru: маленькая клавиатура на экране блокировки (сенсорные экраны)
-
-# Hyprland-like sections (programs, monitors, environment, permissions, misc, rules).
-
-en: --- Your programs --------------------------------------------------------------------------
-ru: --- Ваши программы -------------------------------------------------------------------------
-
-en: The programs you use, each by a name of your own (as Hyprland's $terminal, $menu): the keys
-ru: Программы, которыми вы пользуетесь, каждая под своим именем (как $terminal, $menu в Hyprland): клавиши
-
-en: at the end start them, bind("Super+E", "launch", fileManager). Any Kotlin works in this file.
-ru: в конце запускают их, bind("Super+E", "launch", fileManager). В этом файле работает любой Kotlin.
-
-en: Super+E
-ru: Super+E
-
-en: Super+B
-ru: Super+B
-
-en: a launcher of your own for Super+D ("wofi --show drun"); without: newm's own
-ru: свой лаунчер для Super+D ("wofi --show drun"); без него — лаунчер newm
-
-en: --- Monitors -------------------------------------------------------------------------------
-ru: --- Мониторы -------------------------------------------------------------------------------
-
-en: Unset: each monitor at its best mode, side by side. A monitor of its own (connectors: `newm cmd debug`):
-ru: Без настроек: каждый монитор в лучшем режиме, рядом друг с другом. Свой монитор (разъёмы: `newm cmd debug`):
-
-en: turned (1: 90°, 2: 180°, 3: 270°)
-ru: повёрнут (1: 90°, 2: 180°, 3: 270°)
-
-en: --- Environment ----------------------------------------------------------------------------
-ru: --- Окружение ------------------------------------------------------------------------------
-
-en: Variables for the programs newm starts, also handed to the session's services (Hyprland's env).
-ru: Переменные для программ, которые запускает newm, передаются и службам сеанса (env в Hyprland).
-
-en: --- Autostart ------------------------------------------------------------------------------
-ru: --- Автозапуск -----------------------------------------------------------------------------
-
-en: --- Look -----------------------------------------------------------------------------------
-ru: --- Внешний вид ----------------------------------------------------------------------------
-
-en: Windows: the gaps, corners and see-through (Hyprland's general and decoration)
-ru: Окна: зазоры, углы и прозрачность (general и decoration в Hyprland)
-
-en: The line around the focused window (Hyprland's border; a gradient as col.active_border).
-ru: Линия вокруг окна в фокусе (border в Hyprland; градиент как col.active_border).
-
-en: --- Animations -----------------------------------------------------------------------------
-ru: --- Анимации -------------------------------------------------------------------------------
-
-en: --- The bar, notifications, screenshots ----------------------------------------------------
-ru: --- Панель, уведомления, снимки экрана -----------------------------------------------------
-
-en: --- Input ----------------------------------------------------------------------------------
-ru: --- Ввод -----------------------------------------------------------------------------------
-
-en: --- Layout ---------------------------------------------------------------------------------
-ru: --- Раскладка окон -------------------------------------------------------------------------
-
-en: newm's wall: tiles on an endless wall, or whole screens of a few windows each.
-ru: Стена newm: плитки на бесконечной стене или целые экраны по несколько окон.
-
-en: --- Window rules ---------------------------------------------------------------------------
-ru: --- Правила окон ---------------------------------------------------------------------------
-
-en: Caulis' rules for how windows behave (Hyprland's windowrule): stay awake, ignore requests, ...
-ru: Правила Caulis о поведении окон (windowrule в Hyprland): не давать экрану гаснуть, пропускать запросы, ...
-
-en: the screen stays on (idle_inhibit)
-ru: экран не гаснет (idle_inhibit)
-
-en: suppress_event maximize
-ru: suppress_event maximize
-
-en: not in screen sharing
-ru: не видно при показе экрана
-
-en: panels and launchers (Hyprland's layerrule)
-ru: панели и лаунчеры (layerrule в Hyprland)
-
-en: --- Workspaces -----------------------------------------------------------------------------
-ru: --- Рабочие столы --------------------------------------------------------------------------
-
-
-
-en: --- Permissions ----------------------------------------------------------------------------
-ru: --- Разрешения -----------------------------------------------------------------------------
-
-en: Which programs may take pictures of the screen, see the window list, read the clipboard, show
-ru: Каким программам можно снимать экран, видеть список окон, читать буфер обмена, показывать
-
-en: panels, lock, arrange monitors (as Hyprland's permissions). Nothing said: every program may.
-ru: панели, блокировать экран, настраивать мониторы (как permissions в Hyprland). Без правил: всем можно.
-
-en: A program is its path or its name (regular expressions); "ask" shows a card (screencopy only).
-ru: Программа — её путь или имя (регулярные выражения); "ask" показывает карточку (только screencopy).
-
-en: features: screencopy, window-list, clipboard, panels, lock, monitors, gamma
-ru: возможности: screencopy, window-list, clipboard, panels, lock, monitors, gamma
-
-en: programs no rule is about (Hyprland's enforce_permissions)
-ru: программы, о которых нет правила (enforce_permissions в Hyprland)
-
-en: --- Misc -----------------------------------------------------------------------------------
-ru: --- Разное ---------------------------------------------------------------------------------
-
-en: a window opened from a terminal takes its place (enable_swallow)
-ru: окно, открытое из терминала, занимает его место (enable_swallow)
-
-en: the terminals that do (a regular expression for the app id)
-ru: терминалы, которые так делают (регулярное выражение для app id)
-
-en: not when the terminal's title matches
-ru: но не когда заголовок терминала подходит
-
-en: a window asking for the focus gets it (false: only marked)
-ru: окно, просящее фокус, получает его (false: только отмечается)
-
-en: keys and the mouse switch dark screens on again
-ru: клавиши и мышь снова включают погасшие экраны
-
-en: variable refresh rate (FreeSync) on every monitor that has it
-ru: переменная частота обновления (FreeSync) на каждом мониторе, где она есть
-
-en: paste what is selected with the middle button (at the next start)
-ru: вставка выделенного средней кнопкой (со следующего запуска)
-
-en: under everything, where no wallpaper is
-ru: под всем, где нет обоев
-
-en: --- Keybindings ----------------------------------------------------------------------------
-ru: --- Клавиши --------------------------------------------------------------------------------
-
-en: your own launcher instead
-ru: свой лаунчер вместо него
-
-en: held keys: how fast they repeat, and after how long (ms)
-ru: удерживаемые клавиши: как быстро повторяются и через сколько (мс)
-
-en: -1.0 to 1.0 (Hyprland's sensitivity)
-ru: от -1.0 до 1.0 (sensitivity в Hyprland)
-
-en: or "flat": no acceleration
-ru: или "flat": без ускорения
-
-en: one device by its name (libinput list-devices)
-ru: одно устройство по его имени (libinput list-devices)
-
-en: The design tokens of every menu and card: all corners, text, shadows at once.
-ru: Токены дизайна всех меню и карточек: все углы, текст и тени сразу.
-
-en: 0: square
-ru: 0: квадратные
-
-en: The lock screen as you like it: panels { lock { } } above has all of it, see "Every setting".
-ru: Экран блокировки по вкусу: всё это в panels { lock { } } выше, см. «Все настройки».
-
-en: only its parts over the wallpaper, nothing of the windows
-ru: только его части поверх обоев, ничего из окон
-
-en: card, plain, left, bottom, minimal
-ru: card, plain, left, bottom, minimal
-
-en: the wallpaper blurred
-ru: обои размыты
-
-en: and darker
-ru: и темнее
-
-en: rounded, pill, square, underline
-ru: rounded, pill, square, underline
-
-en: dots, stars, none
-ru: dots, stars, none
-
-en: ~/.face or avatar = "..."
-ru: ~/.face или avatar = "..."
-
-en: Right on a result: no panel (a photo's quick look, a file's facts, a program's actions)
-ru: → на результате: без панели (быстрый просмотр фото, сведения о файле, действия программы)
-
-en: the quick look's long side, pixels
-ru: длинная сторона быстрого просмотра, в пикселях
-
-en: graphs only after "plot" or with "y =" ("cos(2x)" alone stays a search)
-ru: графики только после "plot" или с "y =" ("cos(2x)" само по себе остаётся поиском)
-
-en: it growing for a graph and back (280 ms)
-ru: он растёт для графика и обратно (280 мс)
-
-en: a result's panel opening beside the list (200 ms)
-ru: панель результата открывается рядом со списком (200 мс)
-
-en: processes, end task; also "task manager" in the launcher
-ru: процессы, снять задачу; также "task manager" в лаунчере
-
-en: zoomed out, border and glow shrink with the windows
-ru: при отдалении рамка и свечение уменьшаются вместе с окнами
-
-en: to at most this share of them
-ru: не меньше этой доли от них
-
-en: no border while a window is moved or resized
-ru: без рамки, пока окно перемещают или меняют его размер
-
-en: a glow around its focused window, pixels (-1: nearly to the screen's edge; 0: as focus { })
-ru: свечение вокруг окна в фокусе, пиксели (-1: почти до края экрана; 0: как в focus { })
-
-en: Walls: a separate wall per digit, as Hyprland's workspaces; Super+0 is wall 10 (walls { digits = "screens" } above: a screen of this wall)
-ru: Стены: на каждую цифру своя, как воркспейсы Hyprland; Super+0 это стена 10 (walls { digits = "screens" } выше: экран этой стены)
-
-en: the window goes there
-ru: окно уходит туда
-
-en: that wall onto this monitor
-ru: та стена на этот монитор
-
-en: Numbered walls, as Hyprland's workspaces (Super+digit). All of it can stay as it is:
-ru: Стены с номерами, как воркспейсы Hyprland (Super+цифра). Всё это можно оставить как есть:
-
-en: "screens": a digit is a screen of the wall you are on
-ru: "screens": цифра это экран стены, на которой вы
-
-en: a wall another monitor has: "bring-here", "swap"
-ru: стена другого монитора: "bring-here", "swap"
-
-en: "slide-vertical", "fade", "slide-fade", "none"
-ru: "slide-vertical", "fade", "slide-fade", "none"
-
-en: Any button or wheel, with any keys. `newm cmd input watch` says what each button is called.
-ru: Любая кнопка или колесо с любыми клавишами. `newm cmd input watch` скажет, как называется кнопка.
-
-en: Usual ones, without a line here: Super + the wheel goes along the screens (with Shift the window goes along,
-ru: Обычные, без строки здесь: Super + колесо листает экраны (с Shift окно идёт с собой,
-
-en: with Ctrl the view comes nearer or goes further); Super + its click makes the window whole; Super + side wheel
-ru: с Ctrl вид ближе или дальше); Super + клик колесом разворачивает окно; Super + боковое колесо
-
-en: none of these usual ones
-ru: без этих обычных привязок
-
-en: the program gets the press as well
-ru: программа тоже получает нажатие
-
-en: held and moved
-ru: удержать и повести
-
-en: the gesture button opens the radial menu: move towards an item, let go
-ru: кнопка жестов открывает круговое меню: поведите к пункту и отпустите
-
-en: the radial menu's items (the first on top, then clockwise; 8 at most)
-ru: пункты кругового меню (первый сверху, дальше по часовой; самое большее 8)
-
-en: the keys' help (Super+/)
-ru: подсказка по клавишам (Super+/)
-
-en: Enter does what the chosen line says
-ru: Enter делает то, что сказано в выбранной строке
-
-en: Super + a key finds that key's line, and does nothing else
-ru: Super + клавиша находит строку этой клавиши и больше ничего не делает
-
-en: groups left out
-ru: скрытые группы
-
-en: a line of your own
-ru: своя строка
-
-en: searches turned off: "units", "windows", "emoji", "find", "settings"
-ru: выключенные поиски: "units", "windows", "emoji", "find", "settings"
-
-en: ":fire" finds emoji
-ru: ":fire" находит эмодзи
-
-en: "/report" finds files by name in your home
-ru: "/report" находит файлы по имени в домашней папке
-
-en: "?blur" finds newm's settings
-ru: "?blur" находит настройки newm
-
-en: no line of what the search can do
-ru: без строки о том, что умеет поиск
-
-en: the module "focus" in a bar: work with do not disturb on, then a break
-ru: модуль "focus" в панели: работа с «не беспокоить», затем перерыв
-
-en: a small graph beside these modules' numbers, when placed
-ru: маленький график рядом с числами этих модулей, если они поставлены
-
-en: goes along the screens (with Shift the window goes along, with Ctrl it gets wider); Super + thumb buttons go along the walls. Alone they stay the programs'.
-ru: листает экраны (с Shift окно идёт с собой, с Ctrl шире); Super + кнопки большого пальца листают стены. Без Super они остаются программам.
-
-en: a window closing: the window of its screen you were in before; "nearest": the nearest
-ru: окно закрылось: окно этого экрана, где вы были до него; "nearest": ближайшее
-
-en: of several windows that way, a key goes to the one you were in last
-ru: из нескольких окон в ту сторону клавиша идёт к тому, где вы были последним
-
-en: Logo+arrow with no window that way: one step onto an empty screen, a new window opens there
-ru: Logo+стрелка, а в ту сторону окон нет: шаг на пустой экран, новое окно откроется там
-
-en: a short line says so
-ru: об этом скажет короткая строка
-
-en: a screen's new layout is named for a moment
-ru: новая раскладка экрана на миг называется
-
-en: Logo+Z ends by itself when a neighbour on the screen gets the focus
-ru: Logo+Z заканчивается сам, когда фокус получает сосед по экрану
-
-en: the digit of this wall: back to the wall before
-ru: цифра этой стены: назад на прежнюю стену
-
-en: the fingers that go along the walls sideways ("": none)
-ru: какие пальцы листают стены вбок ("": никакие)
-
-en: back to the window before, wherever it is
-ru: назад к прежнему окну, где бы оно ни было
-
-en: the window on its whole screen, the bar still there, and back
-ru: окно на весь свой экран, панель видна, и обратно
-
-en: the keyboard's next layout (with grp:win_space_toggle above: unbind this)
-ru: следующая раскладка клавиатуры (если выше grp:win_space_toggle: уберите эту строку)
-
-en: the screen's windows in even shares again
-ru: окна экрана снова ровными долями
-
-en: the window goes there, you stay
-ru: окно идёт туда, вы остаётесь
-
-en: the view exactly on the window's screen
-ru: вид ровно на экран окна
-
-en: windows on the same tiles (the free wall)
-ru: окна на одних плитках (свободная стена)
-
-en: "wall": the walls' numbers and a small map of yours; also "media", "cpu", "memory", "temperature", "screens", "weather"
-ru: "wall": номера стен и маленькая карта вашей; ещё "media", "cpu", "memory", "temperature", "screens", "weather"
-
-en: --- The log ----------------------------------------------------------------------------------
-ru: --- Журнал -------------------------------------------------------------------------------------
-
-en: 0 nearly nothing, 1 problems, 2 what happens, 3 every step
-ru: 0 почти ничего, 1 проблемы, 2 что происходит, 3 каждый шаг
-
-en: some areas in more detail (newm cmd log levels lists them)
-ru: некоторые области подробнее (их список: newm cmd log levels)
-
-en: the file moves aside at this size (0: no limit)
-ru: при таком размере файл откладывается и начинается новый (0: без предела)
-
-en: how many moved aside stay
-ru: сколько отложенных файлов хранить
-
-en: the file has at least this level
-ru: в файле как минимум этот уровень
-
-en: a report in ~/.local/state/newm/crashes when something stops newm
-ru: отчёт в ~/.local/state/newm/crashes, если что-то остановит newm
-
-en: how many lines of the log it takes along
-ru: сколько строк журнала в него попадёт
-
-en: how many reports stay
-ru: сколько отчётов хранить
-
-en: a card at the next start tells of the report
-ru: карточка при следующем запуске сообщит об отчёте

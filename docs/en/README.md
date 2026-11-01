@@ -1,10 +1,10 @@
 # newm documentation
 
-**English** · [Русский](../ru/README.md)
+**English** · [Русский](../ru/README.md) · [Deutsch](../de/getting-started.md) · [Español](../es/getting-started.md) · [how to add a language](../README.md)
 
-newm is a Wayland compositor for laptops and touchpads: your windows live on an endless
-wall of tiles, and the screen is a window onto that wall. You move over it with three
-fingers and zoom with four.
+newm is a Wayland compositor for laptops and touchpads. A digit chooses a wall, a wall is a big
+canvas of screens, windows arrange themselves on a screen, and Super with an arrow walks over the
+canvas as over a map. Three fingers move over it, four zoom.
 
 Start here:
 
@@ -26,7 +26,7 @@ Then, when you need them:
   key can do, and `newm cmd`.
 - [The start](startup.md): programs started with the session, the smooth start and its sound.
 - [newm as the login screen](greeter.md): greetd with newm's own lock screen asking for the user and password.
-- [Ready configurations](templates.md): light, bare, the dragon-eye showcase, calm and classic, how to switch.
+- [Ready configurations](templates.md): sixteen looks to copy, from a keyboard-only one to a battery saver, and how to switch.
 - [The showcase](showcase.md): a configuration with everything set up to the max, ready to copy.
 - [The Jadefire look](brand.md): newm's own colours, focus border and moving wallpapers, at once with `theme = "jadefire"`.
 - [Animations](animations.md): newm's look, on in the starting configuration; off with one line, or each one by name as in Hyprland.

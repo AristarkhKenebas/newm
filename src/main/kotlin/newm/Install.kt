@@ -155,14 +155,17 @@ object Templates {
         "bars/classic.kts", "bars/waybar/config.jsonc", "bars/waybar/style.css", "showcase/config.kts",
         "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts",
         "dawn/config.kts", "dawn/wallpaper.jpg", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts", "harbor/wallpaper.jpg",
+        "monk/config.kts", "voyage/config.kts", "vista/config.kts", "carnival/config.kts",
     )
 
     private val READY = listOf("showcase/config.kts", "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts",
-        "dawn/config.kts", "dawn/wallpaper.jpg", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts", "harbor/wallpaper.jpg")
+        "dawn/config.kts", "dawn/wallpaper.jpg", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts", "harbor/wallpaper.jpg",
+        "monk/config.kts", "voyage/config.kts", "vista/config.kts", "carnival/config.kts")
 
     // The ready configurations with notes of their own: their file to their table's name.
     private val WITH_NOTES = mapOf("config.kts" to "config", "showcase/config.kts" to "showcase", "light/config.kts" to "light", "bare/config.kts" to "bare", "calm/config.kts" to "calm", "classic/config.kts" to "classic", "glacier/config.kts" to "glacier", "niri/config.kts" to "niri",
-        "dawn/config.kts" to "dawn", "drift/config.kts" to "drift", "plain/config.kts" to "plain", "ribbon/config.kts" to "ribbon", "harbor/config.kts" to "harbor")
+        "dawn/config.kts" to "dawn", "drift/config.kts" to "drift", "plain/config.kts" to "plain", "ribbon/config.kts" to "ribbon", "harbor/config.kts" to "harbor",
+        "monk/config.kts" to "monk", "voyage/config.kts" to "voyage", "vista/config.kts" to "vista", "carnival/config.kts" to "carnival")
 
     /** The ready configurations to choose from, those not in [dir] yet (a newer newm brought them; what is there stays). */
     fun addReadyOnes(dir: Path, language: String = TemplateText.systemLanguage()) {

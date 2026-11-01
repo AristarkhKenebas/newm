@@ -1131,6 +1131,15 @@ animations { animation("walls", millis = 250) } // длительность см
 
 `preset = "niri"` даёт прокручиваемые колонки (`columns { }`), стопку стен на монитор с пустой внизу, клавиши и анимации niri по умолчанию. Это значения ниже вашей конфигурации: всё, что вы задаёте, важнее, ваши клавиши тоже. `niri { configKdl = "~/.config/niri/config.kdl" }` берёт основные настройки конфигурации niri (layout, binds, animations, input, output, spawn-at-startup, environment); `newm cmd niri-import [файл]` покажет, что взято и что нет. Свои шейдеры взять нельзя. Пока нет: колонок-вкладок, экрана снимков niri, жестов тачпада с числами niri, переключателя recent-windows, правил окон из файла.
 
+`columns { }`, прокручиваемые столбцы этого пресета:
+
+| Настройка | По умолчанию | Что |
+|---|---|---|
+| `defaultWidth` | `0.5` | ширина нового столбца: доля места; больше 1: пиксели |
+| `presetWidths`, `presetHeights` | | ширины для `next-column-width` и высоты для `next-window-height` |
+| `centerFocused` | `"never"` | `"never"` (вид двигается как можно меньше), `"always"`, `"on-overflow"` |
+| `alwaysCenterSingle` | `false` | столбец один на стене стоит посередине |
+
 ## plugins
 
 Где лежат плагины, какие остаются выключенными, что сообщается каждому: см. [Плагины](plugins.md).

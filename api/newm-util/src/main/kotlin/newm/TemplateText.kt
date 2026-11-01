@@ -9,7 +9,9 @@ private val log = Logger("install")
  * The notes of newm's config.kts in the user's language. config.kts is written in English;
  * templates/i18n/config.<language>.txt has, for each note, its English words and the same in
  * that language. The code stays as it is, only the notes change — so every language has the
- * same configuration, and a language more is one file more (and its name in [LANGUAGES]).
+ * same configuration, and a language more is one file more (and its code in [LANGUAGES]).
+ * The ready configurations have their own tables, <name>.<language>.txt: one without a table
+ * in a language stays in English ([languagesOf]).
  *
  * The table's form: a line "en: <the note in English>", the next "<language>: <its words>";
  * lines starting with # and empty lines are left out. A note the table does not know (one of
@@ -17,7 +19,10 @@ private val log = Logger("install")
  */
 object TemplateText {
     /** The languages config.kts's notes are written in besides English. */
-    val LANGUAGES = listOf("ru")
+    val LANGUAGES = listOf("ru", "de", "es")
+
+    /** The languages the template [of] has a table in. */
+    fun languagesOf(of: String): List<String> = LANGUAGES.filter { TemplateText::class.java.getResource("/newm/templates/i18n/$of.$it.txt") != null }
 
     /**
      * The user's language for the notes: the first of LANGUAGE, LC_ALL, LC_MESSAGES and LANG
@@ -42,7 +47,7 @@ object TemplateText {
     fun table(language: String, of: String = "config"): Map<String, String> = tables.getOrPut(language to of) {
         if (language == "en") return@getOrPut emptyMap()
         val text = TemplateText::class.java.getResourceAsStream("/newm/templates/i18n/$of.$language.txt")?.use { String(it.readAllBytes()) }
-            ?: return@getOrPut emptyMap<String, String>().also { log.warn("No notes in \"$language\" for $of: English") }
+            ?: return@getOrPut emptyMap<String, String>().also { log.info { "No notes in \"$language\" for $of: English" } }
         parse(text, language)
     }
 

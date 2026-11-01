@@ -8,7 +8,7 @@ Each is a complete `config.kts` with a note on every line. To switch, keep your 
 ```sh
 cd ~/.config/newm
 mv config.kts config.kts.bak
-cp light/config.kts config.kts      # or bare/, calm/, classic/, showcase/, glacier/, dawn/, drift/, plain/, ribbon/, harbor/
+cp light/config.kts config.kts      # or bare/, calm/, classic/, showcase/, glacier/, dawn/, drift/, plain/, ribbon/, harbor/, monk/, voyage/, vista/, carnival/
 ```
 
 Saved, it applies at once. Back: `mv config.kts.bak config.kts`.
@@ -125,6 +125,30 @@ Each has these (Super+/ shows every key), and any line can be changed in its `ke
 | Super+Ctrl+arrows, Super+Ctrl+H/J/K/L | the window narrower, wider, shorter, taller |
 | Super+Alt+arrows | go to the monitor that way |
 | Super+Shift+Ctrl+arrows | take the window to the monitor that way (it keeps its size) |
+
+## monk: the keyboard only
+
+One flat colour, square corners, no animations, a thin solid strip, columns. The pointer hides after 2 seconds and never moves the focus. For people who rarely touch the mouse.
+
+![monk](../assets/templates/monk.jpg)
+
+## voyage: a long way from the socket
+
+A laptop battery saver: one dark colour, no animations, no glow, no blur, nothing drawn ahead, menus give back their memory after 5 seconds, the screen dims after a minute, goes dark after two, and sleeps after seven. Two windows to a screen.
+
+![voyage](../assets/templates/voyage.jpg)
+
+## vista: a big or ultrawide monitor
+
+Five windows in columns on a screen, more air between them, larger type in the bar and the menus, a launcher and a lock screen that stay small in the middle instead of stretching across the width.
+
+![vista](../assets/templates/vista.jpg)
+
+## carnival: loud and alive
+
+The moving wallpaper `scales` in pink, turquoise and yellow, a gradient border, windows that overshoot a little. Held cheap (half the pixels, 20 frames a second, 8 on battery, still after a minute), but it does use the GPU.
+
+![carnival](../assets/templates/carnival.jpg)
 
 ## niri: for people coming from niri
 

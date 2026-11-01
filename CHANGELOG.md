@@ -10,7 +10,12 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Changed
+- The starting `config.kts` is shorter and better ordered (402 lines instead of 698; what people change most, the rest in the docs) and quiet: a still picture (`mode = "static"`), no moving wallpaper, no blur (`topBar { blur = false }`, no blur on terminals), menus give their memory back after 30 s. Existing configurations are not touched.
+
 ### Added
+- The notes of the starting `config.kts` in German and Spanish (machine translations, corrections welcome), following the system's language; a language more is a file more. `docs/README.md`: the languages and how to add one. `docs/de/getting-started.md`, `docs/es/getting-started.md`.
+- Four more ready configurations: `monk` (the keyboard only), `voyage` (a laptop's battery), `vista` (a big or ultrawide monitor), `carnival` (loud colours, a live wallpaper).
 - `background { keptSeconds, settleSeconds, maxKeptSize }`: what a moving wallpaper with a moving part keeps, how long and how big (600 s, 0.3 s, 2 times the monitor); fixed numbers before.
 
 ### Fixed
