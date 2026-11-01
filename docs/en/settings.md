@@ -48,6 +48,10 @@ setting in use.
 | `restFps` | `10` | with a moving part, while the pointer rests: frames a second (`0`: as `fps`) |
 | `movingBurst` | the shader's | full pace for a moment: `listOf(every, seconds)` of its time (dragon-eye: its blinks) |
 | `movingQuietArea` | the shader's | all that moves outside bursts, inside `movingArea`: `listOf(x, y, width, height)` (dragon-eye: the eye's opening) |
+| `seed` | `"random"` | another picture of the same shader (`float seed` in its code, 0..1; `orrery` chooses all it shows from it): `"random"`, another each time newm starts (saving the configuration keeps it), or a number, always the same. Each monitor has its own |
+| `movingParts` | the shader's | small things moving over a picture drawn once and kept, the shader running only over their own pixels: `"orbits"` (`orrery` has it by itself), `"none"`, or places that stay, `listOf(listOf(x, y, width, height), ...)`, 0..1; your shader draws each alone, `movingPart` its number, `movingData.x` its time. See Caulis's guide |
+| `movingPartsFps` | `12` | with moving parts: frames a second (`fps` does not count for them; on battery at most `fpsOnBattery`) |
+| `movingPartsEvery` | `1` | with places that stay: one part in so many changes per frame |
 | `keptSeconds`, `settleSeconds`, `maxKeptSize` | `600`, `0.3`, `2.0` | with a moving part: how long what is kept stays while nothing draws it (at least 1 s; drawing it again costs one full frame), how long a new size stands still before it is drawn again, and its most, times the monitor's pixels each way (4 bytes a pixel; further in it is stretched) |
 | `speed`, `intensity` | `1.0`, `1.0` | its pace and its strength |
 | `shaderValues` | the shader's | its own settings by name: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7); ice-lattice `cellSize` (1), `sparkle` (1) |
@@ -289,10 +293,10 @@ Or with newm's own rules, next to the others in `view { rules { } }`:
 | Setting | Default | What |
 |---|---|---|
 | `enabled` | `false` (the starting `config.kts` turns the top one on) | the bar at all |
-| `style` | `"islands"` | the bar's look, one setting: `"islands"` (newm's: three see-through islands), `"solid"` (one strip along the screen's edge, no gaps, no corners), `"floating"` (one rounded bar in the gaps), `"minimal"` (the modules alone on the wallpaper, with a soft shadow, nothing blurred), `"macos"` (a thin strip as macOS's, 28 high, the clock at the right end unless you write `center`), or `"classic"` (the old newm's strip of texts). The modules are the same in each |
-| `height` | `32` (`"macos"`: `28`) | an island's (the bar's) height |
-| `margin` | `6` (`"solid"`, `"macos"`: `0`) | the gap to the screen's edges |
-| `cornerRadius` | `12` (`"solid"`, `"macos"`: `0`) | the islands' (the bar's) corners |
+| `style` | `"islands"` | the bar's look, one setting: `"islands"` (newm's: three see-through islands), `"solid"` (one strip along the screen's edge, no gaps, no corners), `"floating"` (one rounded bar in the gaps), `"minimal"` (the modules alone on the wallpaper, with a soft shadow, nothing blurred), `"macos"` (a thin strip as macOS's, 28 high, the clock at the right end unless you write `center`), `"thread"` (the thinnest: 26 high, see-through, its line fading out to both ends), or `"classic"` (the old newm's strip of texts). The modules are the same in each |
+| `height` | `32` (`"macos"`: `28`, `"thread"`: `26`) | an island's (the bar's) height |
+| `margin` | `6` (`"solid"`, `"macos"`, `"thread"`: `0`) | the gap to the screen's edges |
+| `cornerRadius` | `12` (`"solid"`, `"macos"`, `"thread"`: `0`) | the islands' (the bar's) corners |
 | `theme` | `"auto"` | `"auto"` (light or dark as everything), `"light"`, `"dark"` |
 | `font`, `fontSize` | the system's sans-serif, `13` | the text |
 | `left`, `center`, `right` | `["window"]`, `["clock"]`, `["tray", "layout", "bluetooth", "network", "volume", "battery", "notifications", "power"]` | the modules of each island (see [Bars](bars.md)) |

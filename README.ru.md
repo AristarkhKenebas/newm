@@ -59,7 +59,7 @@ cd newm
 
 ### Все готовые облики
 
-Их шестнадцать, каждый один файл с заметкой на каждой строке и одними и теми же клавишами. Положите любой вместо своего `config.kts`, сохраните, и всё: выходить из сеанса не надо.
+Их семнадцать, каждый один файл с заметкой на каждой строке и одними и теми же клавишами. Положите любой вместо своего `config.kts`, сохраните, и всё: выходить из сеанса не надо.
 
 <table>
 <tr><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/dawn.jpg" alt="dawn"></a><br><sub><b>dawn</b>: горные гряды на заре, неподвижная картинка</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/drift.jpg" alt="drift"></a><br><sub><b>drift</b>: движущиеся обои, которые стоят дёшево</sub></td><td width="33%" align="center"><a href="docs/ru/templates.md"><img src="docs/assets/templates/calm.jpg" alt="calm"></a><br><sub><b>calm</b>: тихие цвета, медленное движение</sub></td></tr>

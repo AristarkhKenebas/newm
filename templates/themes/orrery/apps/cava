@@ -1,0 +1,5 @@
+# {{title}} for cava, made by `newm theme apply` from newm's palette. `newm theme revert` removes it.
+[color]
+gradient_color_1 = '{{accent2}}'
+gradient_color_2 = '{{accent}}'
+gradient_color_3 = '{{warm}}'

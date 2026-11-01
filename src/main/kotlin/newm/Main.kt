@@ -10,6 +10,7 @@ import dev.caulis.wm.caulis
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
         "cmd" -> return newmCmd(args.drop(1))
+        "theme" -> kotlin.system.exitProcess(newm.theme.themeCommand(args.drop(1)))
         "install-session" -> kotlin.system.exitProcess(installSession(args.drop(1)))
         "-h", "--help", "help" -> return println(USAGE)
         "-v", "--version", "version" -> return println("newm $NEWM_VERSION on Caulis")

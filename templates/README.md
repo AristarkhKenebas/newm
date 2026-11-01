@@ -17,7 +17,9 @@ wallpaper, a glowing border, springs, blur, music in a special workspace): copy 
 The other folders are looks to choose from, each complete with every key: `light`, `bare`, `calm`, `classic`, `glacier`, `niri`,
 `dawn` (a still picture), `drift` (a moving wallpaper at low cost), `plain` (no wallpaper), `ribbon` (one bar from edge to
 edge), `harbor` (a thin menu bar and a Dock), `monk` (the keyboard only), `voyage` (a laptop's battery),
-`vista` (a big or ultrawide monitor), `carnival` (loud colours, a live wallpaper): docs/en/templates.md.
+`vista` (a big or ultrawide monitor), `carnival` (loud colours, a live wallpaper), `orrery` (a night sky, different each time): docs/en/templates.md.
+
+`themes/` has looks in a folder of their own, each with one file of colours (`themes/orrery/palette.toml`). `newm theme apply` carries them to your terminal, shell and editors, only when you ask, and `newm theme revert` takes them back: docs/en/app-themes.md.
 
 `bars/` has bars to choose from:
 

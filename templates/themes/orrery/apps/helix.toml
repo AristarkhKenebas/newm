@@ -1,0 +1,45 @@
+# {{title}} for Helix, made by `newm theme apply` from newm's palette. `newm theme revert` removes it.
+"ui.background" = { bg = "bg" }
+"ui.text" = "text"
+"ui.cursor" = { fg = "bg", bg = "cursor" }
+"ui.cursor.primary" = { fg = "bg", bg = "cursor" }
+"ui.cursorline.primary" = { bg = "surface" }
+"ui.selection" = { bg = "selection" }
+"ui.linenr" = "faint"
+"ui.linenr.selected" = "accent"
+"ui.statusline" = { fg = "dim", bg = "surface" }
+"ui.statusline.inactive" = { fg = "faint", bg = "surface" }
+"ui.popup" = { fg = "dim", bg = "surface" }
+"ui.menu" = { fg = "dim", bg = "surface" }
+"ui.menu.selected" = { fg = "text", bg = "selection" }
+"ui.window" = "line"
+"ui.virtual.whitespace" = "line"
+comment = "faint"
+string = "good"
+"constant" = "warm"
+keyword = "accent"
+function = "info"
+type = "teal"
+variable = "text"
+operator = "dim"
+punctuation = "dim"
+error = "bad"
+warning = "warn"
+info = "info"
+hint = "teal"
+[palette]
+bg = "{{background}}"
+surface = "{{surface}}"
+text = "{{text}}"
+dim = "{{dim}}"
+faint = "{{faint}}"
+line = "{{line}}"
+accent = "{{accent}}"
+teal = "{{accent2}}"
+warm = "{{warm}}"
+good = "{{good}}"
+warn = "{{warn}}"
+bad = "{{bad}}"
+info = "{{info}}"
+cursor = "{{cursor}}"
+selection = "{{selection}}"

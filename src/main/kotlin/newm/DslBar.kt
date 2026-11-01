@@ -27,7 +27,8 @@ class NativeBarSection internal constructor(values: MutableMap<String, Any?>) : 
     /**
      * The bar's look: "islands" (newm's own, the default), "solid" (one strip along the edge),
      * "floating" (one rounded bar in the gaps), "minimal" (the modules alone, with a soft
-     * shadow), "macos" (a thin strip, 28 high, the clock at the right end) or "classic" (the
+     * shadow), "macos" (a thin strip, 28 high, the clock at the right end), "thread" (the thinnest,
+     * 26 high, see-through, its line fading out to both ends) or "classic" (the
      * original newm's strip of texts). The modules are the same in each.
      */
     var style by setting<String>("style")
@@ -45,7 +46,7 @@ class NativeBarSection internal constructor(values: MutableMap<String, Any?>) : 
     var accentColor by setting<String>("accent_color")
 
     /**
-     * What each island shows, in order: "wall" (the wall, small), "window" (the focused
+     * What each island shows, in order: "wall" (the wall, small), "orbits" (the walls as small worlds, a moon per window), "window" (the focused
      * window), "menu" (the launcher's button), "clock", "tray" (background programs), "network", "volume", "battery",
      * "power", "texts" (those of texts { }). An empty list: no island there.
      */

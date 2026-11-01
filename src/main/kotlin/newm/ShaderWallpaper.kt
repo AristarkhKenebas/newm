@@ -36,6 +36,13 @@ private val confKeptSeconds = configuredValue("background.kept_seconds", 600.0)
 private val confSettleSeconds = configuredValue("background.settle_seconds", 0.3)
 private val confMaxKeptSize = configuredValue("background.max_kept_size", 2.0)
 
+// Another picture of the same shader: "random" (the default: another each start) or a number; `float seed` in its code.
+private val confSeed = configuredValue<Any?>("background.seed", "random")
+// Small things moving over a picture kept whole: "orbits" (planets, moons, stars: orrery's own), or places [x, y, w, h], ...; frames a second; one in so many changes per frame.
+private val confMovingParts = configuredValue<Any?>("background.moving_parts", null)
+private val confPartsFps = configuredValue("background.moving_parts_fps", 12)
+private val confPartsEvery = configuredValue("background.moving_parts_every", 1)
+
 private val confHoldWallpaper = configuredValue("walls.hold_wallpaper", true)
 
 private val log = Logger("wallpaper")
@@ -49,7 +56,10 @@ private val log = Logger("wallpaper")
  */
 object ShaderWallpapers {
     /** newm's own, by name: in resources/newm/wallpapers. */
-    val BUILT_IN = listOf("dragon-eye", "ember-sky", "scales", "deep-forest", "molten", "ice-lattice")
+    val BUILT_IN = listOf("dragon-eye", "ember-sky", "scales", "deep-forest", "molten", "ice-lattice", "orrery")
+
+    // seed = "random": chosen once for this run, so a configuration saved keeps the picture.
+    private val runSeed = java.util.concurrent.ThreadLocalRandom.current().nextLong(1L, Int.MAX_VALUE.toLong())
 
     // Each built-in's own settings and their defaults (what its code reads besides speed and intensity).
     private val DEFAULTS = mapOf(
@@ -59,6 +69,7 @@ object ShaderWallpapers {
         "deep-forest" to mapOf("spores" to 1.0),
         "molten" to mapOf("blobs" to 7.0),
         "ice-lattice" to mapOf("cellSize" to 1.0, "sparkle" to 1.0),
+        "orrery" to OrbitParts.DEFAULTS,
     )
 
     /** The colours' seed with a shader wallpaper that names no colours: Jadefire's jade. */
@@ -94,7 +105,7 @@ object ShaderWallpapers {
     /** newm's own shader [name] with its settings' defaults (null: no such one). */
     fun builtIn(name: String): WallpaperShader? {
         if (name !in BUILT_IN) return null
-        val code = ShaderWallpapers::class.java.getResourceAsStream("/newm/wallpapers/$name.glsl")?.use { String(it.readAllBytes()) }
+        val code = newm.bar.ThemeFolders.text(name, "wallpaper.glsl") ?: ShaderWallpapers::class.java.getResourceAsStream("/newm/wallpapers/$name.glsl")?.use { String(it.readAllBytes()) }
         if (code == null) {
             log.warn("The wallpaper shader $name is missing from newm")
             return null
@@ -126,12 +137,55 @@ object ShaderWallpapers {
         val wanted = confResolution().takeIf { it > 0.0 } ?: if (monitor.pixelWidth.toLong() * monitor.pixelHeight > 2560L * 1600) 0.5 else 1.0
         val area = movingArea(shader, monitor.pixelWidth.toDouble() / monitor.pixelHeight.coerceAtLeast(1))
         area?.let { a -> log.trace { "The wallpaper's moving part on ${monitor.name}: ${"%.1f".format(a.width * a.height * 100)}% of it" } }
-        return shader.with(resolution = wanted.toFloat().coerceIn(0.1f, 1f), movingArea = area)
+        val seed = seedFor(monitor)
+        return shader.with(resolution = wanted.toFloat().coerceIn(0.1f, 1f), movingArea = area, seed = seed, movingParts = partsFor(shader, seed))
     }
+
+    // This monitor's seed: each its own sky, a fixed one as well.
+    private fun seedFor(monitor: Monitor): Long {
+        val chosen = when (val s = confSeed()) {
+            is Number -> s.toLong().coerceAtLeast(0)
+            "random", null -> runSeed
+            else -> s.toString().toLongOrNull()?.coerceAtLeast(0) ?: runSeed.also { log.warn("background.seed is \"random\" or a number, not \"$s\"") }
+        }
+        return (chosen * 31 + monitor.name.hashCode()) and Int.MAX_VALUE.toLong()
+    }
+
+    // The last parts made, by what they were made from: the scene inside is worked out once.
+    private var lastParts: dev.caulis.core.MovingParts? = null
+
+    private fun partsFor(shader: WallpaperShader, seed: Long): dev.caulis.core.MovingParts? {
+        val conf = confMovingParts()
+        val made: dev.caulis.core.MovingParts? = when {
+            conf == "orbits" || conf == null && isOrrery(shader) ->
+                OrbitParts.from(seed, confPartsFps(), shader.values, keptSeconds(), settleSeconds(), maxKeptSize())
+            conf is List<*> -> try {
+                dev.caulis.core.FixedMovingParts(conf.map { a -> (a as List<*>).map { (it as Number).toDouble() } }, confPartsFps().coerceIn(1, 240), confPartsEvery().coerceAtLeast(1), keptSeconds(), settleSeconds(), maxKeptSize())
+            } catch (e: RuntimeException) {
+                log.warn("background.moving_parts cannot be used: ${e.message}")
+                null
+            }
+            conf == null || conf == "none" -> null
+            else -> null.also { log.warn("background.moving_parts is \"orbits\", \"none\" or a list of places, not \"$conf\"") }
+        }
+        // (The same: the one that has its scene worked out.)
+        if (made != null && made == lastParts) return lastParts
+        val second = secondParts
+        if (made != null && made == second) return second
+        secondParts = lastParts
+        lastParts = made
+        return made
+    }
+
+    // (Two monitors ask in turn.)
+    private var secondParts: dev.caulis.core.MovingParts? = null
+
+    // newm's own orrery (a file of yours says its own, background.moving_parts).
+    private fun isOrrery(shader: WallpaperShader) = shader.path == null && shader.code.startsWith("// Orrery")
 
     // What of [shader] moves, on a picture this wide for its height (null: all of it).
     private fun movingArea(shader: WallpaperShader, aspect: Double): MovingArea? {
-        if (!confKeepStill()) return null
+        if (!confKeepStill() || isOrrery(shader)) return null
         val eye = isDragonEye(shader)
         val speed = (shader.values["speed"] ?: 1f).toDouble()
         val burst = confBurst().map { it.toDouble() }

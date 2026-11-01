@@ -48,11 +48,17 @@ fun IslandBar(bar: Bar, model: BarModel) {
     val text = TextStyle(color = colors.text, fontSize = bar.fontSize.sp, fontFamily = family, fontWeight = FontWeight.Medium).merge(shadow)
     val pad = bar.margin.dp
     // solid, macos: one strip along the screen's edge, a hairline on its inner side; floating: one rounded bar in the gaps.
-    val strip = style == "solid" || style == "macos"
+    // thread: as thin and see-through as it gets, its line fading out towards both ends.
+    val thread = style == "thread"
+    val strip = style == "solid" || style == "macos" || thread
     val edge = colors.edge
     val stripLook = if (!strip) Modifier else Modifier.background(colors.island).drawBehind {
         val y = if (bar.top) size.height - 0.5f else 0.5f
-        drawLine(edge, Offset(0f, y), Offset(size.width, y), 1f)
+        if (thread) {
+            drawLine(androidx.compose.ui.graphics.Brush.horizontalGradient(0f to Color.Transparent, 0.3f to edge, 0.7f to edge, 1f to Color.Transparent), Offset(0f, y), Offset(size.width, y), 1f)
+        } else {
+            drawLine(edge, Offset(0f, y), Offset(size.width, y), 1f)
+        }
     }
     val barShape = RoundedCornerShape(bar.cornerRadius.dp)
     val floatingLook = if (style != "floating") Modifier else Modifier.kitSurface(colors, barShape, bar.cornerRadius.dp, ui().elevationLow, colors.island)
@@ -78,6 +84,7 @@ private fun Modules(names: List<String>, bar: Bar, model: BarModel, colors: BarC
             WallNumbers(bar, model, colors)
             if (model.wm.wallMapShown()) WallModule(bar, model, colors)
         }
+        "orbits" -> WallOrbits(bar, model, colors)
         "window" -> WindowModule(bar, model, colors, text)
         "app" -> AppModule(bar, model, colors, text)
         "clock" -> ClockModule(bar, model, colors, text)

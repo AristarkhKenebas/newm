@@ -8,7 +8,7 @@ Each is a complete `config.kts` with a note on every line. To switch, keep your 
 ```sh
 cd ~/.config/newm
 mv config.kts config.kts.bak
-cp light/config.kts config.kts      # or bare/, calm/, classic/, showcase/, glacier/, dawn/, drift/, plain/, ribbon/, harbor/, monk/, voyage/, vista/, carnival/
+cp light/config.kts config.kts      # or bare/, calm/, classic/, showcase/, glacier/, dawn/, drift/, plain/, ribbon/, harbor/, monk/, voyage/, vista/, carnival/, orrery/
 ```
 
 Saved, it applies at once. Back: `mv config.kts.bak config.kts`.
@@ -139,6 +139,23 @@ Five windows in columns on a screen, more air between them, larger type in the b
 The moving wallpaper `molten` in pink, turquoise and yellow, a gradient border, windows that overshoot a little. Held cheap (half the pixels, 20 frames a second, 8 on battery, still after a minute), but it does use the GPU.
 
 ![carnival](../assets/templates/carnival.jpg)
+
+## orrery: a night sky, never the same twice
+
+`theme = "orrery"`: planets, some with rings and moons, nebulae, stars at three depths, glowing dust, a
+meteor or a satellite now and then, all chosen anew at each start (`background { seed = 1234 }`: always the
+same). Calm deep indigo with muted violet, teal and warm stars, one file of colours
+([themes/orrery/palette.toml](app-themes.md#a-theme-of-your-own)). The bar is a thin see-through line
+(`style = "thread"`), its walls small worlds with a moon per window (the module `orbits`).
+
+It is the cheapest moving wallpaper newm has: the sky is drawn once and kept, and only small things are drawn
+anew, each over its own few pixels: about 0.6% of what a full-screen shader at 30 frames a second redraws.
+It stands still under windows that cover it, after two minutes without input, and goes slower on battery.
+`shaderValues` has `planets`, `moons`, `twinkles`, `clouds`, `meteorEvery`, `satelliteEvery`, `drift`,
+`nebula`, `stars`. Your terminal, shell and editors in the same colours: [`newm theme apply`](app-themes.md),
+never by itself, all of it goes back.
+
+![orrery](../assets/templates/orrery.jpg)
 
 ## The keys of all of them
 

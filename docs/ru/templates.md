@@ -8,7 +8,7 @@ newm пишет эти готовые конфигурации рядом с в�
 ```sh
 cd ~/.config/newm
 mv config.kts config.kts.bak
-cp light/config.kts config.kts      # или bare/, calm/, classic/, showcase/, glacier/, dawn/, drift/, plain/, ribbon/, harbor/, monk/, voyage/, vista/, carnival/
+cp light/config.kts config.kts      # или bare/, calm/, classic/, showcase/, glacier/, dawn/, drift/, plain/, ribbon/, harbor/, monk/, voyage/, vista/, carnival/, orrery/
 ```
 
 После сохранения применяется сразу. Назад: `mv config.kts.bak config.kts`.
@@ -137,6 +137,22 @@ Super+Shift+стрелки — перенести окно, Super+Ctrl+стре�
 Движущиеся обои `molten` в розовом, бирюзовом и жёлтом, рамка-градиент, окна слегка пружинят. Обходятся недорого (половина пикселей, 20 кадров в секунду, 8 от батареи, замирают через минуту), но видеокарту используют.
 
 ![carnival](../assets/templates/carnival.jpg)
+
+## orrery: ночное небо, которое не повторяется
+
+`theme = "orrery"`: планеты, у некоторых кольца и луны, туманности, звёзды на трёх глубинах, светящаяся пыль,
+изредка метеор или спутник; всё выбирается заново при каждом запуске (`background { seed = 1234 }`: всегда одно и
+то же). Спокойный глубокий индиго, приглушённые фиолетовый и бирюзовый, тёплые звёзды, один файл цветов
+([themes/orrery/palette.toml](app-themes.md#своя-тема)). Панель это тонкая прозрачная линия
+(`style = "thread"`), стены на ней как маленькие миры, по луне на окно (модуль `orbits`).
+
+Это самые дешёвые движущиеся обои в newm: небо рисуется один раз и хранится, заново рисуются только мелочи, каждая
+в своих немногих пикселях: около 0,6% того, что перерисовывает шейдер на весь экран при 30 кадрах в секунду.
+Обои замирают под закрывающими их окнами, через две минуты без ввода и идут реже от батареи. В `shaderValues`
+есть `planets`, `moons`, `twinkles`, `clouds`, `meteorEvery`, `satelliteEvery`, `drift`, `nebula`, `stars`.
+Терминал, оболочка и редакторы в тех же цветах: [`newm theme apply`](app-themes.md), само не запускается, всё можно вернуть.
+
+![orrery](../assets/templates/orrery.jpg)
 
 ## Клавиши у всех
 

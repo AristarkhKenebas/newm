@@ -59,7 +59,7 @@ Lost? **Super+/** shows every key, and you can search it. **Super+T** is a termi
 
 ### Every ready look
 
-Sixteen, each one file with a note on every line, all with the same keys. Copy one over your `config.kts`, save, done: no logging out.
+Seventeen, each one file with a note on every line, all with the same keys. Copy one over your `config.kts`, save, done: no logging out.
 
 <table>
 <tr><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/dawn.jpg" alt="dawn"></a><br><sub><b>dawn</b>: ridges at first light, a still picture</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/drift.jpg" alt="drift"></a><br><sub><b>drift</b>: a moving wallpaper that stays cheap</sub></td><td width="33%" align="center"><a href="docs/en/templates.md"><img src="docs/assets/templates/calm.jpg" alt="calm"></a><br><sub><b>calm</b>: quiet colours, slow movement</sub></td></tr>

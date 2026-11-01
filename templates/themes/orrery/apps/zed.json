@@ -1,0 +1,24 @@
+{
+  "$schema": "https://zed.dev/schema/themes/v0.2.0.json",
+  "name": "{{title}}",
+  "author": "newm",
+  "themes": [{
+    "name": "{{title}}",
+    "appearance": "dark",
+    "style": {
+      "background": "{{surface}}",
+      "border": "{{line}}", "border.variant": "{{raised}}", "border.focused": "{{accent}}", "border.selected": "{{accent}}",
+      "text": "{{text}}", "text.muted": "{{dim}}", "text.placeholder": "{{faint}}", "text.accent": "{{accent}}", "icon": "{{dim}}", "icon.muted": "{{faint}}", "icon.accent": "{{accent}}",
+      "element.background": "{{raised}}", "element.hover": "{{raised}}", "element.selected": "{{selection}}", "ghost_element.hover": "{{raised}}", "ghost_element.selected": "{{selection}}",
+      "status_bar.background": "{{deep}}", "title_bar.background": "{{deep}}", "toolbar.background": "{{background}}", "tab_bar.background": "{{deep}}", "tab.active_background": "{{background}}", "tab.inactive_background": "{{deep}}", "panel.background": "{{deep}}",
+      "editor.background": "{{background}}", "editor.foreground": "{{text}}", "editor.gutter.background": "{{background}}", "editor.active_line.background": "{{surface}}", "editor.line_number": "{{faint}}", "editor.active_line_number": "{{accent}}", "editor.indent_guide": "{{raised}}", "editor.indent_guide_active": "{{line}}",
+      "terminal.background": "{{background}}", "terminal.foreground": "{{text}}", "terminal.ansi.black": "{{color0}}", "terminal.ansi.red": "{{color1}}", "terminal.ansi.green": "{{color2}}", "terminal.ansi.yellow": "{{color3}}", "terminal.ansi.blue": "{{color4}}", "terminal.ansi.magenta": "{{color5}}", "terminal.ansi.cyan": "{{color6}}", "terminal.ansi.white": "{{color7}}", "terminal.ansi.bright_black": "{{color8}}", "terminal.ansi.bright_red": "{{color9}}", "terminal.ansi.bright_green": "{{color10}}", "terminal.ansi.bright_yellow": "{{color11}}", "terminal.ansi.bright_blue": "{{color12}}", "terminal.ansi.bright_magenta": "{{color13}}", "terminal.ansi.bright_cyan": "{{color14}}", "terminal.ansi.bright_white": "{{color15}}",
+      "error": "{{bad}}", "warning": "{{warn}}", "info": "{{info}}", "success": "{{good}}", "created": "{{good}}", "modified": "{{warn}}", "deleted": "{{bad}}", "hint": "{{accent2}}",
+      "players": [{ "cursor": "{{cursor}}", "selection": "{{selection}}", "background": "{{cursor}}" }],
+      "syntax": {
+        "comment": { "color": "{{faint}}" }, "string": { "color": "{{good}}" }, "number": { "color": "{{warm}}" }, "boolean": { "color": "{{warm}}" }, "constant": { "color": "{{warm}}" },
+        "keyword": { "color": "{{accent}}" }, "function": { "color": "{{info}}" }, "type": { "color": "{{accent2}}" }, "variable": { "color": "{{text}}" }, "property": { "color": "{{text}}" }, "operator": { "color": "{{dim}}" }, "punctuation": { "color": "{{dim}}" }, "tag": { "color": "{{accent}}" }, "attribute": { "color": "{{accent2}}" }, "title": { "color": "{{accent}}" }, "link_text": { "color": "{{info}}" }
+      }
+    }
+  }]
+}

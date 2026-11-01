@@ -309,7 +309,7 @@ class FocusBorders(private val wm: Layout) : Animatable {
     // One of newm's own border shaders by name ("jadefire": jade flowing into amber, a spark going round), or null.
     private fun builtInShader(name: String): Paint.Shader? {
         if (!name.matches(Regex("[a-z0-9-]+"))) return null
-        val code = FocusBorders::class.java.getResourceAsStream("/newm/borders/$name.glsl")?.use { String(it.readAllBytes()) } ?: return null
+        val code = newm.bar.ThemeFolders.text(name, "border.glsl") ?: FocusBorders::class.java.getResourceAsStream("/newm/borders/$name.glsl")?.use { String(it.readAllBytes()) } ?: return null
         log.info { "Focus border shader: $name (newm's own)" }
         return Paint.Shader({ code }, name)
     }

@@ -93,6 +93,27 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
      */
     var movingArea by setting<List<Double>>("moving_area")
 
+    /**
+     * What makes another picture of the same shader (the code's `float seed`, newm's own "orrery" chooses
+     * all it shows from it): "random" (the default: another each time newm starts; saving the
+     * configuration keeps it) or a number (always the same picture).
+     */
+    var seed by setting<Any>("seed")
+
+    /**
+     * Small things moving over a picture drawn once and kept: the shader runs only over their own pixels.
+     * "orbits" (planets, moons, stars; "orrery" has it by itself; its numbers are in [shaderValues]), "none",
+     * or places that stay: `listOf(listOf(x, y, width, height), ...)`, 0..1. Your shader draws each alone
+     * with `movingPart` its number and `movingData.x` its time.
+     */
+    var movingParts by setting<Any>("moving_parts")
+
+    /** With moving parts: frames a second (12; on battery at most [fpsOnBattery]). [fps] does not count for them. */
+    var movingPartsFps by setting<Int>("moving_parts_fps")
+
+    /** With places that stay: one part in so many changes per frame (1: all). */
+    var movingPartsEvery by setting<Int>("moving_parts_every")
+
     /** With a moving part, while the pointer rests: frames a second (10; 0: as [fps]). The pointer moving or a burst: [fps]. */
     var restFps by setting<Int>("rest_fps")
 

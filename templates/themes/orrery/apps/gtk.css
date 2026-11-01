@@ -1,0 +1,19 @@
+/* {{title}} for GTK, made by `newm theme apply --only gtk3,gtk4` from newm's palette. `newm theme revert` removes it. */
+@define-color accent_color {{accent}};
+@define-color accent_bg_color {{accent}};
+@define-color accent_fg_color {{deep}};
+@define-color window_bg_color {{background}};
+@define-color window_fg_color {{text}};
+@define-color view_bg_color {{surface}};
+@define-color view_fg_color {{text}};
+@define-color headerbar_bg_color {{surface}};
+@define-color headerbar_fg_color {{text}};
+@define-color card_bg_color {{surface}};
+@define-color card_fg_color {{text}};
+@define-color popover_bg_color {{surface}};
+@define-color popover_fg_color {{text}};
+@define-color sidebar_bg_color {{deep}};
+@define-color sidebar_fg_color {{dim}};
+@define-color destructive_bg_color {{bad}};
+@define-color warning_bg_color {{warn}};
+@define-color success_bg_color {{good}};

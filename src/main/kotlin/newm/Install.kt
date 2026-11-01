@@ -143,6 +143,8 @@ const val USAGE = """newm — a Wayland compositor: windows on an endless wall, 
   newm install-session     add newm to the login screen's sessions (and /etc/newm: the configuration new users get);
                            without a systemd user session it starts newm inside dbus-run-session
                            (--dbus-run-session / --no-dbus-run-session: always / never)
+  newm theme apply         your programs in the colours of newm's theme: terminals, shell, editors (your files stay yours)
+  newm theme status        (newm theme revert: back, exactly)
   newm --version
 
 Your configuration: ~/.config/newm/config.kts (made the first time newm starts; saved changes apply at once).
@@ -150,22 +152,26 @@ The guide: https://github.com/AristarkhKenebas/newm/blob/master/docs/en/README.m
 
 /** newm's templates (in newm itself): what a user gets the first time, and /etc/newm. */
 object Templates {
+    // A look in a folder of its own: its palette, what uses it, every program's theme.
+    private val ORRERY = arrayOf("orrery/config.kts", "themes/orrery/palette.toml", "themes/orrery/theme.json", "themes/orrery/wallpaper.glsl", "themes/orrery/border.glsl")
+
     val FILES = listOf(
         "config.kts", "README.md", "examples/config.lua", "examples/config.json",
         "bars/classic.kts", "bars/waybar/config.jsonc", "bars/waybar/style.css", "showcase/config.kts",
         "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts",
         "dawn/config.kts", "dawn/wallpaper.jpg", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts", "harbor/wallpaper.jpg",
         "monk/config.kts", "voyage/config.kts", "vista/config.kts", "carnival/config.kts",
+        *ORRERY,
     )
 
     private val READY = listOf("showcase/config.kts", "light/config.kts", "bare/config.kts", "calm/config.kts", "classic/config.kts", "glacier/config.kts", "niri/config.kts",
         "dawn/config.kts", "dawn/wallpaper.jpg", "drift/config.kts", "plain/config.kts", "ribbon/config.kts", "harbor/config.kts", "harbor/wallpaper.jpg",
-        "monk/config.kts", "voyage/config.kts", "vista/config.kts", "carnival/config.kts")
+        "monk/config.kts", "voyage/config.kts", "vista/config.kts", "carnival/config.kts", *ORRERY)
 
     // The ready configurations with notes of their own: their file to their table's name.
     private val WITH_NOTES = mapOf("config.kts" to "config", "showcase/config.kts" to "showcase", "light/config.kts" to "light", "bare/config.kts" to "bare", "calm/config.kts" to "calm", "classic/config.kts" to "classic", "glacier/config.kts" to "glacier", "niri/config.kts" to "niri",
         "dawn/config.kts" to "dawn", "drift/config.kts" to "drift", "plain/config.kts" to "plain", "ribbon/config.kts" to "ribbon", "harbor/config.kts" to "harbor",
-        "monk/config.kts" to "monk", "voyage/config.kts" to "voyage", "vista/config.kts" to "vista", "carnival/config.kts" to "carnival")
+        "monk/config.kts" to "monk", "voyage/config.kts" to "voyage", "vista/config.kts" to "vista", "carnival/config.kts" to "carnival", "orrery/config.kts" to "orrery")
 
     /** The ready configurations to choose from, those not in [dir] yet (a newer newm brought them; what is there stays). */
     fun addReadyOnes(dir: Path, language: String = TemplateText.systemLanguage()) {

@@ -26,7 +26,7 @@ class TemplatesTest {
 
     @Test
     fun `each compiles and its notes have their words in every language`() {
-        for (name in listOf("light", "bare", "calm", "classic", "glacier", "dawn", "drift", "plain", "ribbon", "harbor", "monk", "voyage", "vista", "carnival")) {
+        for (name in listOf("light", "bare", "calm", "classic", "glacier", "dawn", "drift", "plain", "ribbon", "harbor", "monk", "voyage", "vista", "carnival", "orrery")) {
             val source = text(name)
             run(source)
             for (language in TemplateText.languagesOf(name)) {
@@ -73,7 +73,7 @@ class TemplatesTest {
         val keysOf = { source: String -> Regex("""(?m)^\s*bind\("([^"]+)"""").findAll(source).map { it.groupValues[1] }.toSet() }
         val all = keysOf(text("."))
         assertTrue(all.size > 60, "the default has its keys")
-        for (name in listOf("dawn", "drift", "plain", "ribbon", "harbor", "monk", "voyage", "vista", "carnival")) {
+        for (name in listOf("dawn", "drift", "plain", "ribbon", "harbor", "monk", "voyage", "vista", "carnival", "orrery")) {
             val source = text(name)
             assertEquals(emptySet(), all - keysOf(source), "$name: keys of the default")
             assertTrue("/home/" !in source && "\"/" !in source.substringBefore("\nkeys {"), "$name: no absolute paths")

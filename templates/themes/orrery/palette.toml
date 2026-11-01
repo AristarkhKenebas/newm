@@ -1,0 +1,75 @@
+# Orrery: the only place a colour of this look is written. Everything else, the bar, the border,
+# the wallpaper, every program's theme, takes them from here by name. Change a line, and
+# `newm theme apply` carries it to your programs; newm itself takes it on when saved.
+#
+# A theme of your own: copy this folder to ~/.config/newm/themes/<name>/ and change this file.
+# [roles] and [ansi] say what each colour is for, so any palette themes every program.
+
+name = "orrery"
+title = "Orrery"
+
+[colors]
+# The deep: indigo-black, from the farthest to the nearest.
+void      = "#090a12"
+night     = "#0e1019"
+dusk      = "#151826"
+twilight  = "#1e2233"
+orbit     = "#2d3249"
+# Light: what is read.
+haze      = "#7f859f"
+moonlight = "#a6abc0"
+starlight = "#d8dbe6"
+# Muted colours of the sky: the accents.
+violet       = "#a497cf"
+violet_pale  = "#bdb3dd"
+violet_deep  = "#4a4068"
+teal         = "#7db3ae"
+teal_pale    = "#9ccac5"
+teal_deep    = "#2c5553"
+sky          = "#8ba6cf"
+sky_pale     = "#a9c0e0"
+# Warm star tones.
+ember        = "#d6b28a"
+gold         = "#d8c088"
+gold_pale    = "#e6d4a6"
+rose         = "#c58d9b"
+rose_pale    = "#d9a9b5"
+sage         = "#98b58f"
+sage_pale    = "#b3cbaa"
+
+[roles]
+background = "night"
+surface    = "dusk"
+raised     = "twilight"
+line       = "orbit"
+text       = "starlight"
+dim        = "moonlight"
+faint      = "haze"
+accent     = "violet"
+accent2    = "teal"
+warm       = "ember"
+good       = "sage"
+warn       = "gold"
+bad        = "rose"
+info       = "sky"
+cursor     = "ember"
+selection  = "violet_deep"
+deep       = "void"
+
+[ansi]
+color0  = "twilight"
+color1  = "rose"
+color2  = "sage"
+color3  = "gold"
+color4  = "sky"
+color5  = "violet"
+color6  = "teal"
+color7  = "moonlight"
+color8  = "haze"
+color9  = "rose_pale"
+color10 = "sage_pale"
+color11 = "gold_pale"
+color12 = "sky_pale"
+color13 = "violet_pale"
+color14 = "teal_pale"
+color15 = "starlight"

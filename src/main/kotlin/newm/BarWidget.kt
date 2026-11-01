@@ -193,7 +193,7 @@ internal fun rightModules(right: List<String>, left: List<String>, center: List<
 }
 
 /** The bar's looks (topBar { style }): newm's islands, one strip along the edge, one floating bar, texts alone, a thin strip as macOS's, or the original newm's. */
-internal val BAR_STYLES = listOf("islands", "solid", "floating", "minimal", "macos", "classic")
+internal val BAR_STYLES = listOf("islands", "solid", "floating", "minimal", "macos", "thread", "classic")
 
 // The look of the top ([top]) or bottom bar ("macos-like" is "macos"; unknown: islands).
 internal fun barStyleOf(top: Boolean): String = when (val s = confStyle(top).trim().lowercase()) {
@@ -203,11 +203,16 @@ internal fun barStyleOf(top: Boolean): String = when (val s = confStyle(top).tri
 }
 
 // The looks along the edge: no gap to it, no corners (unless written).
-private fun flush(style: String) = style == "solid" || style == "macos"
+private fun flush(style: String) = style == "solid" || style == "macos" || style == "thread"
 
-/** The bar's height: as written, else 32 (macos: 28). */
+/** The bar's height: as written, else 32 (macos: 28, thread: 26). */
 internal fun barHeightOf(top: Boolean): Int =
-    (if (barStyleOf(top) == "macos" && !listWritten(top, "height")) 28 else confHeight(top)).coerceAtLeast(12)
+    when {
+        listWritten(top, "height") -> confHeight(top)
+        barStyleOf(top) == "macos" -> 28
+        barStyleOf(top) == "thread" -> 26
+        else -> confHeight(top)
+    }.coerceAtLeast(12)
 
 /** The gap between the bar and the screen's edges: none for classic, solid and macos (unless written). */
 internal fun barMarginOf(top: Boolean): Int = barStyleOf(top).let { style ->
@@ -245,7 +250,7 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
     /** "islands" (newm's) or "classic" (the original newm's). */
     val islands: Boolean get() = style != "classic"
 
-    /** Its look: "islands", "solid", "floating", "minimal", "macos" or "classic" (topBar { style }). */
+    /** Its look: "islands", "solid", "floating", "minimal", "macos", "thread" or "classic" (topBar { style }). */
     val style: String get() = barStyleOf(top)
 
     /** The gap between the islands and the screen's edges. */
@@ -377,7 +382,7 @@ class Bar(private val wm: Shell, val monitor: Monitor, val top: Boolean) : Anima
     fun blurAreas(): List<Pair<Rect, Float>> {
         val place = place() ?: return emptyList()
         return when (style) {
-            "classic", "solid", "macos" -> listOf(place to 0f)
+            "classic", "solid", "macos", "thread" -> listOf(place to 0f)
             // One bar inside the gaps.
             "floating" -> listOf(Rect(place.x + margin, place.y + (if (top) margin else 0), place.width - 2 * margin, height) to cornerRadius.toFloat())
             // Texts alone: nothing behind them.

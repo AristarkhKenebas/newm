@@ -82,7 +82,7 @@ object NewmColors {
             NewmThemes.named(source) != null -> null
             source == "wallpaper" -> wallpaperSeed?.let { Palette(it, style) }
             else -> runCatching { Palette(dev.caulis.render.Color.hex(source), style) }.getOrElse {
-                log.warn("colors.source \"$source\" is not \"wallpaper\", \"nord\", \"jadefire\", \"glacier\" or a colour")
+                log.warn("colors.source \"$source\" is not \"wallpaper\", \"nord\", a look of newm's or a colour")
                 null
             }
         }
@@ -212,7 +212,7 @@ object NewmThemes {
     /** Every look by name. */
     val ALL = listOf(JADEFIRE, GLACIER)
 
-    fun named(name: String?): NewmTheme? = name?.trim()?.lowercase()?.let { n -> ALL.firstOrNull { it.name == n } ?: newm.plugins.PluginRegistry.themes[n] }
+    fun named(name: String?): NewmTheme? = name?.trim()?.lowercase()?.let { n -> ALL.firstOrNull { it.name == n } ?: newm.plugins.PluginRegistry.themes[n] ?: ThemeFolders.named(n) }
 
     /**
      * [settings] with the look `theme = "<name>"` names underneath: what the configuration says
@@ -221,7 +221,7 @@ object NewmThemes {
      */
     fun underlay(settings: Map<String, Any?>): Map<String, Any?> {
         val name = settings["theme"] as? String ?: return settings
-        val theme = named(name) ?: return settings.also { log.warn("theme \"$name\" is not one of newm's looks (${ALL.joinToString { it.name }})") }
+        val theme = named(name) ?: return settings.also { log.warn("theme \"$name\" is not one of newm's looks (${(ALL.map { it.name } + ThemeFolders.BUILT_IN).joinToString()}), nor a folder in themes/") }
         log.info { "Look: ${theme.name}" }
         @Suppress("UNCHECKED_CAST")
         val background = settings["background"] as? Map<String, Any?>

@@ -1,0 +1,26 @@
+{
+  "bar": {
+    "island": "{{dusk/78}}", "text": "{{text}}", "dim": "{{dim}}", "accent": "{{accent}}",
+    "hover": "{{text/10}}", "edge": "{{accent/22}}", "warning": "{{warn}}", "danger": "{{bad}}"
+  },
+  "ui": {
+    "radiusXs": 6, "radiusSm": 9, "radiusMd": 13, "radiusLg": 17, "radiusXl": 21,
+    "fill": 0.06, "fillHover": 0.11, "selected": 0.17, "surfaceOpacity": 0.95, "litEdges": true,
+    "elevationLow": [6, 0.14], "elevationMid": [16, 0.26], "elevationHigh": [26, 0.34]
+  },
+  "settings": {
+    "colors": { "source": "orrery" },
+    "color_scheme": "dark",
+    "focus": {
+      "shader": "orrery", "width": 1.5, "distance": 4.0, "fps": 8, "animate_on_change": true,
+      "urgent_color": "{{bad}}", "glow_size": 0.0
+    },
+    "background": {
+      "shader": "orrery", "mode": "static", "seed": "random", "moving_parts_fps": 12, "fps_on_battery": 8, "pause_after": 120,
+      "shader_colors": ["{{deep}}", "{{violet_deep}}", "{{teal_deep}}", "{{violet}}", "{{teal}}", "{{ember}}", "{{rose}}", "{{starlight}}"]
+    },
+    "panels": {
+      "lock": { "background": "{{background/F2}}", "text": "{{text}}", "accent": "{{accent}}", "field_fill": "{{surface/B8}}", "field_border": "{{accent/70}}", "field_border_width": 1.0 }
+    }
+  }
+}

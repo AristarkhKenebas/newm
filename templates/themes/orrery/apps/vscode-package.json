@@ -1,0 +1,10 @@
+{
+  "name": "{{theme}}-theme",
+  "displayName": "{{title}} (newm)",
+  "description": "newm's {{title}} colours, made by `newm theme apply`. `newm theme revert` removes it.",
+  "publisher": "newm",
+  "version": "1.0.0",
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Themes"],
+  "contributes": { "themes": [{ "label": "{{title}}", "uiTheme": "vs-dark", "path": "./themes/{{theme}}-color-theme.json" }] }
+}
