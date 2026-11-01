@@ -86,6 +86,8 @@ background {
     // maxSide = 0                          // pixels of the picture kept along its long side (0: enough for your monitors; -1: all)
     // shader = "dragon-eye"                // a moving wallpaper instead: "dragon-eye", "ember-sky", "scales", "deep-forest", "molten" or a .glsl file
     // fps = 30                             // how often it is drawn a second (fpsOnBattery = 15 on battery)
+    // keepStill = true                     // dragon-eye: what stands still is drawn once, only the eye anew (false: all of it, every frame)
+    // restFps = 10                         // and how often while the pointer rests
 }
 
 // theme = "jadefire"                      // newm's own look: colours, focus border and a moving wallpaper at once

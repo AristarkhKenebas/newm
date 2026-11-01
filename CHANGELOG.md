@@ -11,6 +11,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Changed
+- The `dragon-eye` wallpaper costs a fraction of what it did: what stands still is drawn once and kept, only what shows in the eye's opening is drawn anew, 10 times a second while the pointer rests and at `fps` while it moves; a blink draws the lids and the skin round them. To get there the head, the lids, the sky and the mouth's fire stand still between blinks: the iris and the slit go on breathing. `background { keepStill = false }` brings back the old way. Needs the Caulis this was built with: rebuild both. Other settings: `movingArea`, `movingQuietArea`, `restFps`, `movingBurst`, also for shaders of yours. It keeps one picture on the GPU: 9 MB at 1920x1200 with `mode = "static"`, 21 MB with `"follow"`.
 - A change of wall from the overview: the wall going away stays small until it is out of sight, its windows no longer grow to full size and vanish.
 - `background { mode = "fit" }`, which the ready configurations use, now means what they say: the picture stands still. Before it fell back to moving and zooming with the view, big and blurred.
 - A power mode the system refuses says so in a card, instead of only in the log.

@@ -134,7 +134,7 @@ internal fun withNewm(settings: Map<String, Any?>, setup: Caulis.() -> Unit = {}
         useConfigFile = false
         backend = Caulis.Backend.HEADLESS
         socketDirectory = dir
-        exitAfterSeconds = 90 // (never a hanging test run)
+        exitAfterSeconds = System.getenv("EYE_BENCH")?.let { it.toLong() + 60 } ?: 90 // (never a hanging test run)
         keyMode(LOCKED_MODE) {}
         setup()
     }

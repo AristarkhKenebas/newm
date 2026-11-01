@@ -41,6 +41,11 @@ setting in use.
 | `fps`, `fpsOnBattery` | `30`, `15` | how often it is drawn anew a second, and on battery (`0`: as `fps`); only while it is seen |
 | `pauseAfter` | `120` | it stands still after so many seconds without input (`0`: never), and while the screen is dimmed |
 | `resolution` | `0` | how sharp: `1.0` every pixel, `0.5` half each way (a quarter of the GPU's work); `0`: 1.0 up to 2560x1600, 0.5 above |
+| `keepStill` | `true` | what stands still is drawn once and kept, only the part that moves is drawn anew (for shaders with a moving part: dragon-eye, or yours with `movingArea`). It keeps one picture on the GPU, 4 bytes a pixel: 9 MB at 1920x1200 with `mode = "static"`, 21 MB with `"follow"`. `false`: every pixel for every frame |
+| `movingArea` | the shader's | the part that moves: `listOf(x, y, width, height)`, 0..1 of the picture. dragon-eye's comes from `eyeSize`; a file of yours has none until you say. Your shader must stand still outside it: multiply what moves by `movingFade(at, width)`, or the edge shows |
+| `restFps` | `10` | with a moving part, while the pointer rests: frames a second (`0`: as `fps`) |
+| `movingBurst` | the shader's | full pace for a moment: `listOf(every, seconds)` of its time (dragon-eye: its blinks) |
+| `movingQuietArea` | the shader's | all that moves outside bursts, inside `movingArea`: `listOf(x, y, width, height)` (dragon-eye: the eye's opening) |
 | `speed`, `intensity` | `1.0`, `1.0` | its pace and its strength |
 | `shaderValues` | the shader's | its own settings by name: dragon-eye `eyeSize` (0.38), `blink` (1); ember-sky `embers` (1); scales `scaleSize` (1); deep-forest `spores` (1); molten `blobs` (7); ice-lattice `cellSize` (1), `sparkle` (1) |
 | `shaderColors` | the shader's | its colours: jade, amber, ember, the dark (`listOf("#3ddc97", "#f2b33d", "#e8552d", "#060908")`) |

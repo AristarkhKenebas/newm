@@ -69,6 +69,30 @@ class BackgroundSection internal constructor(values: MutableMap<String, Any?>) :
     /** How sharp: 1.0 every pixel, 0.5 half each way (a quarter of the work); 0 (the default): 1.0 up to 2560x1600, 0.5 above. */
     var resolution by setting<Double>("resolution")
 
+    /**
+     * What stands still is drawn once and kept, and only the part that moves is drawn anew: `true`, the
+     * default (one screen-sized picture on the GPU, half again each way with `mode = "follow"`: 9 to
+     * 21 MB at 1920x1200); `false`: every pixel for every frame. Only for shaders with a moving part:
+     * newm's dragon-eye, or yours with [movingArea].
+     */
+    var keepStill by setting<Boolean>("keep_still")
+
+    /**
+     * The part that moves: x, y, width, height, 0..1 of the picture, e.g. `listOf(0.2, 0.2, 0.6, 0.6)`.
+     * Unset: the shader's own (dragon-eye's is worked out from `eyeSize`; a file of yours has none, and is
+     * drawn whole). Your shader must stand still outside it: multiply what moves by `movingFade(at, width)`.
+     */
+    var movingArea by setting<List<Double>>("moving_area")
+
+    /** With a moving part, while the pointer rests: frames a second (10; 0: as [fps]). The pointer moving or a burst: [fps]. */
+    var restFps by setting<Int>("rest_fps")
+
+    /** Full pace for a moment: `listOf(every, seconds)` of its own time. Unset: dragon-eye's blinks; a file of yours none. */
+    var movingBurst by setting<List<Double>>("moving_burst")
+
+    /** All that moves outside bursts, inside [movingArea]: `listOf(x, y, width, height)`. Unset: the shader's own; a file of yours none. */
+    var movingQuietArea by setting<List<Double>>("moving_quiet_area")
+
     /** Its pace and its strength (1.0 each). */
     var speed by setting<Double>("speed")
     var intensity by setting<Double>("intensity")
