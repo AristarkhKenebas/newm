@@ -138,8 +138,8 @@ vec4 planet(vec2 at) {
             surface = mix(base * 0.62, other * 0.85, bands);
         } else {
             float a = fbm(uv * 3.0 + number * 31.0, 5);
-            surface = mix(colors[7].rgb * 0.62, base * 0.7, smoothstep(0.35, 0.75, a));
-            surface = mix(surface, colors[7].rgb * 0.8, smoothstep(0.72, 0.95, abs(q.y)));
+            surface = mix(colors[7].rgb * 0.5, base * 0.62, smoothstep(0.35, 0.75, a));
+            surface = mix(surface, colors[7].rgb * 0.64, smoothstep(0.72, 0.95, abs(q.y)));
         }
         float lit = max(dot(n, light), 0.0);
         float terminator = smoothstep(-0.02, 0.5, dot(n, light));

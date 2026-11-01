@@ -37,7 +37,7 @@ private val confSettleSeconds = configuredValue("background.settle_seconds", 0.3
 private val confMaxKeptSize = configuredValue("background.max_kept_size", 2.0)
 
 // Another picture of the same shader: "random" (the default: another each start) or a number; `float seed` in its code.
-private val confSeed = configuredValue<Any?>("background.seed", "random")
+private val confSeed = configuredValue<Any?>("background.seed", null)
 // Small things moving over a picture kept whole: "orbits" (planets, moons, stars: orrery's own), or places [x, y, w, h], ...; frames a second; one in so many changes per frame.
 private val confMovingParts = configuredValue<Any?>("background.moving_parts", null)
 private val confPartsFps = configuredValue("background.moving_parts_fps", 12)
