@@ -126,7 +126,8 @@ class NotificationCenter(private val model: BarModel) {
             "GetCapabilities" to DBusMethod("", "as") { listOf(listOf("body", "actions", "icon-static", "persistence")) },
             "Notify" to DBusMethod("susssasa{sv}i", "u") { call -> listOf(notify(call)) },
             "CloseNotification" to DBusMethod("u", "") { call ->
-                close((call.body[0] as Number).toInt(), ClosedBecause.CLOSED_BY_CALL)
+                val id = (call.body[0] as Number).toInt()
+                if (id !in questions) close(id, ClosedBecause.CLOSED_BY_CALL)
                 emptyList()
             },
             "GetServerInformation" to DBusMethod("", "ssss") {
@@ -259,7 +260,7 @@ class NotificationCenter(private val model: BarModel) {
             }
         }
         val ruled = incoming.copy(urgency = rule.urgencyNow ?: incoming.urgency, timeout = rule.secondsNow?.let { it * 1000 } ?: incoming.timeout)
-        val n = history.add(ruled, replaces = (b[1] as Number).toInt())
+        val n = history.add(ruled, replaces = (b[1] as Number).toInt().takeIf { it !in questions } ?: 0)
         // (A flood of them never piles up: the most kept, at once.)
         if (history.items.size > confKeep().coerceAtLeast(1)) trim()
         runHook(confOnNotification(), n, { n.asTable() }, "notifications.on_notification")
@@ -506,6 +507,7 @@ class NotificationCenter(private val model: BarModel) {
             // (Nobody dismissed them: "undefined" — the specification's 4 — not "dismissed".)
             for (n in read) {
                 log.info { "Notification ${n.id} read (${n.app}'s window has the focus)" }
+                questions.remove(n.id)?.invoke(null)
                 closeCard(n.id)
                 closed(n, ClosedBecause.UNDEFINED)
                 pictures.remove(n.id)
@@ -517,6 +519,7 @@ class NotificationCenter(private val model: BarModel) {
     private fun trim() {
         val gone = history.trim(confKeepHours(), confKeep(), System.currentTimeMillis())
         for (n in gone) {
+            questions.remove(n.id)?.invoke(null)
             closeCard(n.id)
             closed(n, ClosedBecause.EXPIRED)
             pictures.remove(n.id)
