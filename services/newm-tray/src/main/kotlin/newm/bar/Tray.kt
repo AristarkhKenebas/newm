@@ -36,6 +36,7 @@ private const val MAX_HOSTS = 64
 // A first reading of an icon's properties that failed: asked again so often, so many ms apart (then more).
 private const val GETALL_RETRIES = 2
 private const val GETALL_RETRY_MILLIS = 500L
+private const val REFRESH_GAP_MILLIS = 100L
 
 /**
  * D-Bus's rules for names and paths: what a program registers is checked before newm sends
@@ -75,6 +76,10 @@ class TrayItem constructor(
     // Its properties were read once (until then a failed reading is tried again: a program may
     // register its icon a moment before it shows the object).
     var read = false
+
+    internal var reading = false
+    internal var again = false
+    internal var asked = 0
 
     var title by mutableStateOf("")
         internal set
@@ -137,7 +142,7 @@ class Tray(private val caulis: Caulis) {
         this.bus = bus
         bus.onSignal(BUS, "NameOwnerChanged", sender = BUS) { m -> nameOwnerChanged(m) }
         for (member in listOf("NewIcon", "NewAttentionIcon", "NewOverlayIcon", "NewTitle", "NewToolTip", "NewStatus", "NewMenu")) {
-            bus.onSignal(ITEM, member) { m -> items.filter { it.owner == m.sender }.forEach(::refresh) }
+            bus.onSignal(ITEM, member) { m -> items.filter { it.owner == m.sender }.forEach(::changed) }
         }
         bus.requestName(WATCHER) { ours ->
             ownWatcher = ours
@@ -254,10 +259,24 @@ class Tray(private val caulis: Caulis) {
         }
     }
 
+    private fun changed(item: TrayItem) {
+        if (item.reading) {
+            item.again = true
+            return
+        }
+        refresh(item)
+    }
+
     // Reads all of [item]'s properties again (its icon, title, status, menu).
     private fun refresh(item: TrayItem, tries: Int = 0) {
         val bus = bus ?: return
+        item.reading = true
         bus.call(item.service, ObjectPath(item.path), PROPERTIES, "GetAll", "s", listOf(ITEM)) { reply ->
+            item.reading = false
+            if (item.again) {
+                item.again = false
+                caulis.after(REFRESH_GAP_MILLIS) { if (items.any { it === item }) changed(item) }
+            }
             if (reply.isError) {
                 // (Not read yet: asked again a little later, twice.)
                 if (!item.read && tries < GETALL_RETRIES) {
@@ -296,11 +315,20 @@ class Tray(private val caulis: Caulis) {
         val name = (if (attention) props["AttentionIconName"] as? String else null)?.takeIf { it.isNotBlank() } ?: props["IconName"] as? String
         val pixmaps = (if (attention) props["AttentionIconPixmap"] else null) as? List<*> ?: props["IconPixmap"] as? List<*>
         val themePath = props["IconThemePath"] as? String
-        val fromPixmap = pixmapOf(pixmaps)
+        val asked = ++item.asked
+        fun fromPixmap() {
+            if (pixmaps == null) return
+            IconTheme.make(post = { caulis.post { it() } }, make = { pixmapOf(pixmaps) }) { picture ->
+                if (picture != null && item.asked == asked) item.icon = picture
+            }
+        }
         if (!name.isNullOrBlank()) {
-            IconTheme.load(name, TRAY_ICON_PIXELS, themePath, post = { caulis.post { it() } }) { picture -> item.icon = picture ?: fromPixmap ?: item.icon }
-        } else if (fromPixmap != null) {
-            item.icon = fromPixmap
+            IconTheme.load(name, TRAY_ICON_PIXELS, themePath, post = { caulis.post { it() } }) { picture ->
+                if (item.asked != asked) return@load
+                if (picture != null) item.icon = picture else fromPixmap()
+            }
+        } else {
+            fromPixmap()
         }
     }
 

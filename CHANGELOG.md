@@ -11,6 +11,11 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Fixed
+- `keyboard { repeatRate, repeatDelay }` accepted values the seat refuses (up to 1000 a second, 1 to 10000 ms), which could stop newm at its start; they are now kept to 0 to 100 a second and 100 to 2000 ms.
+- The launcher's counts and the exported colours (`colors.css`, `colors.json`, the terminal files) were rewritten in place, so a crash halfway left them cut short and a program watching `colors.css` could read half a file; they are now written whole.
+- The Java that compiles `config.kts` had no memory limit (a quarter of the computer's) and went on after newm ended or restarted; it now has at most 1 GB and is stopped with newm.
+- A flood of notifications with big pictures could fill newm's memory, every picture waiting its turn; at most 4 are made at a time, and the picture of one more is left out.
+- A tray icon that sent its change signals hundreds of times a second had all its properties read again for each, its picture converted on the compositor's thread; reads of one icon now wait for each other at least 100 ms apart, and pictures are made on the icons' threads.
 - A gesture started over D-Bus (`org.newm.Gestures`) whose program never ended it (it crashed, or was never meant to) kept every key for itself and redrew the screen 60 times a second for good. Such a gesture now ends after 2 seconds without an update; only the program that started it can move or end it, and values that are not finite numbers are refused.
 - `newm cmd inhibit-idle` was one switch for everyone: a killed caller kept the screen from locking until newm restarted, and the first of two callers to finish let it lock under the other. Each caller now holds a lease of its own, renewed every 10 seconds and gone 30 seconds after its caller is.
 - A `config.py` function that hung made every later call wait 5 seconds again, and loading it could wait 15 seconds, longer than the watchdog's 10: its Python is now stopped at the first call that does not answer (a reload starts it again), and a load waits at most 8 seconds.
