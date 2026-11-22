@@ -67,7 +67,7 @@ object KtsConfig {
     class Compiled internal constructor(internal val script: CompiledScript?, val problems: List<String>)
 
     /** The compiler process's Java options by default. */
-    val DEFAULT_JVM_OPTIONS = listOf("-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Xss4m", "-Djava.awt.headless=true")
+    val DEFAULT_JVM_OPTIONS = listOf("-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Xss4m", "-Xmx1g", "-Djava.awt.headless=true")
 
     const val DEFAULT_TIMEOUT_SECONDS = 180L
 
@@ -155,9 +155,19 @@ object KtsConfig {
                 .redirectOutput(output.toFile())
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .redirectInput(ProcessBuilder.Redirect.from(File("/dev/null"))))
-            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+            val stop = Thread({ process.destroyForcibly() }, "newm-config-compiler-stop")
+            runCatching { Runtime.getRuntime().addShutdownHook(stop) }
+            try {
+                if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+                    process.destroyForcibly()
+                    return listOf("$name: compiling took longer than $timeoutSeconds seconds and was stopped (compositor { configCompilerTimeoutSeconds })")
+                }
+            } catch (e: InterruptedException) {
                 process.destroyForcibly()
-                return listOf("$name: compiling took longer than $timeoutSeconds seconds and was stopped (compositor { configCompilerTimeoutSeconds })")
+                Thread.currentThread().interrupt()
+                return listOf("$name: compiling was stopped")
+            } finally {
+                runCatching { Runtime.getRuntime().removeShutdownHook(stop) }
             }
             val lines = Files.readAllLines(output)
             val problems = lines.filter { it.startsWith(PROBLEM) }.map { it.removePrefix(PROBLEM).replace("\\n", "\n").replace("\\\\", "\\") }
