@@ -77,6 +77,7 @@ class NotificationCenter(private val model: BarModel) {
 
     // The picture last asked for each notification (by its number): a late one of a replaced notification is not taken.
     private val pictureAsked = HashMap<Int, Any>()
+    private val picturesMaking = java.util.concurrent.atomic.AtomicInteger()
 
     /** Do not disturb as chosen at the bell (null: the configuration's). */
     private var dndChoice by mutableStateOf<Boolean?>(null)
@@ -282,8 +283,17 @@ class NotificationCenter(private val model: BarModel) {
             }
         }
         val data = hints["image-data"] ?: hints["image_data"] ?: hints["icon_data"]
-        if (data != null) IconTheme.make(post = { task -> wm.caulis.post { task() } }, make = { pictureOf(data) }, done = take)
-        else if (n.icon.startsWith("/")) IconTheme.load(n.icon, NOTIFICATION_PICTURE, null, post = { task -> wm.caulis.post { task() } }, done = take)
+        if (data != null) {
+            if (picturesMaking.incrementAndGet() > MOST_PICTURES_MAKING) {
+                picturesMaking.decrementAndGet()
+                pictureAsked.remove(n.id)
+                log.info { "Notification ${n.id}: its picture is left out, $MOST_PICTURES_MAKING are being made already" }
+            } else {
+                IconTheme.make(post = { task -> wm.caulis.post { task() } }, make = { try { pictureOf(data) } finally { picturesMaking.decrementAndGet() } }, done = take)
+            }
+        } else if (n.icon.startsWith("/")) {
+            IconTheme.load(n.icon, NOTIFICATION_PICTURE, null, post = { task -> wm.caulis.post { task() } }, done = take)
+        }
         log.info { "Notification ${n.id} from ${n.app.ifEmpty { "?" }}${if (n.urgency == 2) " (critical)" else ""}" }
         // (Never what it says: its summary and body are the user's business.)
         log.trace { "Notification ${n.id}: ${n.summary.length} + ${n.body.length} characters, ${n.actions.size} actions" }

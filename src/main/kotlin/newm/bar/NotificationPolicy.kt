@@ -104,5 +104,7 @@ internal fun pictureOf(data: Any?): ImageBitmap? {
 /** The biggest picture a notification may send along (image-data, pixels): an avatar or a screenshot, drawn at 96 pixels anyway. */
 internal const val MAX_NOTIFICATION_PIXELS = 2048L * 2048
 
+internal const val MOST_PICTURES_MAKING = 4
+
 /** A notification's picture, in pixels (drawn smaller, sharp on scaled screens). */
 internal const val NOTIFICATION_PICTURE = 96
