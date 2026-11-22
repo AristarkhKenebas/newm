@@ -96,6 +96,9 @@ class ConfigLoader(private val caulis: Caulis, private val handler: PyConfig.Han
         } catch (e: Exception) {
             failed(e.message ?: e.toString())
             return null
+        } catch (e: StackOverflowError) {
+            failed("$path nests too deep (a function or table that calls or holds itself without end)")
+            return null
         }
         if (problems.isNotEmpty()) {
             // (What could be read still counts; the rest is shown.)

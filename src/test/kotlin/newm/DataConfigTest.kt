@@ -39,6 +39,23 @@ class DataConfigTest {
     }
 
     @Test
+    fun `a Lua table that holds itself is left out, not an endless conversion`() {
+        val file = Files.createTempFile("newm-cycle", ".lua")
+        try {
+            Files.writeString(file, "Theme = {}\nTheme.__index = Theme\nTheme.name = \"dusk\"\nview = { padding = 8 }\n")
+            val (settings, _) = LuaConfig.load(file, Caulis()) { error("not used") }
+            @Suppress("UNCHECKED_CAST")
+            assertEquals(8L, (settings["view"] as Map<String, Any?>)["padding"])
+        } finally {
+            Files.deleteIfExists(file)
+        }
+        val table = org.luaj.vm2.LuaTable()
+        table.set("self", table)
+        table.set("name", "dusk")
+        assertEquals(mapOf("self" to null, "name" to "dusk"), LuaConfig.toKotlin(table) { error("not used") })
+    }
+
+    @Test
     fun `a misspelt keyboard, cursor or input setting is told, not silently left out`() {
         val (settings, problems) = DataConfig.settings(
             mapOf(

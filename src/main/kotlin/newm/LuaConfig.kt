@@ -74,7 +74,9 @@ object LuaConfig {
     }
 
     // A Lua value as newm's settings hold them: tables as maps (or lists), functions callable.
-    internal fun toKotlin(value: LuaValue, api: () -> LayoutApi): Any? = when {
+    internal fun toKotlin(value: LuaValue, api: () -> LayoutApi): Any? = toKotlin(value, api, java.util.Collections.newSetFromMap(java.util.IdentityHashMap()))
+
+    private fun toKotlin(value: LuaValue, api: () -> LayoutApi, open: MutableSet<LuaTable>): Any? = when {
         value.isnil() -> null
         value.isboolean() -> value.toboolean()
         value.isinttype() -> value.tolong()
@@ -83,22 +85,33 @@ object LuaConfig {
         value.isfunction() -> LuaCallable(value.checkfunction(), api)
         value.istable() -> {
             val t = value.checktable()
-            val n = t.length()
-            // (An array — or an empty table — as a list, else a map.)
-            if (keys(t).isEmpty() && (n > 0 || t.next(LuaValue.NIL).arg1().isnil())) (1..n).map { toKotlin(t.get(it), api) } else {
-                val map = LinkedHashMap<String, Any?>()
-                var k = LuaValue.NIL
-                while (true) {
-                    val e = t.next(k)
-                    k = e.arg1()
-                    if (k.isnil()) break
-                    map[k.tojstring()] = toKotlin(e.arg(2), api)
+            if (t in open || open.size >= MOST_DEPTH) {
+                log.warn("A table in the Lua configuration holds itself or is nested more than $MOST_DEPTH deep: that part is left out")
+                null
+            } else {
+                open += t
+                try {
+                    val n = t.length()
+                    if (keys(t).isEmpty() && (n > 0 || t.next(LuaValue.NIL).arg1().isnil())) (1..n).map { toKotlin(t.get(it), api, open) } else {
+                        val map = LinkedHashMap<String, Any?>()
+                        var k = LuaValue.NIL
+                        while (true) {
+                            val e = t.next(k)
+                            k = e.arg1()
+                            if (k.isnil()) break
+                            map[k.tojstring()] = toKotlin(e.arg(2), api, open)
+                        }
+                        map
+                    }
+                } finally {
+                    open -= t
                 }
-                map
             }
         }
         else -> value.tojstring()
     }
+
+    private const val MOST_DEPTH = 64
 
     internal fun toLua(value: Any?): LuaValue = when (value) {
         null, Unit -> LuaValue.NIL
