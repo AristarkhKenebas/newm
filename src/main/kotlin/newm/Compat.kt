@@ -42,8 +42,8 @@ fun applyPywmSettings(caulis: Caulis, pywm: Map<String, Any?>) {
                 (d as? Map<*, *>)?.let { applyDeviceSettings(settings, it, "input.device(\"$name\")") }
             } ?: wrong("a table")
             // keyboard { repeatRate, repeatDelay }.
-            "repeat_rate" -> number { caulis.repeatRate = it.coerceIn(0, 1000) }
-            "repeat_delay" -> number { caulis.repeatDelayMillis = it.toLong().coerceIn(1, 10_000) }
+            "repeat_rate" -> number { caulis.repeatRate = it.coerceIn(0, 100) }
+            "repeat_delay" -> number { caulis.repeatDelayMillis = it.toLong().coerceIn(100, 2000) }
             // input { tablet { } }: Caulis' settings of every drawing tablet.
             "tablet" -> (value as? Map<*, *>)?.let { applyTablet(caulis, it) } ?: wrong("a table")
             // newm's own (not pywm's): from keyboard { numLock } and cursor { hideAfter }.
