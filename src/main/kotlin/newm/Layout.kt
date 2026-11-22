@@ -86,7 +86,8 @@ class Layout(override val caulis: Caulis) : Animate<LayoutDown>(), Animatable, S
     internal var wallpaper: Pair<String?, Wallpaper?>? = null
     internal val queue = LayoutQueue(this)
 
-    internal var idleInhibitUser = false
+    internal val idleLeases = IdleLeases()
+    internal val idleInhibitUser: Boolean get() = idleLeases.held(System.nanoTime() / 1_000_000)
 
     /** Caffeine: the screen stays on (no dimming, locking or sleeping) until then (Long.MAX_VALUE: until turned off); null: off. */
     override var caffeineUntil by androidx.compose.runtime.mutableStateOf<Long?>(null)

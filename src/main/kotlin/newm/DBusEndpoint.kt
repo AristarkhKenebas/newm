@@ -291,10 +291,14 @@ fun newmCmd(args: List<String>) {
     }
     when (command) {
         "inhibit-idle" -> {
-            send(mapOf("cmd" to "inhibit-idle"))
+            val lease = java.util.UUID.randomUUID().toString()
+            send(mapOf("cmd" to "inhibit-idle", "arg" to lease))
             // Ctrl+C (or kill) ends us without running a finally: a shutdown hook says it is over.
-            Runtime.getRuntime().addShutdownHook(Thread({ runCatching { send(mapOf("cmd" to "finish-inhibit-idle")) } }, "newm-cmd-finish"))
-            while (true) Thread.sleep(10_000)
+            Runtime.getRuntime().addShutdownHook(Thread({ runCatching { send(mapOf("cmd" to "finish-inhibit-idle", "arg" to lease)) } }, "newm-cmd-finish"))
+            while (true) {
+                Thread.sleep(IdleLeases.RENEW_MILLIS)
+                runCatching { send(mapOf("cmd" to "inhibit-idle", "arg" to lease)) }
+            }
         }
         "launcher" -> send(mapOf("cmd" to "launcher", "app" to args.drop(1).joinToString(" ")))
         // Lines as they come, until Ctrl+C (newm ends it soon after nobody asks).

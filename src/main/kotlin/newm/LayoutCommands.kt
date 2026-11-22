@@ -41,7 +41,7 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
             }.ifEmpty { "no keys" }
         }
         "inhibit-idle" -> {
-            idleInhibitUser = true
+            idleLeases.take(arg.orEmpty(), System.nanoTime() / 1_000_000)
             null
         }
         // `newm cmd displays extend|mirror|laptop|other`: how the laptop's screen and a monitor are used (newm issue 169).
@@ -91,7 +91,7 @@ internal fun Layout.runCommand(cmd: String, arg: String?): String? {
             null
         }
         "finish-inhibit-idle" -> {
-            idleInhibitUser = false
+            idleLeases.give(arg.orEmpty())
             null
         }
         "open-launcher" -> {
