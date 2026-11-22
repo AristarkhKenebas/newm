@@ -12,20 +12,26 @@ object Config {
     private val log = Logger("config")
 
     // What the configuration says (nested maps by path part).
+    @Volatile
     private var provider: Map<String, Any?> = emptyMap()
+
+    private val lock = Any()
 
     // Every value asked for, by path: reloads update them.
     private val consumers = LinkedHashMap<String, ConfiguredValue<*>>()
 
     /** Takes [settings] (nested maps, newm's names; a look's settings already under them, see loadConfig) as the configuration; every value follows. */
     fun take(settings: Map<String, Any?>) {
-        provider = settings
-        for ((path, value) in consumers) value.update(lookup(path))
-        log.info { "Config loaded (${consumers.size} values in use)" }
+        val count = synchronized(lock) {
+            provider = settings
+            for ((path, value) in consumers) value.update(lookup(path))
+            consumers.size
+        }
+        log.info { "Config loaded ($count values in use)" }
     }
 
     /** Every value in use, its setting and default (newm's print_config). */
-    fun printConfig(): String = consumers.values.joinToString("\n") { it.toString() }
+    fun printConfig(): String = synchronized(lock) { consumers.values.toList() }.joinToString("\n") { it.toString() }
 
     fun lookup(path: String): Any? {
         var at: Any? = provider
@@ -36,14 +42,14 @@ object Config {
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun <T> value(path: String, default: T): () -> T {
-        consumers[path]?.let { return it as () -> T }
-        return ConfiguredValue(path, lookup(path), default).also { consumers[path] = it }
+    fun <T> value(path: String, default: T): () -> T = synchronized(lock) {
+        (consumers[path] ?: ConfiguredValue(path, lookup(path), default).also { consumers[path] = it }) as () -> T
     }
 }
 
 /** One setting: its value, or its default when not set (or set to null). */
 class ConfiguredValue<T>(private val name: String, value: Any?, private val default: T) : () -> T {
+    @Volatile
     private var current: T = default
 
     init {

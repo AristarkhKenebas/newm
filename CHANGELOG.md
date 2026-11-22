@@ -11,6 +11,10 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Fixed
+- A gesture started over D-Bus (`org.newm.Gestures`) whose program never ended it (it crashed, or was never meant to) kept every key for itself and redrew the screen 60 times a second for good. Such a gesture now ends after 2 seconds without an update; only the program that started it can move or end it, and values that are not finite numbers are refused.
+- `newm cmd inhibit-idle` was one switch for everyone: a killed caller kept the screen from locking until newm restarted, and the first of two callers to finish let it lock under the other. Each caller now holds a lease of its own, renewed every 10 seconds and gone 30 seconds after its caller is.
+- A `config.py` function that hung made every later call wait 5 seconds again, and loading it could wait 15 seconds, longer than the watchdog's 10: its Python is now stopped at the first call that does not answer (a reload starts it again), and a load waits at most 8 seconds.
+- Settings first asked for on a warm-up thread could be lost from the registry, or a reload could fail halfway, as the registry was not safe between threads.
 - A `config.lua` with a table that holds itself (the usual `Theme = {}; Theme.__index = Theme`) kept newm from starting at all: such a part is now left out with a warning, and a configuration that nests without end is reported like any other mistake.
 - The niri import ran `spawn` arguments through the shell joined by spaces, so `spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy"` ran something else; each argument is now quoted as needed. `newm cmd niri-import` and `include` read only regular files up to 1 MiB (a pipe or `/dev/zero` held the compositor or ran it out of memory).
 - Under `dev/newm-dev`, a newm that crashed (or was ended by the watchdog or the out-of-memory killer) while the screen was locked came back unlocked. newm now keeps a mark (`$XDG_RUNTIME_DIR/newm-locked`) while the session is locked, by its own lock screen or a locker program, and a restart after a crash with that mark locks at once; newm-dev clears it when it starts.
