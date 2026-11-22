@@ -11,7 +11,7 @@ import newm.configuredValue
 private val log = Logger("notifications")
 
 // notifications { takeOver }: another daemon holding the name — "stale" (the default: one left
-// from another session, started before newm or showing on another display, is closed),
+// from another session, whose display no compositor serves any more, is closed),
 // "always" (any is closed), "never" (left alone; newm's own stay off until it quits).
 // Only on the screen: nested or headless newm never closes another daemon (see takeOverDecision).
 internal val confTakeOver = configuredValue("notifications.take_over", "stale")
@@ -19,8 +19,9 @@ internal val confTakeOver = configuredValue("notifications.take_over", "stale")
 /**
  * Whether another notification daemon is closed for newm's own (notifications.takeOver [mode]):
  * only when newm is the session's compositor (on the screen — never nested or headless, nor
- * before it knows), then any with "always", with "stale" one of the same user started before
- * newm or showing on another Wayland display; "never" (or anything else) leaves it alone.
+ * before it knows), then any with "always", with "stale" one of the same user whose Wayland
+ * display is gone: on newm's own socket only one started before newm, on another socket only
+ * when no compositor listens there; "never" (or anything else) leaves it alone.
  */
 internal fun takeOverDecision(
     mode: String,
@@ -30,14 +31,29 @@ internal fun takeOverDecision(
     startedBefore: Boolean,
     otherDisplay: String?,
     ourDisplay: String?,
+    otherDisplayLive: Boolean,
 ): Boolean {
     if (backend != dev.caulis.wm.Caulis.Backend.SCREEN || !alive) return false
     return when (mode.trim().lowercase()) {
         "always" -> true
-        "stale" -> sameUser && (startedBefore || (otherDisplay != null && ourDisplay != null && otherDisplay != ourDisplay))
+        "stale" -> sameUser && otherDisplay != null && if (otherDisplay == ourDisplay) startedBefore else !otherDisplayLive
         else -> false
     }
 }
+
+internal fun displaySocket(waylandDisplay: String?, runtimeDir: String?): String? {
+    val name = waylandDisplay?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (name.startsWith("/")) return name
+    val dir = runtimeDir?.trim()?.takeIf { it.startsWith("/") } ?: return null
+    return "${dir.trimEnd('/')}/$name"
+}
+
+internal fun listening(procNetUnix: String?, path: String): Boolean = procNetUnix.orEmpty().lineSequence().drop(1).any { line ->
+    val fields = line.trim().split(Regex("\\s+"), limit = 8)
+    fields.size == 8 && fields[7] == path && (fields[3].toLongOrNull(16) ?: 0L) and ACCEPTING != 0L
+}
+
+private const val ACCEPTING = 0x10000L
 
 // notifications { quietFrom = "22:00"; quietUntil = "07:00" }: do not disturb by itself every day between them ("": never).
 internal val confQuietFrom = configuredValue("notifications.quiet_from", "")

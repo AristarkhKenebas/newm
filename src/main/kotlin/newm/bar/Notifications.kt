@@ -183,16 +183,18 @@ class NotificationCenter(private val model: BarModel) {
         val other = ProcessHandle.of(pid.toLong()).orElse(null)
         val started = other?.info()?.startInstant()?.orElse(null)
         val ours = ProcessHandle.current().info().startInstant().orElse(null)
-        val display = runCatching { String(Files.readAllBytes(Path.of("/proc/$pid/environ"))) }.getOrNull()
-            ?.split('\u0000')?.firstOrNull { it.startsWith("WAYLAND_DISPLAY=") }?.substringAfter('=')
+        val environment = runCatching { String(Files.readAllBytes(Path.of("/proc/$pid/environ"))) }.getOrNull()
+            ?.split('\u0000')?.associate { it.substringBefore('=') to it.substringAfter('=', "") }.orEmpty()
+        val otherDisplay = displaySocket(environment["WAYLAND_DISPLAY"], environment["XDG_RUNTIME_DIR"])
         val take = takeOverDecision(
             mode = confTakeOver(),
             backend = backend,
             alive = other != null,
             sameUser = other != null && other.info().user().orElse("") == ProcessHandle.current().info().user().orElse("?"),
             startedBefore = started != null && ours != null && started.isBefore(ours),
-            otherDisplay = display,
-            ourDisplay = wm.caulis.programEnvironment()["WAYLAND_DISPLAY"],
+            otherDisplay = otherDisplay,
+            ourDisplay = displaySocket(wm.caulis.programEnvironment()["WAYLAND_DISPLAY"], System.getenv("XDG_RUNTIME_DIR")),
+            otherDisplayLive = otherDisplay != null && listening(runCatching { Files.readString(Path.of("/proc/net/unix")) }.getOrNull(), otherDisplay),
         )
         if (!take && backend != null && backend != dev.caulis.wm.Caulis.Backend.SCREEN) {
             log.info { "Not taking $NAME over: newm runs ${backend.name.lowercase()}, not as the session's compositor" }

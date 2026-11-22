@@ -707,7 +707,7 @@ Animations: `dockIn`, `dockOut`, `dockMagnify`, `dockBounce`. A plugin adds an i
 | `showInFullscreen` | `false` | cards over a fullscreen window too |
 | `rule { n -> }` | | a rule (several: each in turn): `mute()` (the history only), `hide()` (not kept), `urgency(0..2)`, `seconds(n)`; in JSON a table (see [Notifications](configuration.md#notifications)) |
 | `onNotification { n -> }` | | told of each notification (`n.app`, `n.summary`, `n.body`, `n.urgency`) |
-| `takeOver` | `"stale"` | another daemon (mako, dunst) holding the notifications: `"stale"` closes one left from another session (started before newm, or on another display), `"always"` closes any, `"never"` leaves it (newm's own stay off until it quits). Only when newm runs on the screen as the session's compositor: nested or headless (tests) it never closes another daemon |
+| `takeOver` | `"stale"` | another daemon (mako, dunst) holding the notifications: `"stale"` closes one left from another session, whose display no compositor serves any more (one on newm's own socket only when it started before newm), `"always"` closes any, `"never"` leaves it (newm's own stay off until it quits). Only when newm runs on the screen as the session's compositor: nested or headless (tests) it never closes another daemon |
 
 ## sound { }, osd { }
 
