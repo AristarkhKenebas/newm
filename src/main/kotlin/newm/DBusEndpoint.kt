@@ -11,6 +11,7 @@ import dev.caulis.log.Logger
 private val log = Logger("dbus")
 
 private const val PROPERTIES = "org.freedesktop.DBus.Properties"
+private const val GESTURE_QUIET_MILLIS = 2000L
 
 // org.freedesktop.DBus.Properties of an object with read-only [props] on [iface].
 private fun properties(iface: String, props: () -> Map<String, Variant>) = mapOf(
@@ -107,7 +108,7 @@ class DBusEndpoint(private val layout: Shell) {
         exported += bus.export("/org/newm/Auth", PROPERTIES, properties("org.newm.Auth") { mapOf("Latest" to Variant("s", latest)) })
         exported += bus.export(
             "/org/newm/Gestures", "org.newm.Gestures",
-            mapOf("New" to DBusMethod("s", "s") { call -> listOf(newGesture(call.body[0] as String)) }),
+            mapOf("New" to DBusMethod("s", "s") { call -> listOf(newGesture(call.body[0] as String, call.sender)) }),
         )
         for (name in listOf("org.newm.Command", "org.newm.Auth", "org.newm.Auth.Request", "org.newm.Gestures", "org.newm.Gestures.Gesture")) {
             bus.requestName(name)
@@ -201,31 +202,54 @@ class DBusEndpoint(private val layout: Shell) {
         log.trace { "The lock screen's request closed" }
     }
 
-    private fun newGesture(kind: String): String {
+    private fun newGesture(kind: String, sender: String?): String {
         val bus = bus ?: return ""
         val provider = gestureProvider ?: return ""
         val gesture = NewmGesture(kind)
         if (!provider.offer(gesture)) return ""
         val path = "/org/newm/Gestures/Gesture/${nextGesture++}"
         var handle: AutoCloseable? = null
+        var quiet: AutoCloseable? = null
+        var ended = false
+        fun end() {
+            if (ended) return
+            ended = true
+            quiet?.close()
+            gesture.terminate()
+            handle?.close()
+        }
+        fun heard() {
+            quiet?.close()
+            quiet = layout.caulis.after(GESTURE_QUIET_MILLIS) {
+                log.info { "Gesture $path: nothing heard for $GESTURE_QUIET_MILLIS ms, ended" }
+                end()
+            }
+        }
+        fun owner(call: dev.caulis.core.dbus.DBusMessage) {
+            if (call.sender != sender) throw DBusError("org.freedesktop.DBus.Error.AccessDenied", "only the program that started this gesture moves or ends it")
+        }
         handle = bus.export(
             path, "org.newm.Gestures.Gesture",
             mapOf(
                 "Update" to DBusMethod("asad", "") { call ->
+                    owner(call)
                     @Suppress("UNCHECKED_CAST")
                     val keys = call.body[0] as List<String>
                     @Suppress("UNCHECKED_CAST")
                     val values = call.body[1] as List<Double>
+                    if (keys.size != values.size || values.any { !it.isFinite() }) throw DBusError("org.freedesktop.DBus.Error.InvalidArgs", "one finite value per name")
                     gesture.update(keys.zip(values).toMap())
+                    heard()
                     emptyList()
                 },
-                "Terminate" to DBusMethod("", "") {
-                    gesture.terminate()
-                    handle?.close()
+                "Terminate" to DBusMethod("", "") { call ->
+                    owner(call)
+                    end()
                     emptyList()
                 },
             ),
         )
+        heard()
         return path
     }
 }
