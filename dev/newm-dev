@@ -81,6 +81,7 @@ else
 fi
 notice=""
 quick_crashes=0
+[ -n "${XDG_RUNTIME_DIR:-}" ] && rm -f "$XDG_RUNTIME_DIR/newm-locked"
 while :; do
     started=$(date +%s)
     # (What newm says before its own log is open — a Java that will not start — is kept too.)

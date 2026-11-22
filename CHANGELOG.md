@@ -11,6 +11,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
 ## [Unreleased]
 
 ### Fixed
+- Under `dev/newm-dev`, a newm that crashed (or was ended by the watchdog or the out-of-memory killer) while the screen was locked came back unlocked. newm now keeps a mark (`$XDG_RUNTIME_DIR/newm-locked`) while the session is locked, by its own lock screen or a locker program, and a restart after a crash with that mark locks at once; newm-dev clears it when it starts.
 - Any program could rewrite newm's own permission question (a screen capture asking "allow?") with `Notify`'s `replaces_id` and choose the key its button answers with, or close it with `CloseNotification`. newm's questions are now never replaced or closed over the bus, and one that leaves the history unanswered (too many notifications, read by the focus) is answered "no" instead of waiting for good.
 - `notifications.takeOver = "stale"` closed any notification daemon started before newm or showing on another display, so starting newm while GNOME, KDE or another newm still ran on another console killed that session's shell or daemon. Now only a daemon whose display no compositor listens on any more is closed (on newm's own socket name, one started before newm).
 

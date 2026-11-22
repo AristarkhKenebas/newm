@@ -78,6 +78,15 @@ fun main(args: Array<String>) {
         // What the one who started newm has to say (dev/newm-dev: "the new build crashed, the one before runs").
         onStart { System.getenv("NEWM_NOTICE")?.takeIf { it.isNotBlank() }?.let { notify(it, title = "newm") } }
         layout = Layout(this)
+        val lockMark = LockMark.file()
+        val supervised = System.getenv("NEWM_SUPERVISED") == "1"
+        onStart {
+            if (LockMark.leftLocked(lockMark, supervised)) {
+                hostLog.warn("newm stopped while the screen was locked: it is locked again")
+                layout.ensureLocked(anim = false)
+            }
+            desktop.onLockChanged { locked -> LockMark.mark(lockMark, locked) }
+        }
         // Plugins: Caulis's, and newm's parts on top (see newm.plugins).
         newm.plugins.setUpPlugins(this) { layout }
         // Permission rules that say "ask" (permissions { }): asked with a card of newm's.
