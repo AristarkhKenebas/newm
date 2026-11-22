@@ -156,8 +156,8 @@ internal object LaunchCounts {
         while (recentIds.size > RECENT_KEPT) recentIds.removeAt(recentIds.size - 1)
         try {
             privateFolder(file.parent)
-            Files.writeString(recentFile, Json.write(recentIds))
-            Files.writeString(file, Json.write(counts))
+            writePrivately(recentFile, Json.write(recentIds))
+            writePrivately(file, Json.write(counts))
         } catch (e: Exception) {
             log.warn("The launcher's counts cannot be kept: $e")
         }

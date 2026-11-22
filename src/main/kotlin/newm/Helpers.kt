@@ -179,6 +179,20 @@ internal fun privateFolder(dir: java.nio.file.Path): java.nio.file.Path {
  * at all: written to a new file beside it (made 0600 at once), which then takes its place — newm
  * ending halfway leaves the old one as it was.
  */
+internal fun writeWhole(file: java.nio.file.Path, text: String) {
+    val temp = file.resolveSibling(".${file.fileName}.${ProcessHandle.current().pid()}.new")
+    try {
+        java.nio.file.Files.writeString(temp, text)
+        try {
+            java.nio.file.Files.move(temp, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+            java.nio.file.Files.move(temp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+    } finally {
+        java.nio.file.Files.deleteIfExists(temp)
+    }
+}
+
 internal fun writePrivately(file: java.nio.file.Path, text: String) {
     val owner = java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")
     val dir = file.toAbsolutePath().parent

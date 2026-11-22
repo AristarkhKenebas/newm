@@ -111,7 +111,7 @@ object NewmColors {
         Files.createDirectories(folder)
         for (name in listOf("foot.ini", "alacritty.toml", "terminal.env")) {
             val text = NewmColors::class.java.getResourceAsStream("/newm/templates/themes/${theme.name}/$name")?.use { String(it.readAllBytes()) } ?: continue
-            Files.writeString(folder.resolve(name), text)
+            newm.writeWhole(folder.resolve(name), text)
         }
         log.trace { "The look's terminal colours are in $folder" }
     }
@@ -122,11 +122,11 @@ object NewmColors {
             Files.createDirectories(cacheDir)
             val files = listOf("colors.json", "colors-light.json", "colors.css", "colors-light.css", "palette")
             if (palette == null && theme != null) {
-                Files.writeString(cacheDir.resolve("colors.json"), theme.json(dark = true))
-                Files.writeString(cacheDir.resolve("colors-light.json"), theme.json(dark = false))
-                Files.writeString(cacheDir.resolve("colors.css"), theme.css(dark = true))
-                Files.writeString(cacheDir.resolve("colors-light.css"), theme.css(dark = false))
-                Files.writeString(cacheDir.resolve("palette"), theme.name + "\n")
+                newm.writeWhole(cacheDir.resolve("colors.json"), theme.json(dark = true))
+                newm.writeWhole(cacheDir.resolve("colors-light.json"), theme.json(dark = false))
+                newm.writeWhole(cacheDir.resolve("colors.css"), theme.css(dark = true))
+                newm.writeWhole(cacheDir.resolve("colors-light.css"), theme.css(dark = false))
+                newm.writeWhole(cacheDir.resolve("palette"), theme.name + "\n")
                 exportTerminalFiles(theme)
                 log.info { "Colours: newm's look ${theme.name} (in $cacheDir)" }
                 return
@@ -135,11 +135,11 @@ object NewmColors {
                 files.forEach { Files.deleteIfExists(cacheDir.resolve(it)) }
                 return
             }
-            Files.writeString(cacheDir.resolve("colors.json"), palette.scheme(true).toJson())
-            Files.writeString(cacheDir.resolve("colors-light.json"), palette.scheme(false).toJson())
-            Files.writeString(cacheDir.resolve("colors.css"), palette.scheme(true).toCss())
-            Files.writeString(cacheDir.resolve("colors-light.css"), palette.scheme(false).toCss())
-            Files.writeString(cacheDir.resolve("palette"), palette.code + "\n")
+            newm.writeWhole(cacheDir.resolve("colors.json"), palette.scheme(true).toJson())
+            newm.writeWhole(cacheDir.resolve("colors-light.json"), palette.scheme(false).toJson())
+            newm.writeWhole(cacheDir.resolve("colors.css"), palette.scheme(true).toCss())
+            newm.writeWhole(cacheDir.resolve("colors-light.css"), palette.scheme(false).toCss())
+            newm.writeWhole(cacheDir.resolve("palette"), palette.code + "\n")
             log.info { "Colours: ${palette.code} (in $cacheDir)" }
         } catch (e: Exception) {
             log.warn("The colours cannot be written to $cacheDir: $e")
