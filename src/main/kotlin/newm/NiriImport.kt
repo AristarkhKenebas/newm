@@ -18,7 +18,7 @@ internal object NiriImport {
     fun settingsOfFile(path: String): Map<String, Any?> {
         val file = expand(path)
         return try {
-            val r = read(Files.readString(file), file.parent)
+            val r = read(text(file), file.parent)
             log.info { "$file: ${r.taken.size} settings taken from niri's configuration" }
             for (l in r.left) log.warn("$file: not taken: $l")
             r.settings
@@ -27,6 +27,17 @@ internal object NiriImport {
             emptyMap()
         }
     }
+
+    fun text(file: Path): String {
+        if (!Files.isRegularFile(file)) throw java.io.IOException("not a file")
+        val size = Files.size(file)
+        if (size > MOST_BYTES) throw java.io.IOException("$size bytes, more than a configuration has ($MOST_BYTES at most)")
+        return Files.readString(file)
+    }
+
+    private fun shellWord(word: String): String = if (word.isNotEmpty() && word.all { it.isLetterOrDigit() || it in "_@%+=:,./-" }) word else shellQuoted(word)
+
+    private const val MOST_BYTES = 1L shl 20
 
     fun expand(path: String): Path = if (path.startsWith("~/")) Path.of(System.getProperty("user.home"), path.drop(2)) else Path.of(path)
 
@@ -48,13 +59,13 @@ internal object NiriImport {
             for (n in nodes) when (n.name) {
                 "include" -> {
                     val inc = n.arg()?.toString()?.let { if (it.startsWith("~/") || it.startsWith("/")) expand(it) else dir?.resolve(it) }
-                    if (inc != null && Files.isRegularFile(inc)) visit(Kdl.parse(Files.readString(inc))) else left += "include ${n.arg()}"
+                    if (inc != null && Files.isRegularFile(inc)) visit(Kdl.parse(text(inc))) else left += "include ${n.arg()}"
                 }
                 "layout" -> layout(n, columns, focus, ::put, left)
                 "binds" -> for (b in n.children) bind(b, keys, left)
                 "animations" -> animationsOf(n, animations, ::put, left)
                 "spawn-at-startup" -> {
-                    val cmd = n.args.joinToString(" ") { it.toString() }
+                    val cmd = n.args.joinToString(" ") { shellWord(it.toString()) }
                     @Suppress("UNCHECKED_CAST")
                     (out.getOrPut("niri_startup") { ArrayList<String>() } as MutableList<String>) += cmd
                     taken += "spawn-at-startup"
@@ -154,7 +165,7 @@ internal object NiriImport {
         if ("Wheel" in combo || "Touchpad" in combo || "MouseLeft" in combo) return run { left += "binds: $combo (wheel and touchpad keys: controls { })" }
         val a = b.children.firstOrNull() ?: return
         when (a.name) {
-            "spawn" -> keys += Triple(combo, "launch", listOf(a.args.joinToString(" ") { it.toString() }))
+            "spawn" -> keys += Triple(combo, "launch", listOf(a.args.joinToString(" ") { shellWord(it.toString()) }))
             "spawn-sh" -> keys += Triple(combo, "launch", listOf(a.arg().toString()))
             else -> {
                 val to = ACTIONS[a.name] ?: return run { left += "binds: $combo: ${a.name}" }

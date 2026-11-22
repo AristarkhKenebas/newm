@@ -123,6 +123,7 @@ class NiriPresetTest {
             }
             binds {
                 Mod+T hotkey-overlay-title="Term" { spawn "foot" "-e" "fish"; }
+                Mod+P { spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy"; }
                 Mod+Q repeat=false { close-window; }
                 Mod+1 { focus-workspace 1; }
                 Mod+Y { toggle-column-tabbed-display; }
@@ -146,6 +147,7 @@ class NiriPresetTest {
         @Suppress("UNCHECKED_CAST")
         val keys = r.settings["niri_keys"] as List<Triple<String, String, List<String>>>
         assertTrue(Triple("Super+T", "launch", listOf("foot -e fish")) in keys)
+        assertTrue(Triple("Super+P", "launch", listOf("sh -c 'grim -g \"$(slurp)\" - | wl-copy'")) in keys, "$keys")
         assertTrue(Triple("Super+1", "go-to-digit", listOf("1")) in keys)
         for ((_, a, _) in keys) assertNotNull(KeyActions.byName(a), a)
         assertTrue(r.left.any { "toggle-column-tabbed-display" in it }, "said: ${r.left}")

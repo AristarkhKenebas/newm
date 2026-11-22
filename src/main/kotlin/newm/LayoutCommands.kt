@@ -238,7 +238,7 @@ internal fun Layout.testPointer(arg: String): String? {
 internal fun Layout.niriImportReport(arg: String?): String {
     val file = NiriImport.expand(arg?.trim()?.ifEmpty { null } ?: "~/.config/niri/config.kdl")
     return try {
-        val r = NiriImport.read(java.nio.file.Files.readString(file), file.parent)
+        val r = NiriImport.read(NiriImport.text(file), file.parent)
         "Taken from $file:\n  " + r.taken.distinct().joinToString(", ") + "\nLeft out:\n  " + r.left.joinToString("\n  ")
     } catch (e: Exception) {
         "$file: ${e.message}"
