@@ -74,8 +74,11 @@ class PyConfig private constructor(private val process: Process, private val han
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds)
         while (true) {
             val left = deadline - System.nanoTime()
-            val msg = (if (left > 0) lines.poll(left, TimeUnit.NANOSECONDS) else null)
-                ?: throw IllegalStateException("config.py did not answer in $seconds s (is it waiting for something?)")
+            val msg = (if (left > 0) lines.poll(left, TimeUnit.NANOSECONDS) else null) ?: run {
+                broken = true
+                process.destroyForcibly()
+                throw IllegalStateException("config.py did not answer in $seconds s (is it waiting for something?): its Python is stopped, and a reload starts it again")
+            }
             if (msg["eof"] == true) {
                 broken = true
                 throw IllegalStateException("config.py's Python ended")
@@ -168,7 +171,7 @@ class PyConfig private constructor(private val process: Process, private val han
         private const val TIMEOUT_SECONDS = 5L
 
         // Running the whole config.py (its imports too) may take a little longer than a function.
-        private const val LOAD_SECONDS = 15L
+        private const val LOAD_SECONDS = 8L
 
         /**
          * The config.py newm would load: ~/.config/newm/config.py, else /etc/newm/config.py,
