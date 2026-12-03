@@ -321,13 +321,16 @@ class ThemeCommandTest {
         assertTrue(h.output.any { it.startsWith("  foot") && it.endsWith("applied") })
     }
 
+    // Every program's template that newm carries: any theme without its own falls back to them.
+    private val templates = listOf("foot.ini", "alacritty.toml", "ghostty", "kitty.conf", "wezterm.toml", "fish.fish", "starship-palette.toml", "shell.sh", "nvim.lua", "nvim-start.lua", "vim.vim", "vim-start.vim", "vscode-package.json", "vscode-theme.json", "zed.json", "helix.toml", "gtk.css", "btop.theme", "bat.tmTheme", "tmux.conf", "fuzzel.ini", "cava")
+
     // Orrery's palette, for a folder of another name.
     private fun palette() = ThemeFolders.rawText("orrery", "palette.toml")!!.lines().filterNot { it.startsWith("name =") || it.startsWith("title =") }.joinToString("\n")
 
     @Test
     fun `every template fills from the palette, its text reads well, and it says so in its colours`() {
         val palette = ThemeFolders.palette("orrery", Files.createTempDirectory("none"))!!
-        for (name in listOf("foot.ini", "alacritty.toml", "ghostty", "kitty.conf", "wezterm.toml", "fish.fish", "starship-palette.toml", "shell.sh", "nvim.lua", "nvim-start.lua", "vim.vim", "vim-start.vim", "vscode-package.json", "vscode-theme.json", "zed.json", "helix.toml", "gtk.css", "btop.theme", "bat.tmTheme", "tmux.conf", "fuzzel.ini", "cava")) {
+        for (name in templates) {
             val text = ThemeFolders.rawText("orrery", "apps/$name") ?: error("no $name")
             assertFalse(Regex("#[0-9a-fA-F]{6}").containsMatchIn(text.replace("https://", "")), "$name writes a colour by hand")
             assertFalse("{{" in palette.fill(text), name)
@@ -342,5 +345,20 @@ class ThemeCommandTest {
         assertTrue(ratio("text", "selection") >= 4.5, "selected text: ${ratio("text", "selection")}")
         for (accent in listOf("accent", "accent2", "warm", "good", "warn", "bad", "info")) assertTrue(ratio(accent, "background") >= 4.5, "$accent: ${ratio(accent, "background")}")
         for (n in 1..7) assertTrue(ratio("color$n", "background") >= 4.5, "terminal colour $n")
+    }
+
+    @Test
+    fun `every template fills from a palette with nothing but the roles and the terminal's colours`() {
+        val names = ThemePalette.REQUIRED_ROLES + (0..15).map { "color$it" }
+        val text = buildString {
+            appendLine("[colors]")
+            names.forEachIndexed { i, _ -> appendLine("c$i = \"#%06x\"".format(0x101010 * (i % 15 + 1))) }
+            appendLine("[roles]")
+            for (role in ThemePalette.REQUIRED_ROLES) appendLine("$role = \"c${names.indexOf(role)}\"")
+            appendLine("[ansi]")
+            for (n in 0..15) appendLine("color$n = \"c${names.indexOf("color$n")}\"")
+        }
+        val bare = ThemePalette.parse(text, "bare")
+        for (name in templates) assertFalse("{{" in bare.fill(ThemeFolders.rawText("orrery", "apps/$name") ?: error("no $name")), name)
     }
 }
