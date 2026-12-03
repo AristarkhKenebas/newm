@@ -318,6 +318,7 @@ val RU: Map<String, String> = mapOf(
     "No window has the focus" to "Нет окна в фокусе",
     "Screenshot in %s" to "Снимок через %s",
     "Welcome to newm" to "Добро пожаловать в newm",
+    "newm restarted while the screen was locked, so the screen is locked again." to "newm перезапустился при заблокированном экране, поэтому экран снова заблокирован.",
     "May %s take pictures of the screen?" to "Разрешить %s снимать экран?",
     "May %s press keys for you?" to "Разрешить %s нажимать клавиши за вас?",
     "May %s use %s?" to "Разрешить %s доступ к %s?",

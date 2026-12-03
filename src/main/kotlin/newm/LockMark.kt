@@ -7,15 +7,12 @@ import java.nio.file.Path
 internal object LockMark {
     private val log = Logger("lock")
 
-    fun file(runtimeDir: String? = System.getenv("XDG_RUNTIME_DIR")): Path? =
-        runtimeDir?.takeIf { it.startsWith("/") }?.let { Path.of(it, "newm-locked") }
+    fun file(
+        supervised: Boolean = System.getenv("NEWM_SUPERVISED") == "1",
+        runtimeDir: String? = System.getenv("XDG_RUNTIME_DIR"),
+    ): Path? = runtimeDir?.takeIf { supervised && it.startsWith("/") }?.let { Path.of(it, "newm-locked") }
 
-    fun leftLocked(file: Path?, supervised: Boolean): Boolean {
-        if (file == null || !Files.exists(file)) return false
-        if (supervised) return true
-        runCatching { Files.deleteIfExists(file) }
-        return false
-    }
+    fun leftLocked(file: Path?): Boolean = file != null && Files.exists(file)
 
     fun mark(file: Path?, locked: Boolean) {
         file ?: return

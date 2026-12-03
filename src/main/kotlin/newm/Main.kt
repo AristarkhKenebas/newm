@@ -79,11 +79,11 @@ fun main(args: Array<String>) {
         onStart { System.getenv("NEWM_NOTICE")?.takeIf { it.isNotBlank() }?.let { notify(it, title = "newm") } }
         layout = Layout(this)
         val lockMark = LockMark.file()
-        val supervised = System.getenv("NEWM_SUPERVISED") == "1"
         onStart {
-            if (LockMark.leftLocked(lockMark, supervised)) {
-                hostLog.warn("newm stopped while the screen was locked: it is locked again")
+            if (LockMark.leftLocked(lockMark)) {
+                hostLog.info { "newm stopped while the screen was locked: it is locked again" }
                 layout.ensureLocked(anim = false)
+                notify(newm.bar.tr("newm restarted while the screen was locked, so the screen is locked again."), title = "newm")
             }
             desktop.onLockChanged { locked -> LockMark.mark(lockMark, locked) }
         }
