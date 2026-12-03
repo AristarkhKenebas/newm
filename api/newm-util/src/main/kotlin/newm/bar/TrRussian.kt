@@ -319,6 +319,7 @@ val RU: Map<String, String> = mapOf(
     "Screenshot in %s" to "Снимок через %s",
     "Welcome to newm" to "Добро пожаловать в newm",
     "May %s take pictures of the screen?" to "Разрешить %s снимать экран?",
+    "May %s press keys for you?" to "Разрешить %s нажимать клавиши за вас?",
     "May %s use %s?" to "Разрешить %s доступ к %s?",
     "Allow" to "Разрешить",
     "Allow until newm quits" to "Разрешить до выхода из newm",

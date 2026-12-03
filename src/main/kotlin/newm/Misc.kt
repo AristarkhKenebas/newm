@@ -18,8 +18,9 @@ class PermissionsSection internal constructor(values: MutableMap<String, Any?>) 
      * expression) get [mode] — "allow", "ask" or "deny" — for [feature]: "screencopy" (pictures
      * and recordings of the screen; "ask" shows a card with allow / deny), "window-list" (docks,
      * taskbars), "clipboard" (clipboard managers), "panels" (bars, wallpapers, launchers),
-     * "lock", "monitors" (arranging, switching off), "gamma" (night light). The first rule that
-     * matches decides.
+     * "lock", "monitors" (arranging, switching off), "gamma" (night light), "virtual-keyboard"
+     * (pressing keys for you: on-screen keyboards, wtype, macro keys; asked about unless a rule
+     * says otherwise). The first rule that matches decides.
      */
     fun rule(program: String, feature: String, mode: String) {
         dev.caulis.wm.Permissions().rule(program, feature, mode) // (checked: a mistake is said here)
@@ -223,6 +224,7 @@ fun permissionAsker(wm: Layout): (dev.caulis.wm.PermissionQuestion) -> Unit = { 
     val name = newm.bar.verbatim(question.name)
     val summary = when (question.feature) {
         "screencopy" -> newm.bar.tr("May $name take pictures of the screen?")
+        "virtual-keyboard" -> newm.bar.tr("May $name press keys for you?")
         else -> newm.bar.tr("May $name use ${question.feature}?")
     }
     // (The card's buttons answer; closing it is no.)

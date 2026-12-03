@@ -132,7 +132,7 @@
 | `touchdevice { output; transform; enabled }` | Caulis: `caulis.touchscreenMonitor = "eDP-1"` | близко |
 | `tablet { output; region_*; active_area_*; relative_input; left_handed }` | `input { tablet { monitor; area(...); leftHanded; pointerOnly; tipPressure; ... } }` | так же |
 | `tablettool { pressure_range_* }` | `tablet { tipPressure }` | близко |
-| `virtualkeyboard { }` | — | не подходит: протокола виртуальной клавиатуры пока нет |
+| `virtualkeyboard { share_states; release_pressed_on_close }` | `permissions { rule("wvkbd", "virtual-keyboard", "allow") }` | близко: у каждой своя раскладка и модификаторы; зажатые клавиши отпускаются, когда она закрывается |
 | `device { name; sensitivity; ... }` | `input { device("имя") { pointerSpeed; accelProfile; naturalScroll; leftHanded; enabled; ... } }` | так же |
 
 ## cursor

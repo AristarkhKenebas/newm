@@ -10,6 +10,9 @@ From now on every change people would notice gets a line under [Unreleased] in t
 
 ## [Unreleased]
 
+### Added
+- Programs can press keys for you through Caulis' new virtual keyboards (wtype, wvkbd, macro keys that type exact text whatever the layout). The first time a program tries, a card asks *May … press keys for you?*; keys it sends before the answer are dropped, and none reach the lock screen or newm's own keys. `permissions { rule("wvkbd", "virtual-keyboard", "allow") }` lets one through without asking.
+
 ### Fixed
 - `keyboard { repeatRate, repeatDelay }` accepted values the seat refuses (up to 1000 a second, 1 to 10000 ms), which could stop newm at its start; they are now kept to 0 to 100 a second and 100 to 2000 ms.
 - The launcher's counts and the exported colours (`colors.css`, `colors.json`, the terminal files) were rewritten in place, so a crash halfway left them cut short and a program watching `colors.css` could read half a file; they are now written whole.

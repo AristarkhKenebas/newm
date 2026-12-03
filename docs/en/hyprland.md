@@ -131,7 +131,7 @@ newm's animations are named as Hyprland's, with Hyprland's curves and springs; s
 | `touchdevice { output; transform; enabled }` | Caulis: `caulis.touchscreenMonitor = "eDP-1"` | close |
 | `tablet { output; region_*; active_area_*; relative_input; left_handed }` | `input { tablet { monitor; area(...); leftHanded; pointerOnly; tipPressure; ... } }` | same |
 | `tablettool { pressure_range_* }` | `tablet { tipPressure }` | close |
-| `virtualkeyboard { }` | — | n/a: no virtual-keyboard protocol yet |
+| `virtualkeyboard { share_states; release_pressed_on_close }` | `permissions { rule("wvkbd", "virtual-keyboard", "allow") }` | close: each has its own keymap and modifiers; held keys are let go when it closes |
 | `device { name; sensitivity; ... }` | `input { device("name") { pointerSpeed; accelProfile; naturalScroll; leftHanded; enabled; ... } }` | same |
 
 ## cursor

@@ -268,8 +268,9 @@ class NewmConfig(
 
     /**
      * Which programs may take pictures of the screen, see the window list, read the clipboard,
-     * show panels, lock the screen, arrange monitors — Hyprland's permissions:
-     * `permissions { rule("/usr/bin/grim", "screencopy", "allow") }`. Nothing said: all may.
+     * show panels, lock the screen, arrange monitors, press keys for you — Hyprland's permissions:
+     * `permissions { rule("/usr/bin/grim", "screencopy", "allow") }`. Nothing said: all may,
+     * and pressing keys for you is asked about.
      */
     fun permissions(configure: PermissionsSection.() -> Unit) = section("permissions", ::PermissionsSection, configure)
 

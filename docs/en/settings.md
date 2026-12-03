@@ -896,11 +896,14 @@ The features: `screencopy` (pictures and recordings of the screen or a window: g
 wf-recorder, the screen-sharing portal), `window-list` (docks and taskbars), `clipboard`
 (clipboard managers reading what others copy), `panels` (bars, wallpapers, launchers,
 notification programs), `lock` (screen lockers), `monitors` (arranging monitors, switching
-them off: kanshi, wlr-randr), `gamma` (night light: wlsunset, gammastep).
+them off: kanshi, wlr-randr), `gamma` (night light: wlsunset, gammastep), `virtual-keyboard`
+(pressing keys for you: on-screen keyboards, wtype, macro keys that type text).
 
-`"ask"` is for `screencopy`: the program's pictures wait while a card asks — *Allow*
-(while that program runs), *Allow until newm quits*, *Deny* (closing the card is no). The
-other features are decided as a program connects, so they are `"allow"` or `"deny"`. The
+`"ask"` is for `screencopy` and `virtual-keyboard`: the program's pictures wait while a card
+asks — *Allow* (while that program runs), *Allow until newm quits*, *Deny* (closing the card is
+no); keys it presses before the answer are dropped. `virtual-keyboard` is asked about unless a
+rule or default says otherwise, even with no rules at all. The other features are decided as a
+program connects, so they are `"allow"` or `"deny"`. The
 rules count for programs that connect after a change. Lua and JSON:
 `permissions = { rules = { { program = "/usr/bin/grim", feature = "screencopy", mode = "allow" } }, defaults = { screencopy = "ask" } }`.
 
