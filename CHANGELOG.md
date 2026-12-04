@@ -30,6 +30,7 @@ From now on every change people would notice gets a line under [Unreleased] in t
 - `notifications.takeOver = "stale"` closed any notification daemon started before newm or showing on another display, so starting newm while GNOME, KDE or another newm still ran on another console killed that session's shell or daemon. Now only a daemon whose display no compositor listens on any more is closed (on newm's own socket name, one started before newm).
 
 ### Changed
+- Runs on Caulis 0.1.13 (see [its changelog](https://github.com/AristarkhKenebas/caulis/blob/main/CHANGELOG.md#0113---2026-12-03)).
 - Orrery: planets really turn on their axes, smoothly, with sharper surfaces (`shaderValues` `"spin"`; 0: still and drawn once).
 
 ### Changed
